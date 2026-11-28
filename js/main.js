@@ -33,30 +33,6 @@ import {
   hasAchievement
 } from './state/game-state.js';
 
-// Remove hints de preload de assets pesados assim que o módulo é executado.
-// A imagem de fundo é carregada pelo CSS/HTML quando necessária; o vídeo usa metadata.
-document.querySelectorAll('link[rel="preload"][as="video"], link[rel="preload"][href*="gaia-mapa"]').forEach(link => link.remove());
-
-// Evita pré-carregar imagens em duplicidade e não cria um segundo elemento de vídeo.
-UIManager.prototype.preloadCriticalAssets = function() {
-  const introVideo = document.getElementById('introVideo');
-  if (introVideo) introVideo.preload = 'metadata';
-};
-
-// O botão de debug já existe no HTML. Reutilize-o em vez de criar IDs duplicados.
-UIManager.prototype.setupAIDebugButton = function() {
-  const debugBtn = document.getElementById('toggleAIDebug');
-  const panel = document.getElementById('aiDebugPanel');
-  if (!debugBtn || !panel || debugBtn.dataset.debugBound === 'true') return;
-
-  debugBtn.dataset.debugBound = 'true';
-  debugBtn.classList.remove('hidden');
-  debugBtn.addEventListener('click', () => {
-    panel.classList.toggle('hidden');
-    if (!panel.classList.contains('hidden')) this.updateAIDebugPanel();
-  });
-};
-
 // ==================== INICIALIZAÇÃO GLOBAL ====================
 window.GaiaDominium = {
   modules: {},
@@ -72,47 +48,37 @@ window.aiFeedbackModal = aiFeedbackModal;
 document.addEventListener('DOMContentLoaded', () => {
   console.log('🚀 Gaia Dominium - Inicializando...');
   
-  // Lógica para o vídeo de intro
-  const introVideo = document.getElementById('introVideo');
-  if (introVideo) {
-    introVideo.preload = 'metadata';
-    document.body.style.overflow = 'hidden'; // Impede scroll durante intro
-    let introFinished = false;
-    let introFallbackTimer = null;
+// Lógica para o vídeo de intro
+const introVideo = document.getElementById('introVideo');
+if (introVideo) {
+  // Esconder todo o conteúdo até o vídeo terminar
+  document.body.style.overflow = 'hidden'; // Impede scroll durante intro
 
-    const finishIntro = () => {
-      if (introFinished) return;
-      introFinished = true;
-      if (introFallbackTimer) clearTimeout(introFallbackTimer);
+  introVideo.addEventListener('ended', () => {
+    introVideo.classList.add('hidden');
+    setTimeout(() => {
+      introVideo.style.display = 'none'; // Remove completamente após fade
+      document.body.style.overflow = ''; // Restaura scroll
+    }, 500); // Tempo da transição CSS
 
-      introVideo.classList.add('hidden');
-      setTimeout(() => {
-        introVideo.pause();
-        introVideo.removeAttribute('src');
-        introVideo.querySelectorAll('source').forEach(source => source.remove());
-        introVideo.load(); // Libera os buffers e recursos de mídia decodificados.
-        introVideo.style.display = 'none';
-        document.body.style.overflow = '';
-      }, 500);
-
-      setTimeout(() => {
-        const initialScreen = document.getElementById('initialScreen');
-        if (initialScreen) initialScreen.style.display = 'flex';
-        checkForSavedGame();
-      }, 100);
-    };
-
-    introVideo.addEventListener('ended', finishIntro, { once: true });
-    introVideo.addEventListener('error', finishIntro, { once: true });
-
-    // Fallback: vídeo indisponível ou não finalizado após 6 segundos.
-    introFallbackTimer = setTimeout(() => {
-      if (!introFinished) {
-        console.warn('Vídeo de intro não terminou; forçando skip.');
-        finishIntro();
+    // Prosseguir com inicialização normal (exibir tela de cadastro)
+    setTimeout(() => {
+      const initialScreen = document.getElementById('initialScreen');
+      if (initialScreen) {
+        initialScreen.style.display = 'flex'; // Usa 'flex' para preservar centralização
       }
-    }, 6000);
-  }
+      checkForSavedGame(); // Chama a função existente para verificar save
+    }, 100);
+  });
+
+  // Fallback: Se vídeo não carregar ou não terminar em 6s (5s + buffer)
+  setTimeout(() => {
+    if (!introVideo.ended && !introVideo.classList.contains('hidden')) {
+      console.warn('Vídeo de intro não terminou; forçando skip.');
+      introVideo.dispatchEvent(new Event('ended')); // Simula término
+    }
+  }, 6000);
+}
 
   // 1. Inicializar sistema de utilidades
   window.utils = Utils;
@@ -153,30 +119,6 @@ document.addEventListener('DOMContentLoaded', () => {
   window.ensurePlayerAchievements = ensurePlayerAchievements;
   window.hasAchievement = hasAchievement;
   
-  // Autosave por interação, com debounce para agrupar ações próximas.
-  // Os checkpoints de fim de turno/vitória continuam salvando imediatamente.
-  let autosaveTimeout = null;
-  const scheduleAutosave = () => {
-    if (autosaveTimeout) clearTimeout(autosaveTimeout);
-    autosaveTimeout = setTimeout(() => {
-      autosaveTimeout = null;
-      if (window.gameState?.gameStarted) saveGame();
-    }, 1500);
-  };
-  const flushAutosave = () => {
-    if (autosaveTimeout) {
-      clearTimeout(autosaveTimeout);
-      autosaveTimeout = null;
-    }
-    if (window.gameState?.gameStarted) saveGame();
-  };
-  document.addEventListener('click', scheduleAutosave, true);
-  document.addEventListener('keydown', scheduleAutosave, true);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') flushAutosave();
-  });
-  window.addEventListener('pagehide', flushAutosave);
-  
   // 6. Configurar elementos da interface
   setupInitialUI();
   
@@ -187,7 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupAuxiliarySystems();
   
   // 9. Configurar modal de vitória
-  setupVictoryModal();
+    setupVictoryModal();
   
   console.log('✅ Gaia Dominium - Inicialização completa!');
 });
@@ -244,7 +186,9 @@ function setupGlobalEventListeners() {
     // Bloquear atalhos durante o turno da IA
     const currentP = getCurrentPlayer();
     const isAITurn = (currentP && (currentP.type === 'ai' || currentP.isAI)) || window.aiFeedbackModal?.isBlocked();
-    if (isAITurn) return;
+    if (isAITurn) {
+      return;
+    }
 
     // Atalhos numéricos para ações (1-5)
     if (e.key >= '1' && e.key <= '5' && window.gameState?.gameStarted) {
@@ -256,20 +200,35 @@ function setupGlobalEventListeners() {
       }
       
       switch(index) {
-        case 0:
-          if (window.gameLogic && typeof window.gameLogic.handleExplore === 'function') window.gameLogic.handleExplore();
+        case 0: // Tecla 1 - Explorar
+          if (window.gameLogic && typeof window.gameLogic.handleExplore === 'function') {
+            window.gameLogic.handleExplore();
+          }
           break;
-        case 1:
-          if (window.gameLogic && typeof window.gameLogic.handleCollect === 'function') window.gameLogic.handleCollect();
+        case 1: // Tecla 2 - Coletar
+          if (window.gameLogic && typeof window.gameLogic.handleCollect === 'function') {
+            window.gameLogic.handleCollect();
+          }
           break;
-        case 2:
-          if (window.uiManager?.modals && typeof window.uiManager.modals.openStructureModal === 'function') window.uiManager.modals.openStructureModal();
+        case 2: // Tecla 3 - Construir
+          if (window.uiManager?.modals && typeof window.uiManager.modals.openStructureModal === 'function') {
+            window.uiManager.modals.openStructureModal();
+          }
           break;
-        case 3:
-          if (window.uiManager?.negotiation && typeof window.uiManager.negotiation.openNegotiationModal === 'function') window.uiManager.negotiation.openNegotiationModal();
+        case 3: // Tecla 4 - Negociar
+          if (window.uiManager?.negotiation && typeof window.uiManager.negotiation.openNegotiationModal === 'function') {
+            window.uiManager.negotiation.openNegotiationModal();
+          }
           break;
-        case 4:
-          if (window.gameLogic && typeof window.gameLogic.handleDispute === 'function') window.gameLogic.handleDispute();
+        case 4: // Tecla 5 - Disputar
+          if (window.gameLogic && typeof window.gameLogic.handleDispute === 'function') {
+            window.gameLogic.handleDispute();
+          }
+          break;
+        case 5: // Tecla 6 - Terminar Turno
+          if (window.gameLogic && typeof window.gameLogic.handleEndTurn === 'function') {
+            window.gameLogic.handleEndTurn();
+          }
           break;
       }
     }
@@ -277,40 +236,77 @@ function setupGlobalEventListeners() {
 }
 
 function setupVictoryModal() {
-  const victoryModal = document.getElementById('victoryModal');
-  if (!victoryModal) return;
-  
-  const newGameBtn = document.getElementById('victoryNewGameBtn');
-  if (newGameBtn) {
-    newGameBtn.addEventListener('click', () => {
-      victoryModal.classList.add('hidden');
-      setTimeout(() => window.location.reload(), 300);
+    const victoryModal = document.getElementById('victoryModal');
+    if (!victoryModal) return;
+    
+    // Botão para novo jogo
+    const newGameBtn = document.getElementById('victoryNewGameBtn');
+    if (newGameBtn) {
+        newGameBtn.addEventListener('click', () => {
+            victoryModal.classList.add('hidden');
+            // Recarregar a página para novo jogo
+            setTimeout(() => {
+                window.location.reload();
+            }, 300);
+        });
+    }
+    
+    // Botão para fechar
+    const closeBtn = document.getElementById('victoryCloseBtn');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+            victoryModal.classList.add('hidden');
+        });
+    }
+    
+    // Fechar ao clicar no overlay
+    victoryModal.addEventListener('click', (e) => {
+        if (e.target === victoryModal) {
+            victoryModal.classList.add('hidden');
+        }
     });
-  }
-  
-  const closeBtn = document.getElementById('victoryCloseBtn');
-  if (closeBtn) {
-    closeBtn.addEventListener('click', () => victoryModal.classList.add('hidden'));
-  }
-  
-  victoryModal.addEventListener('click', (e) => {
-    if (e.target === victoryModal) victoryModal.classList.add('hidden');
-  });
 }
 
 function setupAuxiliarySystems() {
   // Configurar zoom do mapa
-  setTimeout(() => Utils.setupMapZoom(), 1000);
+  setTimeout(() => {
+    Utils.setupMapZoom();
+  }, 1000);
 
   // Configurar sistema de IA após jogo iniciado
-  window.addEventListener('gameStarted', () => initializeAISystem());
+  window.addEventListener('gameStarted', () => {
+    initializeAISystem();
+  });
 
   // Adicionar função global para obter todas as IAs
   window.getAllAIPlayers = () => {
-    if (window.gameState && window.gameState.aiInstances) return window.gameState.aiInstances;
-    if (window.aiInstances) return window.aiInstances;
+    console.log('🔍 Função global getAllAIPlayers chamada');
+    
+    // Tenta obter das instâncias do estado do jogo
+    if (window.gameState && window.gameState.aiInstances) {
+      console.log(`✅ Obtendo IAs do gameState: ${window.gameState.aiInstances.length} instâncias`);
+      return window.gameState.aiInstances;
+    }
+    
+    // Tenta obter da variável global window.aiInstances
+    if (window.aiInstances) {
+      console.log(`✅ Obtendo IAs da variável global: ${window.aiInstances.length} instâncias`);
+      return window.aiInstances;
+    }
+    
+    // Tenta usar a função do módulo (se disponível)
+    if (typeof getAllAIPlayers === 'function') {
+      const ais = getAllAIPlayers();
+      console.log(`✅ Obtendo IAs da função do módulo: ${ais.length} instâncias`);
+      return ais;
+    }
+    
+    console.warn('⚠️ Nenhuma IA encontrada em nenhuma fonte');
     return [];
   };
+  
+  console.log('✅ Fallback global para IA configurado');
+  
 }
 
 // Função para inicializar IA após início do jogo
@@ -324,68 +320,116 @@ function initializeAISystem() {
           index, 
           difficulty: player.aiDifficulty || 'medium',
           name: player.name,
-          personality: player.aiPersonality || null
+          personality: player.aiPersonality || this.assignRandomPersonality()
         };
       }
       return null;
     })
     .filter(Boolean);
   
-  if (aiPlayers.length === 0) return;
+  if (aiPlayers.length === 0) {
+    console.log('🤖 Nenhum jogador IA encontrado');
+    return;
+  }
   
   try {
-    const aiInstances = aiPlayers.map(({ index, difficulty }) => AIFactory.createAI(index, difficulty));
-    setAIPlayers(aiInstances);
-    gameState.aiInstances = aiInstances;
-    window.aiInstances = aiInstances;
-    aiInstances.forEach(ai => { window[`ai_${ai.playerId}`] = ai; });
-    setupAILearningSystem(aiInstances);
+    const aiInstances = aiPlayers.map(({ index, difficulty, personality }) => {
+      const ai = AIFactory.createAI(index, difficulty);
+      
+      // Sobrescrever personalidade se especificada
+      if (personality && AI_PERSONALITIES[personality]) {
+        ai.personality = { type: personality, ...AI_PERSONALITIES[personality] };
+      }
+      
+      console.log(`🤖 IA criada: ${ai.personality.name} (${difficulty}) para ${aiPlayers.find(p => p.index === index)?.name}`);
+      return ai;
+    });
     
+    setAIPlayers(aiInstances);
+
+    // 1. Expor no objeto gameState
+    gameState.aiInstances = aiInstances;
+    
+    // 2. Expor como variável global window.aiInstances
+    window.aiInstances = aiInstances;
+    
+    // 3. Expor cada IA individualmente para debug
+    aiInstances.forEach((ai, idx) => {
+      window[`ai_${ai.playerId}`] = ai;
+    });
+    
+    console.log(`✅ ${aiInstances.length} IA(s) expostas globalmente`);
+    
+    // Configurar sistema de aprendizado
+    this.setupAILearningSystem(aiInstances);
+    
+    // Verificar se o jogador atual é IA
     const currentPlayer = getCurrentPlayer();
     if (currentPlayer && (currentPlayer.type === 'ai' || currentPlayer.isAI)) {
-      setTimeout(() => window.gameLogic?.handleAITurn?.(), 3000);
+      console.log(`🤖 Primeiro jogador é IA: ${currentPlayer.name}`);
+      
+      // Pequeno delay e então iniciar turno da IA
+      setTimeout(() => {
+        if (window.gameLogic && window.gameLogic.handleAITurn) {
+          window.gameLogic.handleAITurn();
+        }
+      }, 3000);
     }
-    window.uiManager?.modals?.showFeedback(`Sistema de IA inicializado com ${aiInstances.length} jogadores`, 'info');
+    
+    this.showFeedback(`Sistema de IA inicializado com ${aiInstances.length} jogadores`, 'info');
+    
   } catch (error) {
     console.error('🤖 Erro ao inicializar IA:', error);
-    window.uiManager?.modals?.showFeedback('Erro ao inicializar sistema de IA', 'error');
+    this.showFeedback('Erro ao inicializar sistema de IA', 'error');
   }
 }
 
-// Um único intervalo compartilhado para o aprendizado adaptativo, encerrado ao fim da partida.
-let aiLearningInterval = null;
-function setupAILearningSystem(aiInstances) {
-  if (aiLearningInterval) {
-    clearInterval(aiLearningInterval);
-    aiLearningInterval = null;
-  }
-  const adaptivePlayers = aiInstances.filter(ai => ai.settings?.adaptiveLearning);
-  if (adaptivePlayers.length === 0) return;
+// Adicione este método para personalidades aleatórias
+function assignRandomPersonality() {
+  const personalities = Object.keys(AI_PERSONALITIES);
+  return personalities[Math.floor(Math.random() * personalities.length)];
+}
 
-  aiLearningInterval = setInterval(() => {
-    if (!gameState.gameStarted) {
-      clearInterval(aiLearningInterval);
-      aiLearningInterval = null;
-      return;
+// Adicione sistema de aprendizado
+function setupAILearningSystem(aiInstances) {
+  // Sistema simples de aprendizado por reforço
+  aiInstances.forEach(ai => {
+    if (ai.settings.adaptiveLearning) {
+      console.log(`🤖 Ativando aprendizado adaptativo para ${ai.personality.name}`);
+      
+      // Monitorar decisões e ajustar pesos
+      setInterval(() => {
+        this.adaptAIDifficulty(ai);
+      }, 10000); // A cada 10 segundos
     }
-    adaptivePlayers.forEach(adaptAIDifficulty);
-  }, 10000);
+  });
 }
 
 function adaptAIDifficulty(ai) {
-  const recentActions = ai.memory?.lastActions?.slice(-5) || [];
-  if (recentActions.length === 0) return;
-  const successRate = recentActions.filter(action => action.success).length / recentActions.length;
+  // Ajustar dificuldade baseado no desempenho
+  const recentActions = ai.memory.lastActions.slice(-5);
+  const successRate = recentActions.filter(a => a.success).length / recentActions.length;
   
   if (successRate < 0.3 && ai.settings.decisionAccuracy > 0.3) {
+    // Aumentar dificuldade
     ai.settings.decisionAccuracy = Math.min(1.0, ai.settings.decisionAccuracy + 0.1);
-    console.log(`🤖 Aumentando dificuldade de ${ai.personality?.name || 'IA'} para ${ai.settings.decisionAccuracy}`);
+    console.log(`🤖 Aumentando dificuldade de ${ai.personality.name} para ${ai.settings.decisionAccuracy}`);
   }
 }
 
 async function checkForSavedGame() {
-  if (window.gameState?.gameStarted) return;
-  if (window._isCheckingSavedGame) return;
+  // VERIFICAÇÃO CRÍTICA: Se o jogo já começou, não mostrar modal de save
+  if (window.gameState?.gameStarted) {
+    console.log('🎮 Jogo já iniciado, pulando verificação de save');
+    return;
+  }
+  
+  // VERIFICAÇÃO: Se já estamos processando um save, não fazer nada
+  if (window._isCheckingSavedGame) {
+    console.log('🎮 Verificação de save já em andamento');
+    return;
+  }
+  
   window._isCheckingSavedGame = true;
   
   await new Promise(resolve => setTimeout(resolve, 1500));
@@ -399,35 +443,60 @@ async function checkForSavedGame() {
   
   try {
     const result = await window.utils.checkAndOfferLoad();
+    
+    // ADICIONE ESTA VERIFICAÇÃO: Se o jogo já começou durante a espera
     if (window.gameState?.gameStarted) {
+      console.log('🎮 Jogo iniciado durante verificação, cancelando');
       window._isCheckingSavedGame = false;
       return;
     }
     
     if (result.hasSave && result.load && result.data) {
+      console.log('🎮 Carregando jogo salvo...');
+      
       const migratedData = migrateSaveData(result.data);
       loadGame(migratedData);
+      
+      // MARCA que o jogo foi carregado
       window._gameWasLoaded = true;
+      
+      // Ocultar tela de cadastro e mostrar interface do jogo
       hideInitialScreenAndShowGameUI();
+      
+      // Atualizar a UI após carregar
       setTimeout(() => {
-        window.uiManager?.updateUI();
-        window.uiManager?.gameManager?.updateFooter();
-        window.uiManager?.modals?.showFeedback?.('Jogo carregado com sucesso!', 'success');
+        if (window.uiManager) {
+          window.uiManager.updateUI();
+          if (window.uiManager.gameManager) {
+            window.uiManager.gameManager.updateFooter();
+          }
+          
+          if (window.uiManager.modals?.showFeedback) {
+            window.uiManager.modals.showFeedback('Jogo carregado com sucesso!', 'success');
+          }
+        }
         window._isCheckingSavedGame = false;
       }, 300);
     } else if (result.hasSave && !result.load) {
+      console.log('🎮 Usuário optou por configurar novo jogo');
       window._gameWasLoaded = false;
+      
+      // Atualizar badges na tela inicial
       window.uiManager?.modals?.gameRules?.updateBadge();
       window.uiManager?.modals?.savedGames?.updateSavesCountBadge();
+      
       if (!result.viewAll) {
         setTimeout(() => {
-          window.uiManager?.modals?.showFeedback?.('Defina as regras e jogadores para a partida!', 'info');
+          if (window.uiManager?.modals?.showFeedback) {
+            window.uiManager.modals.showFeedback('Defina as regras e jogadores para a partida!', 'info');
+          }
           window._isCheckingSavedGame = false;
         }, 500);
       } else {
         window._isCheckingSavedGame = false;
       }
-    } else {
+    } else if (!result.hasSave) {
+      console.log('🎮 Nenhum jogo salvo encontrado');
       window.uiManager?.modals?.savedGames?.updateSavesCountBadge();
       window._isCheckingSavedGame = false;
     }
@@ -446,18 +515,36 @@ function hideInitialScreenAndShowGameUI() {
   const gameFooter = document.getElementById('gameFooter');
   const manualIcon = document.getElementById('manualIcon');
   
-  if (initialScreen) initialScreen.style.display = 'none';
+  // Ocultar tela de cadastro
+  if (initialScreen) {
+    initialScreen.style.display = 'none';
+  }
+  
+  // Mostrar interface do jogo
   if (gameNavbar) gameNavbar.classList.remove('hidden');
   if (gameContainer) gameContainer.classList.remove('hidden');
   if (sidebar) sidebar.classList.remove('hidden');
   if (gameMap) gameMap.classList.remove('hidden');
   if (gameFooter) gameFooter.classList.remove('hidden');
   if (manualIcon) manualIcon.classList.add('hidden');
+  
   console.log('✅ Interface do jogo carregada após save');
 }
 
 window.showGameInterface = () => {
   hideInitialScreenAndShowGameUI();
-  window.uiManager?.updateUI();
-  window.uiManager?.gameManager?.updateFooter();
+  if (window.uiManager) {
+    window.uiManager.updateUI();
+    if (window.uiManager.gameManager) {
+       window.uiManager.gameManager.updateFooter();
+    }
+  }
 };
+
+// ==================== AUTO-SAVE ====================
+// Salvar automaticamente a cada 30 segundos durante o jogo
+setInterval(() => {
+  if (window.gameState?.gameStarted) {
+    saveGame();
+  }
+}, 30000);
