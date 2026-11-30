@@ -12,7 +12,7 @@
   
   <!-- Preload de recursos críticos -->
   <link rel="preload" href="./assets/images/gaia-inicio.png" as="image">
-  <link rel="preload" href="./assets/images/gaia-mapa.png" as="image">
+  <link rel="preload" href="./assets/images/gaia_mapa.webp" as="image">
   <link rel="preload" href="./assets/videos/gaia-video-inicio.mp4" as="video" type="video/mp4">
   
   <!-- Fontes -->
@@ -268,36 +268,34 @@
 </div>
 
 <!-- MODAL DE CONFIRMAÇÃO DE SAVE/LOAD -->
-<div id="saveLoadModal" class="hidden fixed inset-0 z-[103] flex items-center justify-center p-6 modal-content-container">
-  <div class="absolute inset-0 bg-black/70"></div>
-  <div class="relative w-full max-w-md bg-gray-900/95 backdrop-blur-md border border-yellow-500/30 rounded-2xl shadow-xl p-6">
-    <div class="text-center mb-5">
-      <div class="text-4xl mb-3 flex items-center justify-center text-blue-400">
-        <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon svg-save"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-      </div>
-      <h3 id="saveLoadTitle" class="text-xl font-bold text-yellow-300 mb-1">Jogo Salvo Encontrado</h3>
-      <p id="saveLoadSubtitle" class="text-gray-300 text-sm mb-1">Encontramos um jogo salvo.</p>
-      <p id="saveLoadPrompt" class="text-gray-400 text-xs">Deseja carregá-lo e começar de onde parou?</p>
-    </div>
+<div id="saveLoadModal" class="hidden fixed inset-0 z-[103] flex items-center justify-center p-4 modal-content-container">
+  <div class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+  <div class="relative w-full max-w-sm bg-gray-900/95 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl p-5 text-center">
+    <!-- Título simples e direto -->
+    <h3 id="saveLoadTitle" class="text-lg font-bold text-white mb-1">Continuar Partida?</h3>
+    <p id="saveLoadSubtitle" class="text-xs text-gray-400 mb-3">Encontramos uma partida salva recente.</p>
+    <p id="saveLoadPrompt" class="hidden"></p>
 
     <!-- Detalhes do Jogo Salvo -->
-    <div id="saveLoadDetailsCard" class="mb-5 p-3.5 rounded-xl bg-gray-800/80 border border-white/10 text-left">
+    <div id="saveLoadDetailsCard" class="mb-4 p-3 rounded-xl bg-gray-800/60 border border-white/5 text-left">
     </div>
 
-    <div class="flex flex-col gap-2.5">
-      <button id="saveLoadYesBtn" type="button" class="px-4 py-3 bg-green-600 hover:bg-green-700 rounded-xl text-white font-semibold transition transform hover:scale-[1.01] cursor-pointer shadow-md">
-        Sim, Carregar Jogo
+    <!-- Ações Simples e Diretas -->
+    <div class="flex flex-col gap-2">
+      <button id="saveLoadYesBtn" type="button" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-white font-semibold text-sm transition shadow flex items-center justify-center gap-2 cursor-pointer">
+        <span>▶ Continuar Jogo</span>
       </button>
-      <button id="saveLoadViewAllBtn" type="button" class="hidden px-4 py-2.5 bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 rounded-xl text-blue-300 text-xs font-semibold transition cursor-pointer">
-        Ver Todos os Jogos Salvos
+      <button id="saveLoadNoBtn" type="button" class="w-full py-2.5 px-4 bg-gray-800 hover:bg-gray-700 border border-white/10 rounded-xl text-gray-300 font-medium text-xs transition cursor-pointer">
+        Novo Jogo
       </button>
-      <button id="saveLoadNoBtn" type="button" class="px-4 py-2.5 bg-gray-800 hover:bg-gray-700 border border-white/10 rounded-xl text-gray-200 font-medium text-xs transition cursor-pointer">
-        Não, Começar Novo Jogo
-      </button>
-      <button id="saveLoadDeleteBtn" type="button" class="px-4 py-2 text-xs text-red-400 hover:text-red-300 transition cursor-pointer flex items-center justify-center gap-1.5">
-        <span>🗑️</span>
-        <span>Excluir Save (Irrecuperável)</span>
-      </button>
+      <div class="flex items-center justify-between pt-1 px-1">
+        <button id="saveLoadViewAllBtn" type="button" class="hidden text-[11px] text-blue-400 hover:text-blue-300 transition cursor-pointer">
+          Ver todos os saves
+        </button>
+        <button id="saveLoadDeleteBtn" type="button" class="text-[11px] text-gray-500 hover:text-red-400 transition cursor-pointer ml-auto">
+          Excluir save
+        </button>
+      </div>
     </div>
   </div>
 </div>
@@ -449,20 +447,15 @@
 <!-- MODAL DE GERENCIAMENTO DE JOGOS SALVOS -->
 <div id="savedGamesModal" class="hidden fixed inset-0 z-[106] flex items-center justify-center p-4 modal-content-container">
   <div class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
-  <div class="relative w-full max-w-2xl bg-gray-900/95 backdrop-blur-md border border-blue-500/40 rounded-2xl shadow-2xl p-6 text-white max-h-[90vh] flex flex-col">
+  <div class="relative w-full max-w-xl bg-gray-900/95 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl p-5 sm:p-6 text-white max-h-[90vh] flex flex-col">
     
     <!-- Cabeçalho do Modal -->
-    <div class="flex items-center justify-between pb-4 mb-4 border-b border-white/10 flex-shrink-0">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-300">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon svg-save"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        </div>
-        <div>
-          <h3 class="text-xl font-bold text-blue-300">Jogos Salvos</h3>
-          <p class="text-xs text-gray-400">Carregue ou exclua suas partidas salvas</p>
-        </div>
+    <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/10 flex-shrink-0">
+      <div>
+        <h3 class="text-lg font-bold text-white">Jogos Salvos</h3>
+        <p class="text-xs text-gray-400">Gerencie ou continue suas partidas anteriores</p>
       </div>
-      <button id="savedGamesCloseBtn" class="text-gray-400 hover:text-white text-xl p-1" aria-label="Fechar">✖</button>
+      <button id="savedGamesCloseBtn" class="text-gray-400 hover:text-white text-xl p-1 leading-none" aria-label="Fechar">✖</button>
     </div>
 
     <!-- Lista de Jogos Salvos (Scrollável) -->
@@ -999,30 +992,30 @@
 <div class="transparency-control mt-4 p-3 bg-gray-800/40 rounded-lg border border-white/5">
   <div class="flex items-center justify-between mb-2">
     <label class="text-xs font-medium text-gray-200">Transparência das Regiões</label>
-    <span id="transparencyValue" class="text-xs font-bold text-yellow-300">15%</span>
+    <span id="transparencyValue" class="text-xs font-bold text-yellow-300">100%</span>
   </div>
   <div class="flex items-center gap-3">
-    <span class="text-xs text-gray-400">5%</span>
+    <span class="text-xs text-gray-400">100%</span>
     <input 
       type="range" 
-      min="5" 
-      max="50" 
-      value="15" 
+      min="0" 
+      max="100" 
+      value="0" 
       class="transparency-slider flex-1" 
       id="cellTransparencySlider"
-      title="Ajuste para ver mais ou menos o mapa de fundo"
+      title="Ajuste a transparência: 100% mostra mais o mapa, deslize para destacar as regiões dominadas com a cor da facção"
     >
-    <span class="text-xs text-gray-400">50%</span>
+    <span class="text-xs text-gray-400">0%</span>
   </div>
   <div class="flex justify-between mt-1">
-    <span class="text-[10px] text-gray-400">Ver mapa</span>
-    <span class="text-[10px] text-gray-400">Ver regiões</span>
+    <span class="text-[10px] text-gray-400">Ver mapa (máx.)</span>
+    <span class="text-[10px] text-gray-400">Ver regiões (mín.)</span>
   </div>
 </div>
 <!-- Botão de reset (opcional) -->
 <button id="resetTransparencyBtn" 
         class="mt-2 text-xs text-gray-400 hover:text-yellow-300 transition"
-        title="Resetar para o valor padrão">
+        title="Resetar para o valor padrão (100% transparente)">
   ↺ Resetar transparência
 </button>
     </aside>
@@ -1035,7 +1028,7 @@
         <div id="mapTransform" class="relative w-full h-full">
           <!-- Imagem do mapa (fundo) -->
           <img 
-            src="./assets/images/gaia-mapa.png" 
+            src="./assets/images/gaia_mapa.webp" 
             alt="Mapa de Gaia" 
             class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
           />

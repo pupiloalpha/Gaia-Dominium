@@ -325,13 +325,22 @@ class GameLogic {
     gameState.regions = [];
     const total = GAME_CONFIG.GRID_SIZE * GAME_CONFIG.GRID_SIZE;
     
+    // Distribuição oficial de biomas do mapa de Gaia Dominium (posições A a Y)
+    const officialBiomes = [
+      'Floresta Temperada', 'Savana', 'Pântano', 'Floresta Temperada', 'Floresta Tropical', // A, B, C, D, E
+      'Savana', 'Floresta Temperada', 'Pântano', 'Savana', 'Pântano',                       // F, G, H, I, J
+      'Savana', 'Pântano', 'Pântano', 'Pântano', 'Pântano',                                 // K, L, M, N, O
+      'Floresta Tropical', 'Savana', 'Floresta Temperada', 'Floresta Temperada', 'Floresta Temperada', // P, Q, R, S, T
+      'Pântano', 'Pântano', 'Floresta Tropical', 'Savana', 'Floresta Temperada'              // U, V, W, X, Y
+    ];
+    
     for (let i = 0; i < total; i++) {
-      const biome = GAME_CONFIG.BIOMES[Math.floor(Math.random() * GAME_CONFIG.BIOMES.length)];
+      const biome = officialBiomes[i] || GAME_CONFIG.BIOMES[Math.floor(Math.random() * GAME_CONFIG.BIOMES.length)];
       const resources = this.generateResourcesForBiome(biome);
       
       gameState.regions.push({
         id: i,
-        name: GAME_CONFIG.REGION_NAMES[i] || `Região ${i}`,
+        name: GAME_CONFIG.REGION_NAMES[i] || `Região ${String.fromCharCode(65 + i)}`,
         biome,
         explorationLevel: Math.floor(Math.random() * 2), // 0 ou 1 inicial
         resources,
@@ -339,7 +348,7 @@ class GameLogic {
         structures: []
       });
     }
-    console.log(`🗺️ ${total} regiões geradas.`);
+    console.log(`🗺️ ${total} regiões geradas com biomas do mapa.`);
   }
 
   generateResourcesForBiome(biome) {

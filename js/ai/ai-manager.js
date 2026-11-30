@@ -127,9 +127,9 @@ class AIManager {
     gameState.currentPhase = 'acoes';
     gameState.actionsLeft = GAME_CONFIG.ACTIONS_PER_TURN; // FIX: era hardcoded 3, deve ser 2
     
-    // Atualizar UI
+    // Atualizar UI sem reconstruir o tabuleiro inteiro
     if (window.uiManager) {
-      window.uiManager.updateUI();
+      window.uiManager.updateUI({ skipBoard: true });
       if (window.uiManager.gameManager) {
        window.uiManager.gameManager.updateFooter();
       }
@@ -161,9 +161,9 @@ class AIManager {
           gameState.actionsLeft--;
         }
         
-        // Atualizar UI
+        // Atualizar UI sem reconstruir o tabuleiro inteiro
         if (window.uiManager) {
-          window.uiManager.updateUI();
+          window.uiManager.updateUI({ skipBoard: true });
           if (window.uiManager.gameManager) {
             window.uiManager.gameManager.updateFooter();
           }
@@ -311,9 +311,9 @@ async handleActionsPhaseAIWithDispute(ai) {
         if (!actionTaken && gameState.actionsLeft > 0) gameState.actionsLeft--;
       }
       
-      // Atualizar UI
+      // Atualizar UI sem reconstruir o tabuleiro inteiro
       if (window.uiManager) {
-        window.uiManager.updateUI();
+        window.uiManager.updateUI({ skipBoard: true });
         if (window.uiManager.gameManager) {
           window.uiManager.gameManager.updateFooter();
         }
@@ -431,9 +431,9 @@ async executeDisputeAI(ai) {
       }
     }, 800);
     
-    // Atualizar UI
+    // Atualizar UI sem reconstruir o tabuleiro inteiro
     if (window.uiManager) {
-      window.uiManager.updateUI();
+      window.uiManager.updateUI({ skipBoard: true });
       if (window.uiManager.gameManager) {
         window.uiManager.gameManager.updateFooter();
       }

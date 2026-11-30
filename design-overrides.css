@@ -1,146 +1,871 @@
-/* Gaia Dominium — camada visual harmonizada.
-   O estilo-base permanece carregado por style.css; esta folha refina a tela de
-   setup e o modal de acompanhamento da IA, inclusive quando gerado via JS. */
+/* =============================================================
+   GAIA DOMINIUM — DESIGN SYSTEM UNIFICADO
+   Camada visual que padroniza fontes, bordas, espaçamentos e
+   cores em todas as telas, mantendo elegância e coesão.
+   ============================================================= */
 
+/* ===================== TOKENS DE DESIGN ===================== */
 :root {
-  --gd-surface: #111417;
-  --gd-surface-raised: #171b1f;
-  --gd-surface-soft: rgba(255, 255, 255, 0.035);
-  --gd-line: rgba(255, 255, 255, 0.075);
-  --gd-line-strong: rgba(255, 255, 255, 0.13);
-  --gd-gold: #f8d65c;
-  --gd-gold-soft: rgba(248, 214, 92, 0.12);
-  --gd-text: #f4f4f5;
-  --gd-muted: #a1a1aa;
-  --gd-radius-card: 16px;
-  --gd-shadow-panel: 0 18px 48px rgba(0, 0, 0, 0.42);
+  /* Superfícies */
+  --gd-bg-deep:       #0a0c0e;
+  --gd-surface:       #111417;
+  --gd-surface-mid:   #161a1e;
+  --gd-surface-high:  #1c2026;
+  --gd-surface-soft:  rgba(255, 255, 255, 0.032);
+
+  /* Bordas */
+  --gd-line:          rgba(255, 255, 255, 0.07);
+  --gd-line-mid:      rgba(255, 255, 255, 0.11);
+  --gd-line-strong:   rgba(255, 255, 255, 0.16);
+
+  /* Acento dourado */
+  --gd-gold:          #f0c842;
+  --gd-gold-dim:      #c9a73a;
+  --gd-gold-soft:     rgba(240, 200, 66, 0.10);
+  --gd-gold-border:   rgba(240, 200, 66, 0.22);
+
+  /* Texto */
+  --gd-text:          #edeef0;
+  --gd-muted:         #8a8f98;
+  --gd-muted-mid:     #a5aab3;
+
+  /* Raios e sombras */
+  --gd-radius-sm:     8px;
+  --gd-radius:        12px;
+  --gd-radius-lg:     16px;
+  --gd-radius-xl:     20px;
+  --gd-shadow:        0 8px 32px rgba(0, 0, 0, 0.45);
+  --gd-shadow-lg:     0 16px 56px rgba(0, 0, 0, 0.55);
+
+  /* Tipografia */
+  --gd-font-xs:       11px;
+  --gd-font-sm:       12px;
+  --gd-font-base:     13px;
+  --gd-font-md:       14px;
+  --gd-font-lg:       16px;
+  --gd-font-xl:       18px;
+  --gd-font-2xl:      22px;
+
+  /* Transições */
+  --gd-ease:          cubic-bezier(0.16, 1, 0.3, 1);
+  --gd-transition:    0.18s var(--gd-ease);
 }
 
-/* Tela de setup: uma superfície coesa, com divisões tonais sutis. */
+/* ===================== TIPOGRAFIA BASE ====================== */
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+  font-size: var(--gd-font-base) !important;
+  letter-spacing: -0.01em;
+  color: var(--gd-text) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Hierarquia tipográfica coerente */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+/* =================== BOTÕES GLOBAL UNIFICADOS =================== */
+button, [role="button"] {
+  font-family: 'Inter', system-ui, sans-serif !important;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background-color var(--gd-transition),
+              border-color var(--gd-transition),
+              box-shadow var(--gd-transition),
+              transform var(--gd-transition) !important;
+}
+
+/* =================== SCROLLBAR GLOBAL =================== */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.18); }
+
+/* =================== TELA INICIAL (SETUP) =================== */
 #initialScreen > .absolute {
-  background: rgba(5, 7, 9, 0.58) !important;
+  background: rgba(4, 6, 8, 0.56) !important;
+  backdrop-filter: blur(4px) !important;
 }
 
 #initialScreen .player-modal {
-  background: linear-gradient(145deg, rgba(17, 20, 23, 0.97), rgba(11, 13, 15, 0.97)) !important;
-  border: 1px solid var(--gd-line) !important;
-  border-radius: var(--gd-radius-card) !important;
-  box-shadow: var(--gd-shadow-panel) !important;
-  backdrop-filter: blur(18px) saturate(115%) !important;
+  background: linear-gradient(160deg, rgba(16, 19, 23, 0.97), rgba(10, 12, 14, 0.97)) !important;
+  border: 1px solid var(--gd-line-mid) !important;
+  border-radius: var(--gd-radius-xl) !important;
+  box-shadow: var(--gd-shadow-lg) !important;
+  backdrop-filter: blur(20px) saturate(110%) !important;
 }
 
+/* Divisores internos do modal de setup */
 #initialScreen .player-modal .border-b,
 #initialScreen .player-modal .border-t {
   border-color: var(--gd-line) !important;
 }
 
+/* Título Gaia Dominium no setup */
+#initialScreen h2.text-base {
+  font-size: var(--gd-font-lg) !important;
+  font-weight: 700 !important;
+  color: var(--gd-gold) !important;
+  letter-spacing: -0.025em !important;
+}
+
+/* Subtítulo do setup */
+#initialScreen p.text-xs.text-gray-400 {
+  font-size: var(--gd-font-xs) !important;
+  color: var(--gd-muted) !important;
+}
+
+/* Colunas do setup */
 #initialScreen .player-modal > .grid > div {
-  background: rgba(255, 255, 255, 0.018) !important;
+  background: rgba(255, 255, 255, 0.015) !important;
   border: 1px solid var(--gd-line) !important;
-  border-radius: 12px !important;
+  border-radius: var(--gd-radius) !important;
 }
 
-#initialScreen .player-modal > .grid > div:hover {
-  border-color: var(--gd-line-strong) !important;
+/* Caixa do lobby de jogadores */
+#initialScreen .lg\:col-span-5 {
+  background: rgba(255, 255, 255, 0.015) !important;
+  border: 1px solid var(--gd-line) !important;
+  border-radius: var(--gd-radius) !important;
 }
 
-#initialScreen #playerCountDisplay,
-#initialScreen #playerCountDisplay + span {
-  border-color: var(--gd-line) !important;
+/* Labels de seção no setup */
+#initialScreen h3.text-sm,
+#initialScreen label.text-xs.font-semibold {
+  font-size: var(--gd-font-sm) !important;
+  font-weight: 600 !important;
+  color: var(--gd-muted-mid) !important;
+  letter-spacing: 0.01em !important;
 }
 
-#initialScreen #registeredPlayersList .player-card.empty .player-card-inner {
-  border: 1px solid rgba(255, 255, 255, 0.055) !important;
-  border-radius: 10px !important;
-  background: rgba(255, 255, 255, 0.018) !important;
+/* Input de nome do jogador */
+#playerName {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid var(--gd-line-mid) !important;
+  border-radius: var(--gd-radius) !important;
+  color: var(--gd-text) !important;
+  font-size: var(--gd-font-md) !important;
+  padding: 10px 14px !important;
+  transition: border-color var(--gd-transition) !important;
+}
+#playerName::placeholder {
+  color: var(--gd-muted) !important;
+  font-size: var(--gd-font-sm) !important;
+}
+#playerName:focus {
+  border-color: var(--gd-gold-border) !important;
+  box-shadow: 0 0 0 3px rgba(240, 200, 66, 0.10) !important;
+  outline: none !important;
 }
 
-#initialScreen #registeredPlayersList .player-card.empty .player-card-inner:hover {
-  border-color: rgba(248, 214, 92, 0.22) !important;
-  background: rgba(248, 214, 92, 0.035) !important;
-}
-
-#initialScreen #registeredPlayersList .player-card.empty svg,
-#initialScreen #registeredPlayersList .player-card.empty .text-gray-500 {
-  color: #777d84 !important;
-}
-
+/* Cartas de facção */
 #initialScreen .faction-card {
   border: 1px solid var(--gd-line) !important;
-  border-radius: 9px !important;
-  background: rgba(255, 255, 255, 0.025) !important;
+  border-radius: var(--gd-radius-sm) !important;
+  background: rgba(255, 255, 255, 0.022) !important;
   box-shadow: none !important;
-  transform: none;
+  font-size: var(--gd-font-sm) !important;
+  transition: border-color var(--gd-transition), background var(--gd-transition) !important;
+  transform: none !important;
 }
-
 #initialScreen .faction-card:hover:not(:disabled) {
-  border-color: rgba(248, 214, 92, 0.32) !important;
-  background: rgba(255, 255, 255, 0.055) !important;
-  transform: translateY(-1px);
+  border-color: var(--gd-gold-border) !important;
+  background: rgba(240, 200, 66, 0.045) !important;
+  transform: translateY(-1px) !important;
 }
-
 #initialScreen .faction-card.selected {
-  border-color: rgba(248, 214, 92, 0.68) !important;
+  border-color: var(--gd-gold) !important;
   background: var(--gd-gold-soft) !important;
-  box-shadow: inset 3px 0 0 var(--gd-gold) !important;
+  box-shadow: inset 3px 0 0 var(--gd-gold), 0 0 0 1px rgba(240,200,66,0.14) !important;
   transform: none !important;
 }
 
+/* Botões de dificuldade IA */
 #initialScreen .ai-button-compact {
+  border-radius: var(--gd-radius-sm) !important;
+  font-size: var(--gd-font-xs) !important;
+  font-weight: 600 !important;
   border-width: 1px !important;
-  border-radius: 9px !important;
   box-shadow: none !important;
   background-image: none !important;
 }
+#initialScreen .ai-button-compact.easy   { background-color: rgba(46, 204, 113, 0.09) !important; }
+#initialScreen .ai-button-compact.medium { background-color: rgba(59, 130, 246, 0.09) !important; }
+#initialScreen .ai-button-compact.hard   { background-color: rgba(243, 156, 18, 0.09) !important; }
+#initialScreen .ai-button-compact.master { background-color: rgba(231, 76, 60, 0.09)  !important; }
 
-#initialScreen .ai-button-compact.easy { background-color: rgba(16, 185, 129, 0.10) !important; }
-#initialScreen .ai-button-compact.medium { background-color: rgba(59, 130, 246, 0.10) !important; }
-#initialScreen .ai-button-compact.hard { background-color: rgba(245, 158, 11, 0.10) !important; }
-#initialScreen .ai-button-compact.master { background-color: rgba(239, 68, 68, 0.10) !important; }
-
-#initialScreen #openGameRulesBtn,
-#initialScreen #openSavedGamesBtn {
-  border-color: var(--gd-line) !important;
-  box-shadow: none !important;
+/* Player cards no lobby */
+#initialScreen #registeredPlayersList .player-card.empty .player-card-inner {
+  border: 1px solid var(--gd-line) !important;
+  border-radius: var(--gd-radius-sm) !important;
+  background: rgba(255, 255, 255, 0.015) !important;
+  transition: border-color var(--gd-transition), background var(--gd-transition) !important;
+}
+#initialScreen #registeredPlayersList .player-card.empty .player-card-inner:hover {
+  border-color: var(--gd-gold-border) !important;
+  background: rgba(240, 200, 66, 0.030) !important;
 }
 
-#initialScreen #openGameRulesBtn:hover,
-#initialScreen #openSavedGamesBtn:hover {
+/* Botões de Ajustes e Saves na tela inicial */
+#initialScreen #openGameRulesBtn,
+#initialScreen #openSavedGamesBtn {
+  font-size: var(--gd-font-xs) !important;
+  font-weight: 600 !important;
+  border-radius: var(--gd-radius) !important;
+  border-width: 1px !important;
+  box-shadow: none !important;
+  padding: 7px 12px !important;
+}
+
+/* Botão Iniciar Partida */
+#initialScreen #startGameBtn:not(:disabled) {
+  background: linear-gradient(135deg, var(--gd-gold) 0%, var(--gd-gold-dim) 100%) !important;
+  color: #0f0d08 !important;
+  font-weight: 700 !important;
+  font-size: var(--gd-font-md) !important;
+  border-radius: var(--gd-radius) !important;
+  border: none !important;
+  box-shadow: 0 6px 20px rgba(240, 200, 66, 0.20) !important;
+  transition: box-shadow var(--gd-transition), transform var(--gd-transition) !important;
+}
+#initialScreen #startGameBtn:not(:disabled):hover {
+  background: linear-gradient(135deg, #f8d65c 0%, #d9a830 100%) !important;
+  box-shadow: 0 10px 28px rgba(240, 200, 66, 0.28) !important;
+  transform: translateY(-1px) scale(1.01) !important;
+}
+#initialScreen #startGameBtn:disabled {
+  border-radius: var(--gd-radius) !important;
+  font-size: var(--gd-font-md) !important;
+}
+
+/* =================== NAVBAR DO JOGO =================== */
+#gameNavbar {
+  background: rgba(10, 12, 14, 0.96) !important;
+  backdrop-filter: blur(24px) saturate(140%) !important;
+  border-bottom: 1px solid var(--gd-line) !important;
+  box-shadow: 0 1px 0 var(--gd-line), 0 4px 24px rgba(0,0,0,0.3) !important;
+}
+
+/* Título do jogo na navbar */
+#navbarBrandBlock .navbar-title {
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  color: var(--gd-gold) !important;
+  letter-spacing: -0.03em !important;
+}
+
+/* Badges de turno e fase */
+#navbarTurnPhaseBlock #turnInfo {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid var(--gd-line-mid) !important;
+  border-radius: var(--gd-radius-sm) !important;
+  font-size: var(--gd-font-xs) !important;
+  font-weight: 600 !important;
+  color: var(--gd-muted-mid) !important;
+}
+#navbarTurnPhaseBlock #phaseIndicator {
+  background: rgba(240, 200, 66, 0.10) !important;
+  border: 1px solid rgba(240, 200, 66, 0.25) !important;
+  border-radius: var(--gd-radius-sm) !important;
+  font-size: var(--gd-font-xs) !important;
+  font-weight: 700 !important;
+  color: var(--gd-gold) !important;
+}
+
+/* Cards de jogadores na navbar */
+.player-header-card {
+  border-radius: var(--gd-radius-sm) !important;
+  border: 1px solid var(--gd-line) !important;
+  background: rgba(255, 255, 255, 0.025) !important;
+  transition: background var(--gd-transition), border-color var(--gd-transition) !important;
+}
+.player-header-card:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: var(--gd-line-mid) !important;
+  transform: translateY(-1px) !important;
+}
+.player-header-card .player-header-name {
+  font-size: var(--gd-font-xs) !important;
+  font-weight: 600 !important;
+  color: var(--gd-text) !important;
+}
+
+/* Botões de ação na navbar */
+#navbarActionsBlock button {
+  border-radius: var(--gd-radius-sm) !important;
+  border: 1px solid var(--gd-line-mid) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  font-size: var(--gd-font-xs) !important;
+  font-weight: 600 !important;
+  transition: background var(--gd-transition), border-color var(--gd-transition) !important;
+}
+#navbarActionsBlock button:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
   border-color: var(--gd-line-strong) !important;
 }
 
-#initialScreen #startGameBtn:not(:disabled) {
-  background: linear-gradient(135deg, #d9b947, #b99527) !important;
-  color: #17150c !important;
-  box-shadow: 0 8px 22px rgba(190, 155, 44, 0.16) !important;
+/* =================== FOOTER / BARRA DE AÇÕES =================== */
+#gameFooter {
+  background: rgba(10, 12, 14, 0.96) !important;
+  backdrop-filter: blur(24px) saturate(140%) !important;
+  border: 1px solid var(--gd-line) !important;
+  border-radius: var(--gd-radius-lg) !important;
+  box-shadow: 0 -1px 0 var(--gd-line), 0 12px 48px rgba(0,0,0,0.5) !important;
 }
 
-#initialScreen #startGameBtn:not(:disabled):hover {
-  background: linear-gradient(135deg, #e8ca5c, #c5a331) !important;
-  box-shadow: 0 10px 26px rgba(190, 155, 44, 0.22) !important;
+/* Botões de ação do footer */
+.action-btn {
+  font-family: 'Inter', sans-serif !important;
+  font-size: var(--gd-font-xs) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  border-radius: var(--gd-radius-sm) !important;
+  border: 1px solid var(--gd-line-mid) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  transition: background var(--gd-transition), border-color var(--gd-transition), transform var(--gd-transition) !important;
+}
+.action-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: var(--gd-line-strong) !important;
+  transform: translateY(-1px) !important;
+}
+.action-btn:disabled {
+  opacity: 0.38 !important;
 }
 
-/* Modal da IA: superfícies neutras, ouro como acento e sem brilho permanente. */
-#aiFeedbackOverlay {
-  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
-    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
-  background: rgba(3, 5, 7, 0.76) !important;
+/* Botão Encerrar Turno */
+#endTurnBtn {
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: var(--gd-font-sm) !important;
+  letter-spacing: -0.01em !important;
+  border-radius: var(--gd-radius) !important;
+}
+
+/* =================== SIDEBAR =================== */
+#sidebar {
+  background: rgba(10, 12, 14, 0.97) !important;
+  border-right: 1px solid var(--gd-line) !important;
+  font-size: var(--gd-font-sm) !important;
+}
+
+/* Divisores dentro da sidebar */
+#sidebar .border-b,
+#sidebar .border-t {
+  border-color: var(--gd-line) !important;
+}
+
+/* Títulos de seção na sidebar */
+#sidebar h3,
+#sidebar .text-xs.font-semibold.uppercase {
+  font-size: var(--gd-font-xs) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  color: var(--gd-muted) !important;
+  text-transform: uppercase !important;
+}
+
+/* Controle de transparência na sidebar */
+.transparency-control {
+  background: rgba(255, 255, 255, 0.02) !important;
+  border: 1px solid var(--gd-line) !important;
+  border-radius: var(--gd-radius-sm) !important;
+}
+.transparency-control label {
+  font-size: var(--gd-font-xs) !important;
+  font-weight: 500 !important;
+  color: var(--gd-muted-mid) !important;
+}
+.transparency-control #transparencyValue {
+  font-size: var(--gd-font-xs) !important;
+  font-weight: 700 !important;
+  color: var(--gd-gold) !important;
+}
+.transparency-control .text-\[10px\].text-gray-400 {
+  font-size: 10px !important;
+  color: var(--gd-muted) !important;
+}
+.transparency-slider {
+  height: 4px !important;
+  border-radius: 2px !important;
+  background: var(--gd-line-mid) !important;
+  accent-color: var(--gd-gold) !important;
+}
+
+/* Botão de reset transparência */
+#resetTransparencyBtn {
+  font-size: var(--gd-font-xs) !important;
+  color: var(--gd-muted) !important;
+  border-radius: var(--gd-radius-sm) !important;
+}
+#resetTransparencyBtn:hover {
+  color: var(--gd-gold) !important;
+}
+
+/* Log de atividades na sidebar */
+#sidebar #activityLog {
+  font-size: var(--gd-font-xs) !important;
+  color: var(--gd-muted-mid) !important;
+}
+#sidebar #activityLog div {
+  border-bottom: 1px solid var(--gd-line) !important;
+}
+
+/* =================== CÉLULAS DO TABULEIRO =================== */
+.board-cell {
+  font-family: 'Inter', sans-serif !important;
+}
+.board-cell .region-letter {
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+}
+.board-cell .region-biome {
+  font-size: 9px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em !important;
+  color: rgba(255,255,255,0.75) !important;
+}
+.board-cell .resource-item-pill {
+  font-size: 9px !important;
+  font-weight: 600 !important;
+}
+.board-cell .region-stars {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  color: var(--gd-gold) !important;
+}
+
+/* Tooltip de região */
+#regionTooltip {
+  background: rgba(10, 12, 14, 0.96) !important;
+  border: 1px solid var(--gd-line-mid) !important;
+  border-radius: var(--gd-radius) !important;
+  font-size: var(--gd-font-sm) !important;
+  box-shadow: var(--gd-shadow) !important;
+}
+
+/* =================== MODAL BASE (todos os modais) =================== */
+.modal-content-container > .relative,
+#manualModal > .relative,
+#alertModal > .relative,
+#eventModal > .relative,
+#incomeModal > .relative,
+#saveLoadModal > .relative,
+#negotiationModal > .relative,
+#negResponseModal > .relative,
+#structureModal > .relative,
+#victoryModal > .relative,
+#disputeModal > .relative,
+#disputeResultModal > .relative,
+#achievementsModal > .relative,
+#gameRulesModal > .relative,
+#savedGamesModal > .relative {
+  background: rgba(14, 17, 20, 0.98) !important;
+  border: 1px solid var(--gd-line-mid) !important;
+  border-radius: var(--gd-radius-xl) !important;
+  box-shadow: var(--gd-shadow-lg) !important;
+  backdrop-filter: blur(28px) saturate(120%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(120%) !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: var(--gd-font-base) !important;
+}
+
+/* Fundo overlay dos modais */
+.modal-content-container > .absolute,
+#manualModal > .absolute,
+#alertModal > .absolute,
+#eventModal > .absolute,
+#incomeModal > .absolute,
+#saveLoadModal > .absolute,
+#negotiationModal > .absolute,
+#negResponseModal > .absolute,
+#structureModal > .absolute,
+#victoryModal > .absolute,
+#disputeModal > .absolute,
+#disputeResultModal > .absolute,
+#achievementsModal > .absolute,
+#savedGamesModal > .absolute {
+  background: rgba(0, 0, 0, 0.72) !important;
   backdrop-filter: blur(5px) !important;
-  -webkit-backdrop-filter: blur(5px) !important;
+}
+
+/* Títulos h2/h3/h4 dentro de modais */
+.modal-content-container h2,
+.modal-content-container h3,
+#savedGamesModal h3,
+#saveLoadModal h3,
+#gameRulesModal h3,
+#structureModal h2,
+#manualModal h2,
+#achievementsModal h2,
+#victoryModal h3,
+#eventModal h3,
+#incomeModal h3 {
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em !important;
+  color: var(--gd-text) !important;
+  text-shadow: none !important;
+}
+
+/* Texto padrão em modais */
+.modal-content-container p,
+#savedGamesModal p,
+#saveLoadModal p {
+  color: var(--gd-muted-mid) !important;
+  font-size: var(--gd-font-sm) !important;
+  line-height: 1.6 !important;
+}
+
+/* Divisores dentro de modais */
+.modal-content-container .border-b,
+.modal-content-container .border-t,
+#savedGamesModal .border-b,
+#savedGamesModal .border-t,
+#saveLoadModal .border-b {
+  border-color: var(--gd-line) !important;
+}
+
+/* Botão padrão de fechar modal */
+#savedGamesCloseBtn,
+#rulesCloseBtn,
+#manualCloseBtn,
+#structureModalClose,
+#victoryModalClose {
+  color: var(--gd-muted) !important;
+  border-radius: var(--gd-radius-sm) !important;
+  width: 32px !important;
+  height: 32px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background var(--gd-transition), color var(--gd-transition) !important;
+  font-size: 14px !important;
+}
+#savedGamesCloseBtn:hover,
+#rulesCloseBtn:hover,
+#manualCloseBtn:hover,
+#structureModalClose:hover,
+#victoryModalClose:hover {
+  background: rgba(255,255,255,0.08) !important;
+  color: var(--gd-text) !important;
+}
+
+/* =================== MODAL DE SAVE/LOAD =================== */
+#saveLoadModal > .relative {
+  max-width: 380px !important;
+  padding: 22px !important;
+}
+#saveLoadTitle {
+  font-size: var(--gd-font-lg) !important;
+  font-weight: 700 !important;
+  color: var(--gd-text) !important;
+  letter-spacing: -0.025em !important;
+}
+#saveLoadSubtitle {
+  font-size: var(--gd-font-xs) !important;
+  color: var(--gd-muted) !important;
+}
+#saveLoadDetailsCard {
+  background: rgba(255,255,255,0.025) !important;
+  border: 1px solid var(--gd-line) !important;
+  border-radius: var(--gd-radius) !important;
+  padding: 12px !important;
+}
+#saveLoadDetailsCard h4 {
+  font-size: var(--gd-font-md) !important;
+  font-weight: 600 !important;
+  color: var(--gd-text) !important;
+}
+#saveLoadYesBtn {
+  background: rgba(46, 204, 113, 0.90) !important;
+  border: none !important;
+  border-radius: var(--gd-radius) !important;
+  font-size: var(--gd-font-md) !important;
+  font-weight: 700 !important;
+  color: white !important;
+  box-shadow: 0 4px 16px rgba(46, 204, 113, 0.22) !important;
+}
+#saveLoadYesBtn:hover {
+  background: rgba(39, 174, 96, 0.95) !important;
+  transform: translateY(-1px) !important;
+}
+#saveLoadNoBtn {
+  background: rgba(255,255,255,0.03) !important;
+  border: 1px solid var(--gd-line) !important;
+  border-radius: var(--gd-radius) !important;
+  color: var(--gd-muted-mid) !important;
+  font-size: var(--gd-font-sm) !important;
+  font-weight: 500 !important;
+}
+#saveLoadNoBtn:hover {
+  background: rgba(255,255,255,0.06) !important;
+  color: var(--gd-text) !important;
+}
+#saveLoadViewAllBtn {
+  font-size: var(--gd-font-xs) !important;
+  color: rgba(93, 173, 226, 0.90) !important;
+  border-radius: var(--gd-radius-sm) !important;
+}
+#saveLoadDeleteBtn {
+  font-size: var(--gd-font-xs) !important;
+  color: var(--gd-muted) !important;
+}
+#saveLoadDeleteBtn:hover {
+  color: rgba(231, 76, 60, 0.85) !important;
+}
+
+/* =================== MODAL DE JOGOS SALVOS =================== */
+#savedGamesModal > .relative {
+  max-width: 560px !important;
+  padding: 22px !important;
+}
+#savedGamesModal h3 {
+  font-size: var(--gd-font-xl) !important;
+  font-weight: 700 !important;
+}
+#savedGamesModal #savedGamesListContainer > div {
+  border: 1px solid var(--gd-line) !important;
+  border-radius: var(--gd-radius) !important;
+  background: rgba(255,255,255,0.02) !important;
+  transition: background var(--gd-transition), border-color var(--gd-transition) !important;
+}
+#savedGamesModal #savedGamesListContainer > div:hover {
+  background: rgba(255,255,255,0.045) !important;
+  border-color: var(--gd-line-mid) !important;
+}
+#savedGamesModal h4 {
+  font-size: var(--gd-font-md) !important;
+  font-weight: 600 !important;
+  color: var(--gd-text) !important;
+}
+
+/* =================== MODAL DE REGRAS =================== */
+#gameRulesModal h3 {
+  font-size: var(--gd-font-xl) !important;
+  color: var(--gd-text) !important;
+}
+.pv-option-btn {
+  font-size: var(--gd-font-sm) !important;
+  font-weight: 600 !important;
+  border-radius: var(--gd-radius) !important;
+  border: 1px solid var(--gd-line) !important;
+  background: rgba(255,255,255,0.02) !important;
+  transition: border-color var(--gd-transition), background var(--gd-transition) !important;
+}
+.pv-option-btn:hover {
+  border-color: var(--gd-gold-border) !important;
+  background: var(--gd-gold-soft) !important;
+}
+.pv-option-btn .text-2xl {
+  font-size: var(--gd-font-xl) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em !important;
+}
+.victory-cond-card {
+  border-radius: var(--gd-radius) !important;
+  border: 1px solid var(--gd-line) !important;
+  background: rgba(255,255,255,0.02) !important;
+  font-size: var(--gd-font-sm) !important;
+  transition: border-color var(--gd-transition), background var(--gd-transition) !important;
+}
+.victory-cond-card:hover {
+  border-color: var(--gd-line-mid) !important;
+  background: rgba(255,255,255,0.04) !important;
+}
+.victory-cond-card input[type="radio"]:checked ~ div .text-sm.font-bold {
+  color: var(--gd-gold) !important;
+}
+
+/* =================== MODAL DO MANUAL =================== */
+#manualModal > .relative {
+  max-width: min(90vw, 860px) !important;
+  padding: 24px !important;
+}
+#manualModal h2 {
+  font-size: var(--gd-font-xl) !important;
+  font-weight: 700 !important;
+  color: var(--gd-text) !important;
+}
+.manual-tab {
+  font-size: var(--gd-font-sm) !important;
+  font-weight: 500 !important;
+  color: var(--gd-muted) !important;
+  border-radius: var(--gd-radius-sm) !important;
+  padding: 7px 12px !important;
+  transition: background var(--gd-transition), color var(--gd-transition) !important;
+}
+.manual-tab:hover {
+  background: rgba(255,255,255,0.05) !important;
+  color: var(--gd-text) !important;
+}
+.manual-tab.active {
+  background: var(--gd-gold-soft) !important;
+  color: var(--gd-gold) !important;
+  font-weight: 600 !important;
+}
+
+/* =================== MODAL DE ESTRUTURA =================== */
+#structureModal h2 {
+  font-size: var(--gd-font-xl) !important;
+  color: var(--gd-text) !important;
+}
+#structureModal p.text-gray-300 {
+  color: var(--gd-muted-mid) !important;
+  font-size: var(--gd-font-sm) !important;
+}
+#structureModalRegion {
+  font-size: var(--gd-font-md) !important;
+  font-weight: 600 !important;
+  color: var(--gd-gold) !important;
+}
+#structureOptions > div {
+  border: 1px solid var(--gd-line) !important;
+  border-radius: var(--gd-radius) !important;
+  background: rgba(255,255,255,0.02) !important;
+  transition: border-color var(--gd-transition), background var(--gd-transition) !important;
+}
+#structureOptions > div:hover {
+  border-color: var(--gd-line-mid) !important;
+  background: rgba(255,255,255,0.045) !important;
+}
+
+/* =================== MODAL DE VITÓRIA =================== */
+#victoryModal > .relative {
+  max-width: min(90vw, 580px) !important;
+  border-radius: var(--gd-radius-xl) !important;
+  padding: 36px 32px !important;
+  border: 1px solid rgba(240, 200, 66, 0.20) !important;
+}
+#victoryModalTitle {
+  font-size: var(--gd-font-2xl) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.04em !important;
+  color: var(--gd-gold) !important;
+  background: none !important;
+  -webkit-text-fill-color: unset !important;
+}
+#victoryModalMessage {
+  font-size: var(--gd-font-lg) !important;
+  color: var(--gd-text) !important;
+}
+#victoryPointsDisplay {
+  font-size: 44px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.04em !important;
+  color: var(--gd-text) !important;
+}
+#victoryTurnCount {
+  font-size: 36px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.03em !important;
+}
+#victoryNewGameBtn {
+  font-size: var(--gd-font-md) !important;
+  font-weight: 700 !important;
+  border-radius: var(--gd-radius) !important;
+  padding: 12px 24px !important;
+}
+#victoryModalClose {
+  font-size: var(--gd-font-md) !important;
+  font-weight: 600 !important;
+  border-radius: var(--gd-radius) !important;
+  padding: 12px 24px !important;
+}
+
+/* Score card da vitória */
+#victoryModal .p-6.bg-gradient-to-r {
+  background: rgba(255,255,255,0.025) !important;
+  border: 1px solid var(--gd-line-mid) !important;
+  border-radius: var(--gd-radius-lg) !important;
+}
+
+/* =================== MODAL DE EVENTO =================== */
+#eventModal h3,
+#incomeModal h3 {
+  font-size: var(--gd-font-xl) !important;
+  font-weight: 700 !important;
+  color: var(--gd-text) !important;
+}
+#eventModal p,
+#incomeModal p {
+  font-size: var(--gd-font-sm) !important;
+  color: var(--gd-muted-mid) !important;
+  line-height: 1.6 !important;
+}
+
+/* =================== MODAIS DE DISPUTA =================== */
+#disputeModal h3,
+#disputeResultModal h3 {
+  font-size: var(--gd-font-xl) !important;
+  font-weight: 700 !important;
+  color: var(--gd-text) !important;
+}
+
+/* =================== MODAL DE NEGOCIAÇÃO =================== */
+#negotiationModal h3,
+#negResponseModal h3 {
+  font-size: var(--gd-font-xl) !important;
+  font-weight: 700 !important;
+  color: var(--gd-text) !important;
+}
+#negResponseTitle {
+  font-size: var(--gd-font-lg) !important;
+  font-weight: 700 !important;
+  color: var(--gd-gold) !important;
+}
+#negotiationModal .negotiation-section {
+  border: 1px solid var(--gd-line) !important;
+  border-radius: var(--gd-radius) !important;
+  background: rgba(255,255,255,0.02) !important;
+}
+
+/* =================== MODAL DE CONQUISTAS =================== */
+#achievementsModal h2 {
+  font-size: var(--gd-font-xl) !important;
+  font-weight: 700 !important;
+  color: var(--gd-text) !important;
+}
+#achievementsModal h3 {
+  font-size: var(--gd-font-md) !important;
+  font-weight: 600 !important;
+  color: var(--gd-text) !important;
+}
+
+/* =================== MODAL DE ALERT =================== */
+#alertModal > .relative {
+  max-width: min(90vw, 420px) !important;
+  padding: 24px !important;
+  border-radius: var(--gd-radius-lg) !important;
+}
+
+/* =================== FEEDBACK MODAL DA IA =================== */
+#aiFeedbackOverlay {
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)) !important;
+  background: rgba(2, 4, 6, 0.75) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
 }
 
 #aiFeedbackModalCard {
-  width: min(100%, 560px) !important;
-  max-width: 560px !important;
-  max-height: min(88dvh, 760px) !important;
+  width: min(100%, 540px) !important;
+  max-width: 540px !important;
+  max-height: min(88dvh, 740px) !important;
   overflow-y: auto !important;
-  padding: clamp(16px, 3vw, 24px) !important;
-  background: rgba(17, 20, 23, 0.985) !important;
+  padding: clamp(18px, 3vw, 24px) !important;
+  background: rgba(13, 16, 20, 0.98) !important;
   border: 1px solid var(--gd-line-strong) !important;
-  border-radius: var(--gd-radius-card) !important;
-  box-shadow: var(--gd-shadow-panel) !important;
-  backdrop-filter: blur(20px) saturate(115%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(115%) !important;
+  border-radius: var(--gd-radius-xl) !important;
+  box-shadow: var(--gd-shadow-lg) !important;
+  backdrop-filter: blur(24px) saturate(110%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(110%) !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: var(--gd-font-base) !important;
 }
 
 #aiFeedbackModalCard > .absolute {
@@ -152,20 +877,23 @@
 }
 
 #aiAvatarBadge {
-  width: 48px !important;
-  height: 48px !important;
+  width: 46px !important;
+  height: 46px !important;
   border: 1px solid var(--gd-line-strong) !important;
-  border-radius: 13px !important;
-  background: rgba(255, 255, 255, 0.045) !important;
+  border-radius: var(--gd-radius) !important;
+  background: rgba(255,255,255,0.04) !important;
   box-shadow: none !important;
   animation: none !important;
 }
 
 #aiTurnPhaseBadge {
-  background: rgba(248, 214, 92, 0.09) !important;
-  border: 1px solid rgba(248, 214, 92, 0.18) !important;
-  color: #ead88f !important;
+  background: rgba(240, 200, 66, 0.08) !important;
+  border: 1px solid rgba(240, 200, 66, 0.18) !important;
+  color: rgba(240, 200, 66, 0.90) !important;
   box-shadow: none !important;
+  font-size: var(--gd-font-xs) !important;
+  font-weight: 600 !important;
+  border-radius: 100px !important;
 }
 
 #aiTurnPhaseBadge .bg-purple-400 {
@@ -174,8 +902,17 @@
 }
 
 #aiFactionBadge {
-  background: rgba(255, 255, 255, 0.055) !important;
+  background: rgba(255,255,255,0.05) !important;
   color: var(--gd-muted) !important;
+  font-size: var(--gd-font-xs) !important;
+  border-radius: var(--gd-radius-sm) !important;
+}
+
+#aiPlayerName {
+  font-size: var(--gd-font-lg) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em !important;
+  color: var(--gd-text) !important;
 }
 
 #aiCurrentActionTitle,
@@ -184,94 +921,157 @@
   color: var(--gd-gold) !important;
 }
 
+#aiCurrentActionTitle {
+  font-size: var(--gd-font-md) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+}
+
 #aiFeedbackModalCard .bg-purple-950\/60 {
-  background: rgba(255, 255, 255, 0.028) !important;
+  background: rgba(255,255,255,0.025) !important;
   border: 1px solid var(--gd-line) !important;
   box-shadow: none !important;
+  border-radius: var(--gd-radius) !important;
 }
 
 #aiCurrentActionIcon {
-  color: #e2c85e !important;
+  color: var(--gd-gold) !important;
   background: var(--gd-gold-soft) !important;
-  border: 1px solid rgba(248, 214, 92, 0.17) !important;
+  border: 1px solid var(--gd-gold-border) !important;
   box-shadow: none !important;
+  border-radius: var(--gd-radius-sm) !important;
+  width: 36px !important;
+  height: 36px !important;
 }
 
 #aiFeedbackModalCard .text-purple-300,
 #aiFeedbackModalCard .text-purple-200,
 #aiFeedbackModalCard .text-purple-100\/90,
 #aiFeedbackModalCard .text-purple-300\/80 {
-  color: var(--gd-muted) !important;
+  color: var(--gd-muted-mid) !important;
+  font-size: var(--gd-font-xs) !important;
 }
 
 #aiFeedbackModalCard .bg-purple-900\/50 {
-  background: rgba(255, 255, 255, 0.07) !important;
+  background: rgba(255,255,255,0.05) !important;
 }
 
 #aiFeedbackModalCard .bg-gradient-to-r {
-  background: linear-gradient(90deg, #b69a37, var(--gd-gold), #b69a37) !important;
+  background: linear-gradient(90deg, var(--gd-gold-dim), var(--gd-gold), var(--gd-gold-dim)) !important;
   animation: none !important;
+  height: 1px !important;
+  opacity: 0.3 !important;
 }
 
 #aiActionsCount {
-  background: rgba(255, 255, 255, 0.055) !important;
-  color: #c4c4c9 !important;
+  background: rgba(255,255,255,0.05) !important;
+  color: var(--gd-muted) !important;
+  font-size: var(--gd-font-xs) !important;
+  border-radius: var(--gd-radius-sm) !important;
 }
 
 #aiActionsFeed > div {
-  background: rgba(255, 255, 255, 0.028) !important;
-  border: 1px solid rgba(255, 255, 255, 0.045) !important;
-  border-radius: 9px !important;
+  background: rgba(255,255,255,0.025) !important;
+  border: 1px solid var(--gd-line) !important;
+  border-radius: var(--gd-radius-sm) !important;
+  font-size: var(--gd-font-xs) !important;
 }
 
-/* O feed é renderizado dinamicamente e recebe cores por tipo de ação.
-   Uniformizamos as molduras e mantemos só um pequeno acento dourado. */
 #aiActionsFeed > div > div:first-child {
   color: var(--gd-gold) !important;
-  background: rgba(248, 214, 92, 0.08) !important;
-  border-color: rgba(248, 214, 92, 0.16) !important;
+  background: var(--gd-gold-soft) !important;
+  border-color: var(--gd-gold-border) !important;
+  border-radius: var(--gd-radius-sm) !important;
 }
 
+#aiActionsFeed::-webkit-scrollbar { width: 4px; }
 #aiActionsFeed::-webkit-scrollbar-thumb {
-  background: rgba(248, 214, 92, 0.28) !important;
+  background: rgba(240, 200, 66, 0.25) !important;
+  border-radius: 4px;
 }
-
 #aiActionsFeed::-webkit-scrollbar-thumb:hover {
-  background: rgba(248, 214, 92, 0.45) !important;
+  background: rgba(240, 200, 66, 0.40) !important;
 }
 
-#aiFeedbackModalCard > .pt-3 {
-  flex-wrap: wrap;
-  gap: 8px 14px;
+/* =================== BOTÕES COMUNS (ações em modais) =================== */
+/* Botão de confirmação / positivo */
+#rulesConfirmBtn,
+#negAcceptBtn,
+#negSendBtn,
+#rulesResetBtn {
+  font-family: 'Inter', sans-serif !important;
+  font-size: var(--gd-font-sm) !important;
+  font-weight: 700 !important;
+  border-radius: var(--gd-radius) !important;
+  padding: 9px 20px !important;
+}
+#negAcceptBtn {
+  background: rgba(46, 204, 113, 0.85) !important;
+  border: none !important;
+  color: white !important;
+}
+#negDeclineBtn {
+  background: rgba(231, 76, 60, 0.80) !important;
+  border: none !important;
+  color: white !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: var(--gd-font-sm) !important;
+  font-weight: 700 !important;
+  border-radius: var(--gd-radius) !important;
 }
 
-/* Foco por teclado consistente com o acento do tabuleiro. */
-#initialScreen button:focus-visible,
-#aiFeedbackOverlay button:focus-visible,
-#aiFeedbackOverlay [tabindex]:focus-visible {
+/* =================== FOCUS RING GLOBAL =================== */
+button:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
   outline: 2px solid var(--gd-gold) !important;
-  outline-offset: 3px !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(240, 200, 66, 0.12) !important;
 }
 
+/* =================== FEEDBACK TOAST =================== */
+#feedbackToast {
+  font-family: 'Inter', sans-serif !important;
+  font-size: var(--gd-font-sm) !important;
+  font-weight: 500 !important;
+  border-radius: var(--gd-radius) !important;
+  padding: 10px 18px !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid var(--gd-line-mid) !important;
+}
+
+/* =================== EVENTO BANNER =================== */
+#eventBanner {
+  border-radius: var(--gd-radius) !important;
+  font-size: var(--gd-font-sm) !important;
+}
+
+/* =================== ÍCONE DO MANUAL FLUTUANTE =================== */
+#manualIcon {
+  background: rgba(10, 12, 14, 0.80) !important;
+  border: 1px solid var(--gd-line-mid) !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
+  transition: background var(--gd-transition), border-color var(--gd-transition) !important;
+}
+#manualIcon:hover {
+  background: rgba(10, 12, 14, 0.95) !important;
+  border-color: var(--gd-gold-border) !important;
+  transform: scale(1.05) !important;
+}
+
+/* =================== RESPONSIVIDADE =================== */
 @media (max-width: 768px) {
   #initialScreen {
     align-items: flex-start !important;
-    padding: max(10px, env(safe-area-inset-top)) 10px
-      max(10px, env(safe-area-inset-bottom)) !important;
+    padding: max(12px, env(safe-area-inset-top)) 10px
+      max(12px, env(safe-area-inset-bottom)) !important;
   }
 
   #initialScreen .player-modal {
-    margin: 8px auto 12px !important;
-    padding: 14px !important;
-  }
-
-  #initialScreen .player-modal > .grid > div {
-    padding: 12px !important;
-  }
-
-  #initialScreen #registeredPlayersList .player-card-inner {
-    min-height: 96px;
-    padding: 10px !important;
+    margin: 8px auto 16px !important;
+    padding: 16px !important;
+    border-radius: var(--gd-radius-lg) !important;
   }
 
   #aiFeedbackOverlay {
@@ -282,14 +1082,36 @@
 
   #aiFeedbackModalCard {
     width: 100% !important;
-    max-width: 560px !important;
-    max-height: 86dvh !important;
-    border-radius: 16px !important;
+    max-height: 84dvh !important;
+    border-radius: var(--gd-radius-lg) !important;
     padding: 16px !important;
   }
 
   #aiFeedbackModalCard .max-h-44 {
-    max-height: 30dvh !important;
+    max-height: 28dvh !important;
+  }
+
+  .modal-content-container > .relative {
+    border-radius: var(--gd-radius-lg) !important;
+    padding: 16px !important;
+  }
+
+  #savedGamesModal > .relative,
+  #saveLoadModal > .relative,
+  #gameRulesModal > .relative {
+    padding: 16px !important;
+    border-radius: var(--gd-radius-lg) !important;
+  }
+
+  #victoryModal > .relative {
+    padding: 24px 18px !important;
+    border-radius: var(--gd-radius-lg) !important;
+  }
+  #victoryModalTitle {
+    font-size: var(--gd-font-2xl) !important;
+  }
+  #victoryPointsDisplay {
+    font-size: 36px !important;
   }
 }
 

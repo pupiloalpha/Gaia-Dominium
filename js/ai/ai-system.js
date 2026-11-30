@@ -166,8 +166,23 @@ class AIBrain {
     };
     this.currentPlan = null;
     this.phase = 'idle';
+    this.maxMemoryEntries = 25;
     
     console.log(`🤖 IA criada com playerId: ${this.playerId} (tipo: ${typeof this.playerId})`);
+  }
+
+  recordAction(entry) {
+    this.memory.lastActions.push(entry);
+    if (this.memory.lastActions.length > this.maxMemoryEntries) {
+      this.memory.lastActions.shift();
+    }
+  }
+
+  recordNegotiation(entry) {
+    this.memory.negotiationHistory.push(entry);
+    if (this.memory.negotiationHistory.length > this.maxMemoryEntries) {
+      this.memory.negotiationHistory.shift();
+    }
   }
 
   // ==================== CONFIGURAÇÃO ====================
@@ -1129,7 +1144,7 @@ class AIBrain {
         // [FIX] executeAction() já consome a ação através de handleExplore/handleBuild/etc.
         // Chamar performAction() consumia uma segunda ação indevidamente, limitando a IA a 1 ação/turno.
         
-        this.memory.lastActions.push({
+        this.recordAction({
           turn: gameState.turn,
           action: action.type,
           success: true
@@ -1254,7 +1269,7 @@ class AIBrain {
         await window.gameLogic.handleDispute();
         console.log(`✅ Disputa executada contra região ${action.regionId}`);
         
-        this.memory.lastActions.push({
+        this.recordAction({
           turn: gameState.turn,
           action: 'dispute',
           regionId: action.regionId,
@@ -1268,7 +1283,7 @@ class AIBrain {
     } catch (error) {
       console.error(`❌ Erro na execução da disputa:`, error);
       
-      this.memory.lastActions.push({
+      this.recordAction({
         turn: gameState.turn,
         action: 'dispute',
         regionId: action.regionId,
@@ -1503,11 +1518,11 @@ class AIBrain {
           await this.rejectNegotiation(negotiation);
         }
         
-        this.memory.negotiationHistory.push({
+        this.recordNegotiation({
           turn: gameState.turn,
           partner: negotiation.initiatorId,
           accepted: shouldAccept,
-          proposal: negotiation
+          timestamp: Date.now()
         });
         
       } catch (error) {
@@ -1714,7 +1729,7 @@ class AIBrain {
           await this.rejectNegotiation(negotiation);
         }
         
-        this.memory.negotiationHistory.push({
+        this.recordNegotiation({
           turn: gameState.turn,
           partner: negotiation.initiatorId,
           accepted: shouldAccept,

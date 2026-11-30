@@ -57,7 +57,11 @@ if (introVideo) {
   introVideo.addEventListener('ended', () => {
     introVideo.classList.add('hidden');
     setTimeout(() => {
-      introVideo.style.display = 'none'; // Remove completamente após fade
+      introVideo.pause();
+      introVideo.removeAttribute('src');
+      introVideo.querySelectorAll('source').forEach(source => source.remove());
+      introVideo.load();
+      introVideo.remove();
       document.body.style.overflow = ''; // Restaura scroll
     }, 500); // Tempo da transição CSS
 
@@ -451,32 +455,48 @@ async function checkForSavedGame() {
       return;
     }
     
-    if (result.hasSave && result.load && result.data) {
-      console.log('🎮 Carregando jogo salvo...');
+    if (result.hasSave && result.load) {
+      console.log('🎮 Carregando jogo salvo...', result.saveId);
       
-      const migratedData = migrateSaveData(result.data);
-      loadGame(migratedData);
-      
-      // MARCA que o jogo foi carregado
-      window._gameWasLoaded = true;
-      
-      // Ocultar tela de cadastro e mostrar interface do jogo
-      hideInitialScreenAndShowGameUI();
-      
-      // Atualizar a UI após carregar
-      setTimeout(() => {
-        if (window.uiManager) {
-          window.uiManager.updateUI();
-          if (window.uiManager.gameManager) {
-            window.uiManager.gameManager.updateFooter();
-          }
-          
-          if (window.uiManager.modals?.showFeedback) {
-            window.uiManager.modals.showFeedback('Jogo carregado com sucesso!', 'success');
-          }
+      let success = false;
+      if (result.saveId && window.loadSavedGameById) {
+        success = window.loadSavedGameById(result.saveId);
+      } else if (result.data) {
+        const migratedData = migrateSaveData(result.data);
+        success = loadGame(migratedData);
+        if (success && result.saveId && window.gameState) {
+          window.gameState.saveId = result.saveId;
         }
+      }
+      
+      if (success) {
+        // MARCA que o jogo foi carregado
+        window._gameWasLoaded = true;
+        
+        // Ocultar tela de cadastro e mostrar interface do jogo
+        hideInitialScreenAndShowGameUI();
+        
+        // Atualizar a UI após carregar
+        setTimeout(() => {
+          if (window.uiManager) {
+            window.uiManager.updateUI();
+            if (window.uiManager.gameManager) {
+              window.uiManager.gameManager.updateFooter();
+            }
+            
+            if (window.uiManager.modals?.showFeedback) {
+              window.uiManager.modals.showFeedback('Jogo carregado com sucesso!', 'success');
+            }
+          }
+          window._isCheckingSavedGame = false;
+        }, 300);
+      } else {
+        console.error('Falha ao carregar jogo salvo');
         window._isCheckingSavedGame = false;
-      }, 300);
+        if (window.uiManager?.modals?.showFeedback) {
+          window.uiManager.modals.showFeedback('Erro ao carregar o jogo salvo.', 'error');
+        }
+      }
     } else if (result.hasSave && !result.load) {
       console.log('🎮 Usuário optou por configurar novo jogo');
       window._gameWasLoaded = false;

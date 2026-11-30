@@ -426,11 +426,19 @@ export class ActionLogic {
     this._finalizeAction();
   }
 
-  _finalizeAction() {
+  _finalizeAction(regionId = null) {
+    const targetRegionId = regionId ?? gameState.selectedRegionId;
+    const currentPlayer = getCurrentPlayer();
+    const isAI = !!(currentPlayer && (currentPlayer.type === 'ai' || currentPlayer.isAI));
+
     clearRegionSelection();
     this.main.turnLogic.checkVictory();
     if (window.uiManager) {
-      window.uiManager.updateUI();
+      if (isAI) {
+        window.uiManager.updateUI({ skipBoard: true, regionId: targetRegionId });
+      } else {
+        window.uiManager.updateUI();
+      }
       if (window.uiManager.gameManager) {
         setTimeout(() => window.uiManager.gameManager.updateFooter(), 100);
       }    

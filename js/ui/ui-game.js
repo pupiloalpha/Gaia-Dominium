@@ -123,9 +123,16 @@ export class UIGameManager {
 
     // ==================== RENDERIZAÇÃO DO JOGO ====================
 
-    updateUI() {
+    updateUI(options = {}) {
+        const { skipBoard = false, regionId = null } = options || {};
         this.renderHeaderPlayers();
-        this.renderBoard();
+        if (skipBoard) {
+            if (regionId !== null && regionId !== undefined) {
+                this.updateRegionCell(regionId);
+            }
+        } else {
+            this.renderBoard();
+        }
         this.sidebarManager.renderSidebar(gameState.selectedPlayerForSidebar);
         this.footerManager.updateFooter();
         this.updateTurnInfo();
@@ -511,13 +518,16 @@ export class UIGameManager {
         const transparencyValue = document.getElementById('transparencyValue');
 
         if (transparencySlider && transparencyValue) {
-            const updateTransparency = (value) => {
-                const opacity = value / 100;
-                const blur = Math.max(0.5, 2 - (opacity * 3)) + 'px';
+            const updateTransparency = (sliderPos) => {
+                // Régua invertida:
+                // sliderPos = 0 => Máximo de transparência (100%), preenchimento 0 (mostra mais o mapa de fundo)
+                // sliderPos = 100 => Mínimo de transparência (0%), preenchimento 0.50 (destaca mais as regiões dominadas com a cor da facção)
+                const clampedPos = Math.max(0, Math.min(100, parseInt(sliderPos) || 0));
+                const transparencyPct = 100 - clampedPos;
+                const fillOpacity = (clampedPos / 100) * 0.50;
                 
-                document.documentElement.style.setProperty('--cell-bg-opacity', opacity);
-                document.documentElement.style.setProperty('--cell-blur', blur);
-                transparencyValue.textContent = `${value}%`;
+                document.documentElement.style.setProperty('--cell-bg-opacity', fillOpacity);
+                transparencyValue.textContent = `${transparencyPct}%`;
                 
                 transparencyValue.style.transform = 'scale(1.1)';
                 setTimeout(() => {
@@ -526,27 +536,27 @@ export class UIGameManager {
             };
             
             transparencySlider.addEventListener('input', (e) => {
-                const value = parseInt(e.target.value);
-                updateTransparency(value);
+                updateTransparency(e.target.value);
             });
             
             transparencySlider.addEventListener('change', (e) => {
-                const value = parseInt(e.target.value);
-                localStorage.setItem('gaia-cell-transparency', value);
+                const pos = parseInt(e.target.value) || 0;
+                localStorage.setItem('gaia-cell-transparency-v2', pos);
 
-                this.uiManager.modals.showFeedback(`Transparência ajustada para ${value}%`, 'info');
+                const currentPct = 100 - pos;
+                this.uiManager.modals.showFeedback(`Transparência ajustada para ${currentPct}%`, 'info');
             });
             
-            setTimeout(() => {
-                const savedTransparency = localStorage.getItem('gaia-cell-transparency');
-                if (savedTransparency) {
-                    const value = parseInt(savedTransparency);
-                    if (value >= 5 && value <= 50) {
-                        transparencySlider.value = value;
-                        updateTransparency(value);
-                    }
-                }
-            }, 1000);
+            // Inicialização
+            const savedPos = localStorage.getItem('gaia-cell-transparency-v2');
+            if (savedPos !== null && !isNaN(parseInt(savedPos))) {
+                const pos = Math.max(0, Math.min(100, parseInt(savedPos)));
+                transparencySlider.value = pos;
+                updateTransparency(pos);
+            } else {
+                transparencySlider.value = 0;
+                updateTransparency(0);
+            }
         }
 
         const resetBtn = document.getElementById('resetTransparencyBtn');
@@ -562,16 +572,14 @@ export class UIGameManager {
         const transparencyValue = document.getElementById('transparencyValue');
         
         if (transparencySlider && transparencyValue) {
-            transparencySlider.value = 15;
+            transparencySlider.value = 0;
+            document.documentElement.style.setProperty('--cell-bg-opacity', '0');
+            transparencyValue.textContent = '100%';
             
-            document.documentElement.style.setProperty('--cell-bg-opacity', '0.15');
-            document.documentElement.style.setProperty('--cell-blur', '1px');
-            
-            transparencyValue.textContent = '15%';
-            
+            localStorage.removeItem('gaia-cell-transparency-v2');
             localStorage.removeItem('gaia-cell-transparency');
             
-            this.uiManager.modals.showFeedback('Transparência resetada para o padrão (15%)', 'info');
+            this.uiManager.modals.showFeedback('Transparência resetada para o padrão (100% transparente)', 'info');
         }
     }
 

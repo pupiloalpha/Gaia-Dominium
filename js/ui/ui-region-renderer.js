@@ -4,6 +4,21 @@ import { RESOURCE_ICONS } from '../state/game-config.js';
 import { Utils } from '../utils/utils.js';
 import { getIcon, renderPlayerIcon } from './icons.js';
 
+const FACTION_ICONS = {
+    0: 'assets/images/faccao_verde_icone.webp',
+    1: 'assets/images/faccao_azul_icone.webp',
+    2: 'assets/images/faccao_vermelha_icone.webp',
+    3: 'assets/images/faccao_amarela_icone.webp',
+    'verde': 'assets/images/faccao_verde_icone.webp',
+    'azul': 'assets/images/faccao_azul_icone.webp',
+    'vermelha': 'assets/images/faccao_vermelha_icone.webp',
+    'amarela': 'assets/images/faccao_amarela_icone.webp',
+    'forest_guardians': 'assets/images/faccao_verde_icone.webp',
+    'water_masters': 'assets/images/faccao_azul_icone.webp',
+    'mountain_builders': 'assets/images/faccao_vermelha_icone.webp',
+    'merchants_barons': 'assets/images/faccao_amarela_icone.webp'
+};
+
 export class RegionRenderer {
     constructor(uiGameManager) {
         this.uiGameManager = uiGameManager;
@@ -23,42 +38,36 @@ export class RegionRenderer {
     }
 
     _applyRegionStyles(cell, region) {
-        // VERIFICAÇÃO DE ELIMINAÇÃO DO CONTROLADOR
-        if (region.controller !== null) {
-            const controllerPlayer = gameState.players[region.controller];
-            if (controllerPlayer && controllerPlayer.eliminated) {
-                cell.classList.add('eliminated-controlled');
+        // Controlador da região
+        if (region.controller !== null && region.controller !== undefined) {
+            cell.classList.add('controlled');
+            const player = gameState.players[region.controller];
+            if (player) {
+                const color = player.color || '#eab308';
+                const rgb = Utils.hexToRgb(color);
+                cell.style.setProperty('--player-rgb', rgb.join(', '));
+                cell.style.setProperty('--player-color', color);
+                
+                if (player.eliminated) {
+                    cell.classList.add('eliminated-controlled');
+                }
             }
+        } else {
+            cell.classList.add('neutral');
         }
-        
+
         if (region.controller === gameState.currentPlayerIndex) {
             cell.classList.add('player-owned');
         }
 
-        if (region.controller === null) {
-            cell.classList.add('neutral-available');
+        // Região atualmente selecionada
+        if (gameState.selectedRegionId === region.id) {
+            cell.classList.add('region-selected');
         }
 
         const currentPlayer = this.uiGameManager.getCurrentPlayer?.();
         if (currentPlayer && region.controller === currentPlayer.id && region.explorationLevel > 0) {
             cell.classList.add('action-available', 'clickable');
-        }
-
-        if (gameState.actionsLeft > 0) {
-            const actionCounter = document.createElement('div');
-            actionCounter.className = 'action-counter';
-            actionCounter.textContent = `${gameState.actionsLeft}A`;
-            cell.appendChild(actionCounter);
-        }
-
-        if (region.controller !== null) {
-            cell.classList.add('controlled');
-            const player = gameState.players[region.controller];
-            const rgb = Utils.hexToRgb(player.color);
-            cell.style.setProperty('--player-rgb', rgb.join(', '));
-            cell.style.setProperty('--player-color', player.color);
-        } else {
-            cell.classList.add('neutral');
         }
     }
 
@@ -74,14 +83,57 @@ export class RegionRenderer {
 
     _createRegionHeader(region) {
         const header = document.createElement('div');
-        header.className = 'region-header flex items-start justify-between mb-0.5';
+        header.className = 'region-header flex items-start justify-between w-full leading-tight';
+
+        const letter = String.fromCharCode(65 + region.id);
+        const biomeName = region.biome || region.name;
+
+        // Canto superior direito: Badge da Facção dominante (se dominada)
+        let controllerBadgeHtml = '';
+        if (region.controller !== null && region.controller !== undefined) {
+            const player = gameState.players[region.controller];
+            if (player) {
+                let factionImg = '';
+                if (player.faction?.img) {
+                    factionImg = player.faction.img;
+                } else if (player.faction?.id && FACTION_ICONS[player.faction.id]) {
+                    factionImg = FACTION_ICONS[player.faction.id];
+                } else if (typeof player.factionId !== 'undefined' && FACTION_ICONS[player.factionId]) {
+                    factionImg = FACTION_ICONS[player.factionId];
+                }
+
+                const playerColor = player.color || '#eab308';
+
+                let iconInner = '';
+                if (factionImg) {
+                    iconInner = `<img src="${factionImg}" alt="${player.name}" class="w-full h-full object-contain rounded-full">`;
+                } else if (player.icon) {
+                    iconInner = `<span class="flex items-center justify-center leading-none">${renderPlayerIcon(player.icon, 16)}</span>`;
+                } else {
+                    iconInner = `<span class="w-2.5 h-2.5 rounded-full" style="background-color: ${playerColor}"></span>`;
+                }
+
+                controllerBadgeHtml = `
+                    <div class="region-faction-badge w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gray-950/85 border-2 flex items-center justify-center p-0.5 shadow-md flex-shrink-0"
+                         style="border-color: ${playerColor}; box-shadow: 0 0 6px ${playerColor}99;"
+                         title="Controlado por: ${player.name} (${player.faction?.name || 'Facção'})">
+                        ${iconInner}
+                    </div>
+                `;
+            }
+        }
+
         header.innerHTML = `
-            <div class="overflow-hidden mr-1">
-                <div class="region-title text-xs font-bold text-white leading-tight truncate">${region.name}</div>
-                <div class="region-biome text-[9px] text-gray-300 mt-0.5 truncate">${region.biome}</div>
+            <div class="region-id-group flex flex-col items-start leading-none min-w-0 pr-1">
+                <span class="region-letter font-black text-white tracking-wide leading-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+                    ${letter}
+                </span>
+                <span class="region-biome font-bold text-gray-200 tracking-tight drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] truncate mt-0.5">
+                    ${biomeName}
+                </span>
             </div>
-            <div class="region-stars text-xs text-yellow-300 font-bold flex items-center gap-0.5 flex-shrink-0">
-                ${region.explorationLevel}<span class="region-star-icon inline-flex items-center">${getIcon('star', { size: 10 })}</span>
+            <div class="region-badge-container flex items-center justify-end flex-shrink-0 min-w-[24px]">
+                ${controllerBadgeHtml}
             </div>
         `;
         return header;
@@ -89,7 +141,7 @@ export class RegionRenderer {
 
     _createResourcesLine(region) {
         const resourcesLine = document.createElement('div');
-        resourcesLine.className = 'region-resources flex items-center justify-between gap-1 mt-1';
+        resourcesLine.className = 'region-resources flex items-center flex-wrap gap-1.5 sm:gap-2 my-auto';
         
         const resourceOrder = ['madeira', 'pedra', 'ouro', 'agua'];
         const resourcePairs = [];
@@ -106,51 +158,63 @@ export class RegionRenderer {
         });
         
         resourcePairs.forEach((resource) => {
-            const pair = document.createElement('div');
-            pair.className = 'flex items-center gap-0.5 flex-1 justify-center';
-            pair.innerHTML = `
-                <span class="text-xs">${resource.icon}</span>
-                <span class="text-xs font-bold text-white">${resource.value}</span>
+            const pill = document.createElement('div');
+            pill.className = 'resource-item-pill flex items-center gap-0.5 text-white font-bold drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]';
+            pill.innerHTML = `
+                <span class="resource-icon flex items-center justify-center">${resource.icon}</span>
+                <span class="resource-value text-xs sm:text-sm font-black leading-none">${resource.value}</span>
             `;
-            resourcesLine.appendChild(pair);
+            resourcesLine.appendChild(pill);
         });
-        
-        if (resourcePairs.length === 0) {
-            const placeholder = document.createElement('div');
-            placeholder.className = 'text-[9px] text-gray-400 italic flex-1 text-center no-resources-placeholder';
-            placeholder.textContent = '—';
-            resourcesLine.appendChild(placeholder);
-        }
         
         return resourcesLine;
     }
 
     _createRegionFooter(region) {
         const footer = document.createElement('div');
-        footer.className = 'region-footer flex items-center justify-between mt-2 pt-1 border-t border-white/5';
+        footer.className = 'region-footer flex items-center justify-between w-full mt-auto';
         
-        const controller = region.controller !== null 
-            ? renderPlayerIcon(gameState.players[region.controller].icon, 14)
-            : `<span class="text-gray-400 text-xs inline-flex items-center">${getIcon('neutral', { size: 12 })}</span>`;
-
-        let structureDisplay = '—';
-        if (region.structures.length > 0) {
+        // Estruturas no canto inferior esquerdo (casinhas / estruturas)
+        let structuresHtml = '';
+        if (region.structures && region.structures.length > 0) {
             const structureIcons = {
-                'Abrigo': getIcon('abrigo', { size: 12 }),
-                'Torre de Vigia': getIcon('torreVigia', { size: 12 }),
-                'Mercado': getIcon('mercado', { size: 12 }),
-                'Laboratório': getIcon('laboratorio', { size: 12 }),
-                'Santuário': getIcon('santuario', { size: 12 })
+                'Abrigo': getIcon('abrigo', { size: 14 }),
+                'Torre de Vigia': getIcon('torreVigia', { size: 14 }),
+                'Mercado': getIcon('mercado', { size: 14 }),
+                'Laboratório': getIcon('laboratorio', { size: 14 }),
+                'Santuário': getIcon('santuario', { size: 14 })
             };
-            structureDisplay = structureIcons[region.structures[0]] || getIcon('estrutura', { size: 12 });
-            if (region.structures.length > 1) {
-                structureDisplay += `+${region.structures.length - 1}`;
-            }
+
+            const maxVisible = 3;
+            const visible = region.structures.slice(0, maxVisible);
+            const remaining = region.structures.length - maxVisible;
+
+            structuresHtml = `
+                <div class="region-structures-group flex items-center gap-1 bg-black/60 px-1 py-0.5 rounded border border-white/20 text-yellow-300 drop-shadow shadow-sm">
+                    ${visible.map(s => `<span class="inline-flex items-center" title="${s}">${structureIcons[s] || getIcon('abrigo', { size: 14 })}</span>`).join('')}
+                    ${remaining > 0 ? `<span class="text-[10px] font-bold text-white">+${remaining}</span>` : ''}
+                </div>
+            `;
+        }
+
+        // Estrelas no canto inferior direito
+        let starsHtml = '';
+        if (region.explorationLevel > 0) {
+            starsHtml = `
+                <div class="region-stars flex items-center gap-0.5 font-black text-yellow-300 drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] bg-black/55 px-1.5 py-0.5 rounded border border-yellow-500/30">
+                    <span class="text-xs sm:text-sm leading-none">${region.explorationLevel}</span>
+                    <span class="inline-flex items-center text-[11px] sm:text-xs">★</span>
+                </div>
+            `;
         }
 
         footer.innerHTML = `
-            <div class="region-controller text-xs font-medium text-white">${controller}</div>
-            <div class="region-structures text-xs inline-flex items-center">${structureDisplay}</div>
+            <div class="region-footer-left flex items-center min-h-[16px]">
+                ${structuresHtml}
+            </div>
+            <div class="region-footer-right flex items-center justify-end min-h-[16px]">
+                ${starsHtml}
+            </div>
         `;
         
         return footer;

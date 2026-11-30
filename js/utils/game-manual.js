@@ -63,7 +63,7 @@ const MANUAL_CONTENT = {
     <h3 class="text-xl font-bold text-yellow-300 mb-3">🌍 Universo Gaia</h3>
     
     <div class="relative group mb-5">
-      <img src="./assets/images/gaia-mapa.png" alt="Gaia" class="w-full rounded-lg shadow-lg border border-gray-700/50">
+      <img src="./assets/images/gaia_mapa.webp" alt="Gaia" class="w-full rounded-lg shadow-lg border border-gray-700/50">
       <div class="absolute bottom-0 left-0 w-full h-1/3 bg-gradient-to-t from-black/90 to-transparent rounded-b-lg"></div>
     </div>
     

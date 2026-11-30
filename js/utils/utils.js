@@ -493,8 +493,18 @@ tryRequestFullscreenOnce() {
 
       if (saves && saves.length > 0) {
         latestSave = saves[0];
-        data = latestSave.data;
         saveId = latestSave.id;
+        // Obter os dados reais do slot de save
+        data = window.getSavedGame ? window.getSavedGame() : null;
+        if (!data && saveId) {
+          try {
+            const slotRaw = localStorage.getItem(`gaia_save_slot_${saveId}`);
+            if (slotRaw) data = JSON.parse(slotRaw);
+          } catch (e) {}
+        }
+        if (!data && latestSave.data) {
+          data = latestSave.data;
+        }
       } else {
         const saved = localStorage.getItem('gaia-dominium-save');
         if (!saved) {
@@ -574,64 +584,39 @@ tryRequestFullscreenOnce() {
       
       // Atualizar títulos coerentes com a quantidade de saves
       if (titleEl) {
-        titleEl.textContent = totalCount > 1 
-          ? `${totalCount} Jogos Salvos Encontrados` 
-          : 'Jogo Salvo Encontrado';
+        titleEl.textContent = 'Continuar Partida?';
       }
       
       if (subtitleEl) {
         subtitleEl.textContent = totalCount > 1 
           ? `Você possui ${totalCount} partidas salvas registradas.` 
-          : 'Encontramos 1 partida salva registrada.';
+          : 'Encontramos uma partida salva recente.';
       }
 
-      if (promptEl) {
-        promptEl.textContent = totalCount > 1
-          ? 'Deseja retomar a partida mais recente?'
-          : 'Deseja carregá-la e continuar de onde parou?';
-      }
-
-      // Renderizar o card com dados coerentes da partida salva
+      // Renderizar o card com dados simplificados e limpos da partida salva
       if (detailsCard && latestSave) {
         const dateStr = latestSave.timestamp ? new Date(latestSave.timestamp).toLocaleString('pt-BR', {
-          day: '2-digit', month: '2-digit', year: 'numeric',
-          hour: '2-digit', minute: '2-digit'
-        }) : 'Data recente';
-
-        const rules = latestSave.rules || {};
-        let ruleBadge = `${rules.targetVictoryPoints || 25} PV`;
-        if (rules.victoryCondition === 'domination') ruleBadge = 'Dominação Total';
-        else if (rules.victoryCondition === 'elimination') ruleBadge = 'Eliminação';
-        else if (rules.victoryCondition === 'all') ruleBadge = 'Modo Misto';
+          day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+        }) : '';
 
         const players = latestSave.players || [];
         const playersHtml = players.map(p => `
-          <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-gray-900/90 border border-white/5 text-[11px]">
-            <span class="w-2 h-2 rounded-full" style="background-color: ${p.color || '#fbbf24'}"></span>
-            <span class="font-medium text-white truncate max-w-[90px]">${p.name}</span>
-            <span class="text-yellow-400 font-bold">${p.victoryPoints ?? 0} PV</span>
-            ${p.isAI ? '<span class="text-[9px] px-1 rounded bg-purple-900/60 text-purple-300">IA</span>' : ''}
+          <div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-gray-900/60 border border-white/5 text-[11px] text-gray-300">
+            <span class="w-2 h-2 rounded-full flex-shrink-0" style="background-color: ${p.color || '#fbbf24'}"></span>
+            <span class="font-medium truncate max-w-[80px]">${p.name}</span>
+            ${p.isAI ? '<span class="text-[9px] text-purple-300 font-semibold">IA</span>' : ''}
           </div>
         `).join('');
 
         detailsCard.innerHTML = `
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <h4 class="text-sm font-bold text-white truncate">${latestSave.name || 'Partida Salva'}</h4>
-            <div class="flex items-center gap-1.5 flex-shrink-0">
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 font-semibold">
-                Turno ${latestSave.turn || 1}
-              </span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-300 border border-yellow-500/30">
-                ${ruleBadge}
-              </span>
-            </div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <h4 class="text-sm font-semibold text-white truncate">${latestSave.name || 'Partida Recente'}</h4>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-semibold border border-blue-500/20 flex-shrink-0">
+              Turno ${latestSave.turn || 1}
+            </span>
           </div>
-          <div class="text-[11px] text-gray-400 mb-2.5 flex items-center gap-2">
-            <span>📅 ${dateStr}</span>
-            <span>•</span>
-            <span>👥 ${latestSave.playersCount || players.length} jogadores</span>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
+          ${dateStr ? `<div class="text-[11px] text-gray-400 mb-2">${dateStr}</div>` : ''}
+          <div class="flex flex-wrap items-center gap-1.5">
             ${playersHtml}
           </div>
         `;
@@ -643,7 +628,7 @@ tryRequestFullscreenOnce() {
       // Botão para ver todos os saves quando há mais de 1
       if (viewAllBtn) {
         if (totalCount > 1) {
-          viewAllBtn.textContent = `Ver Todos os Jogos Salvos (${totalCount})`;
+          viewAllBtn.textContent = `Ver todos os saves (${totalCount})`;
           viewAllBtn.classList.remove('hidden');
         } else {
           viewAllBtn.classList.add('hidden');

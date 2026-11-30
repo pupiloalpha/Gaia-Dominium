@@ -4,7 +4,7 @@ import { getIcon } from '../ui/icons.js';
 const GAME_CONFIG = {
   GRID_SIZE: 5,
   PLAYER_ICONS: ['leao', 'tigre', 'urso', 'raposa', 'lobo', 'aguia', 'dragao', 'tubarao'],
-  PLAYER_COLORS: ['#166A38', '#1E40AF', '#991B1B', '#A16207'],
+  PLAYER_COLORS: ['#2ECC71', '#00BEC5', '#E74C3C', '#F39C12'],
   BIOMES: ['Floresta Tropical','Floresta Temperada','Savana','Pântano'],
   REGION_NAMES: Array.from({length:25}, (_,i)=>`Região ${String.fromCharCode(65+i)}`),
   INITIAL_RESOURCES: { madeira:10, pedra:5, ouro:3, agua:5 },
@@ -566,11 +566,11 @@ const ACHIEVEMENTS_CONFIG = {
 
 // ==================== HABILIDADES DAS FACÇÕES ====================
 const FACTION_ABILITIES = {
-  // Facção Verde - "Guardiões da Floresta"
+  // Facção Verde - "Guardiões da Floresta" (Sylvan Sentinels)
   0: {
     id: 'forest_guardians',
     name: 'Guardiões da Floresta',
-    color: '#166A38',
+    color: '#2ECC71',
     icon: getIcon('faction_forest', { size: 18 }),
     description: 'Mestres da natureza e biomas florestais',
     abilities: {
@@ -585,11 +585,11 @@ const FACTION_ABILITIES = {
     }
   },
   
-  // Facção Azul - "Mestres das Águas"
+  // Facção Azul - "Mestres das Águas" (Nile Brotherhood)
   1: {
     id: 'water_masters',
     name: 'Mestres das Águas',
-    color: '#1E40AF',
+    color: '#00BEC5',
     icon: getIcon('faction_water', { size: 18 }),
     description: 'Exploradores dos recursos hídricos e costeiros',
     abilities: {
@@ -606,11 +606,11 @@ const FACTION_ABILITIES = {
     }
   },
   
-  // Facção Vermelha - "Construtores da Montanha"
+  // Facção Vermelha - "Construtores da Montanha" (Volcanic Citadel)
   2: {
     id: 'mountain_builders',
     name: 'Construtores da Montanha',
-    color: '#991B1B',
+    color: '#E74C3C',
     icon: getIcon('faction_mountain', { size: 18 }),
     description: 'Mestres em mineração e construções robustas',
     abilities: {
@@ -627,11 +627,11 @@ const FACTION_ABILITIES = {
     }
   },
   
-  // Facção Amarela - "Barões do Comércio"
+  // Facção Amarela - "Barões do Comércio" (Iron Legion / Syndicate)
   3: {
     id: 'merchants_barons',
     name: 'Barões do Comércio',
-    color: '#A16207',
+    color: '#F39C12',
     icon: getIcon('faction_trade', { size: 18 }),
     description: 'Especialistas em comércio e economia',
     abilities: {

@@ -18,7 +18,7 @@ import {
   ACHIEVEMENTS_CONFIG,
   DEFAULT_GAME_RULES 
 } from '../state/game-config.js';
-import { getAllManualContent } from '../utils/game-manual.js';
+import { getManualContent } from '../utils/game-manual.js';
 import { getIcon, renderPlayerIcon } from './icons.js';
 
 // ==================== MODAIS ESPECIALIZADOS ====================
@@ -128,6 +128,8 @@ class ManualModal {
     this.modal = document.getElementById('manualModal');
     this.tabs = document.querySelectorAll('.manual-tab');
     this.contents = document.querySelectorAll('.manual-content');
+    this.renderedTabs = new Set();
+    this.activeTabId = 'tab-o-jogo';
     this.setupListeners();
   }
 
@@ -137,7 +139,7 @@ class ManualModal {
   }
 
   open() {
-    this.renderContent();
+    this.renderTab(this.activeTabId);
     this.modal.classList.remove('hidden');
   }
 
@@ -152,6 +154,8 @@ class ManualModal {
   }
 
   showTab(tabId) {
+    this.activeTabId = tabId;
+    this.renderTab(tabId);
     this.contents.forEach(c => c.classList.add('hidden'));
     const el = document.getElementById(tabId);
     if (el) el.classList.remove('hidden');
@@ -161,27 +165,14 @@ class ManualModal {
     }
   }
 
-  renderContent() {
-    const content = getAllManualContent();
-    const tabs = [
-      { id: 'tab-o-jogo', key: 'o-jogo' },
-      { id: 'tab-gaia', key: 'gaia' },
-      { id: 'tab-regioes', key: 'regioes' },
-      { id: 'tab-faccoes', key: 'faccoes' },
-      { id: 'tab-fases', key: 'fases' },
-      { id: 'tab-acoes', key: 'acoes' },
-      { id: 'tab-negociacao', key: 'negociacao' },
-      { id: 'tab-estrutura', key: 'estrutura' },
-      { id: 'tab-eventos', key: 'eventos' },
-      { id: 'tab-conquistas', key: 'conquistas' }
-    ];
-    
-    tabs.forEach(tab => {
-      const element = document.getElementById(tab.id);
-      if (element) {
-        element.innerHTML = content[tab.key] || '<p class="text-gray-400">Conteúdo não disponível</p>';
-      }
-    });
+  renderTab(tabId) {
+    if (!tabId || this.renderedTabs.has(tabId)) return;
+    const element = document.getElementById(tabId);
+    if (element) {
+      const key = tabId.replace(/^tab-/, '');
+      element.innerHTML = getManualContent(key);
+      this.renderedTabs.add(tabId);
+    }
   }
 }
 
@@ -865,73 +856,53 @@ class SavedGamesModal {
 
     this.listContainer.innerHTML = list.map(save => {
       const dateStr = save.timestamp ? new Date(save.timestamp).toLocaleString('pt-BR', {
-        day: '2-digit', month: '2-digit', year: 'numeric',
+        day: '2-digit', month: '2-digit',
         hour: '2-digit', minute: '2-digit'
-      }) : 'Data desconhecida';
-
-      const rules = save.rules || {};
-      let ruleBadge = `${rules.targetVictoryPoints || 25} PV`;
-      if (rules.victoryCondition === 'domination') ruleBadge = 'Dominação Total';
-      else if (rules.victoryCondition === 'elimination') ruleBadge = 'Eliminação';
-      else if (rules.victoryCondition === 'all') ruleBadge = 'Modo Misto';
-
-      if (rules.eventFrequency === 'every_round') {
-        ruleBadge += ' • Caos';
-      }
+      }) : '';
 
       const playersHtml = (save.players || []).map(p => `
-        <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-gray-800/80 border border-white/5 text-[11px]">
-          <span class="w-2 h-2 rounded-full" style="background-color: ${p.color || '#fbbf24'}"></span>
-          <span class="font-medium text-white truncate max-w-[80px]">${p.name}</span>
-          <span class="text-yellow-400 font-bold">${p.victoryPoints} PV</span>
-          <span class="text-gray-400">(${p.regionsCount || 0} reg)</span>
-          ${p.isAI ? '<span class="text-[9px] px-1 rounded bg-purple-900/60 text-purple-300">IA</span>' : ''}
-        </div>
+        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-gray-900/60 border border-white/5 text-[11px] text-gray-300">
+          <span class="w-2 h-2 rounded-full flex-shrink-0" style="background-color: ${p.color || '#fbbf24'}"></span>
+          <span class="font-medium truncate max-w-[80px]">${p.name}</span>
+          ${p.isAI ? '<span class="text-[9px] text-purple-300 font-semibold">IA</span>' : ''}
+        </span>
       `).join('');
 
       return `
-        <div class="p-4 rounded-xl bg-gray-800/50 hover:bg-gray-800/80 border border-white/10 hover:border-blue-500/40 transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="p-3.5 rounded-xl bg-gray-800/40 hover:bg-gray-800/70 border border-white/5 hover:border-white/15 transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div class="flex-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-2 mb-1">
-              <h4 class="text-sm font-bold text-white truncate">${save.name || 'Partida'}</h4>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 font-semibold">
+            <div class="flex items-center gap-2 mb-1">
+              <h4 class="text-sm font-semibold text-white truncate">${save.name || 'Partida'}</h4>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-semibold border border-blue-500/20 flex-shrink-0">
                 Turno ${save.turn || 1}
-              </span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-300 border border-yellow-500/30">
-                ${ruleBadge}
               </span>
             </div>
             
-            <div class="text-[11px] text-gray-400 mb-2 flex items-center gap-2">
-              <span>📅 ${dateStr}</span>
-              <span>•</span>
-              <span>👥 ${save.playersCount || save.players?.length || 0} jogadores</span>
-            </div>
+            ${dateStr ? `<div class="text-[11px] text-gray-400 mb-2">${dateStr}</div>` : ''}
 
-            <div class="flex flex-wrap gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               ${playersHtml}
             </div>
           </div>
 
-          <div class="flex items-center gap-2 w-full sm:w-auto justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-white/5">
+          <div class="flex items-center gap-2 w-full sm:w-auto justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-white/5 flex-shrink-0">
             <button 
               type="button" 
-              class="px-3.5 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition transform hover:scale-[1.02] cursor-pointer"
+              class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition transform hover:scale-[1.02] cursor-pointer"
               data-action="load" 
               data-id="${save.id}"
               title="Carregar esta partida e jogar"
             >
-              <span>▶️</span>
-              <span>Carregar</span>
+              <span>▶ Carregar</span>
             </button>
             <button 
               type="button" 
-              class="p-2 rounded-xl bg-gray-800 hover:bg-red-900/40 text-gray-400 hover:text-red-300 border border-white/10 hover:border-red-500/30 transition cursor-pointer"
+              class="p-1.5 rounded-lg bg-gray-800 hover:bg-red-900/30 text-gray-400 hover:text-red-400 border border-white/10 hover:border-red-500/30 transition cursor-pointer"
               data-action="delete" 
               data-id="${save.id}"
               title="Excluir este save"
             >
-              ${getIcon('trash', { size: 16 })}
+              ${getIcon('trash', { size: 15 })}
             </button>
           </div>
         </div>

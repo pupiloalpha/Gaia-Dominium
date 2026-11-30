@@ -19,7 +19,7 @@
   --cell-border: rgba(255, 255, 255, 0.15);
   --cell-opacity: 0.25;
   --cell-blur: 1px;
-  --cell-bg-opacity: 0.15;
+  --cell-bg-opacity: 0.20;
   --cell-hover-opacity: 0.30;
   --cell-selected-opacity: 0.45;
   --shadow-intensity: 0.3;
@@ -494,146 +494,148 @@ body {
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05) inset !important;
 }
 
-/* ==================== CÉLULAS DO TABULEIRO ==================== */
+/* ==================== CÉLULAS DO TABULEIRO (TRANSPARENTES) ==================== */
+#boardContainer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  width: 100%;
+  height: 100%;
+  gap: 0;
+  pointer-events: auto;
+}
+
 .board-cell {
-  position: relative; border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(15, 15, 15, var(--cell-bg-opacity));
-  backdrop-filter: blur(var(--cell-blur)); border-radius: 4px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  display: flex; flex-direction: column; justify-content: space-between;
-  padding: 6px; overflow: hidden; cursor: pointer; user-select: none;
+  position: relative;
+  background: transparent;
+  backdrop-filter: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 5px 6px;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
   z-index: 1;
 }
 
-.board-cell::before {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0.008) 100%);
-  z-index: -1; border-radius: 5px;
+.board-cell::before,
+.board-cell::after {
+  content: none !important;
+  display: none !important;
 }
 
-/* Estados base */
-.board-cell:hover {
-  background: rgba(25, 25, 25, calc(var(--cell-bg-opacity) + 0.1));
-  border-color: rgba(255, 255, 255, 0.15); transform: translateY(-1px);
+/* Regiões NÃO DOMINADAS: transparentes para evidenciar a arte do mapa */
+.board-cell.neutral:not(.region-selected),
+.board-cell:not(.controlled):not(.region-selected) {
+  background: transparent !important;
+}
+
+/* Hover em célula neutra */
+.board-cell.neutral:hover:not(.region-selected),
+.board-cell:not(.controlled):hover:not(.region-selected) {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.08) !important;
+  z-index: 3;
+}
+
+/* Regiões DOMINADAS: borda com cor da facção + preenchimento translúcido com a cor da facção (controlado pelo slider) */
+.board-cell.controlled:not(.region-selected),
+.board-cell.player-owned:not(.region-selected) {
+  border: 2.5px solid var(--player-color) !important;
+  background: rgba(var(--player-rgb), var(--cell-bg-opacity, 0.20)) !important;
+  box-shadow: 0 0 8px rgba(var(--player-rgb), 0.35), inset 0 0 5px rgba(var(--player-rgb), 0.15) !important;
   z-index: 2;
 }
 
-.board-cell.controlled {
-  border-left: 4px solid var(--player-color) !important;
-  background: rgba(var(--player-rgb), calc(var(--cell-bg-opacity) * 2)) !important;
-  position: relative;
+.board-cell.controlled:hover:not(.region-selected),
+.board-cell.player-owned:hover:not(.region-selected) {
+  border-color: var(--player-color) !important;
+  box-shadow: 0 0 12px rgba(var(--player-rgb), 0.6), inset 0 0 8px rgba(var(--player-rgb), 0.25) !important;
+  background: rgba(var(--player-rgb), calc(var(--cell-bg-opacity, 0.20) + 0.12)) !important;
+  z-index: 4;
 }
 
-.board-cell.controlled::after {
-  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, transparent 0%, var(--player-color) 50%, transparent 100%);
-  opacity: 0.4;
+/* Região Selecionada: tom dourado para destacar em relação às demais */
+.board-cell.region-selected,
+.board-cell.player-owned.region-selected,
+.board-cell.controlled.region-selected {
+  border: 3px solid #fbbf24 !important;
+  background: rgba(251, 191, 36, 0.18) !important;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.75), inset 0 0 12px rgba(251, 191, 36, 0.3) !important;
+  z-index: 10 !important;
+  transform: none !important;
+  animation: regionGoldGlow 2.5s ease-in-out infinite !important;
 }
 
-.board-cell.controlled::before {
-  content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-  border-radius: 4px; background: radial-gradient(circle at center, rgba(var(--player-rgb), 0.15) 0%, transparent 70%);
-  animation: cellPulse 3s ease-in-out infinite; pointer-events: none; z-index: -1;
+@keyframes regionGoldGlow {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(251, 191, 36, 0.65), inset 0 0 10px rgba(251, 191, 36, 0.25);
+    border-color: #fbbf24;
+  }
+  50% {
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.9), inset 0 0 14px rgba(251, 191, 36, 0.4);
+    border-color: #fde047;
+  }
 }
 
-.board-cell.neutral {
-  border: 1px dashed rgba(255, 255, 255, 0.05) !important;
-  background: rgba(15, 15, 15, calc(var(--cell-bg-opacity) * 0.8)) !important;
-}
-
-/* Estados especiais */
-.board-cell.region-selected {
-  border: 2px solid var(--accent) !important;
-  background: rgba(248, 214, 92, calc(var(--cell-bg-opacity) * 3)) !important;
-  box-shadow: 0 0 10px rgba(248, 214, 92, 0.3) !important;
-  transform: translateY(-1px) !important; z-index: 5;
-  animation: regionSelectedPulse 2s infinite !important;
-}
-
-.board-cell.player-owned {
-  border-left-width: 6px !important; border-left-color: var(--accent) !important;
-  background: rgba(248, 214, 92, calc(var(--cell-bg-opacity) * 3)) !important;
-  box-shadow: 0 8px 25px rgba(248, 214, 92, 0.25), inset 0 0 15px rgba(248, 214, 92, 0.1) !important;
-  position: relative; z-index: 3;
-}
-
-.board-cell.player-owned::after {
-  content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-  background: linear-gradient(135deg, rgba(248, 214, 92, 0.1) 0%, rgba(248, 214, 92, 0.05) 50%, transparent 100%);
-  border-radius: 4px; pointer-events: none; z-index: -1;
-}
-
-.board-cell.player-owned:not(.region-selected) { animation: player-owned-pulse 3s ease-in-out infinite; }
-
-.board-cell.player-owned.region-selected {
-  border: 2px solid var(--accent) !important;
-  background: rgba(248, 214, 92, calc(var(--cell-bg-opacity) * 4)) !important;
-  box-shadow: 0 0 15px rgba(248, 214, 92, 0.4), 0 6px 20px rgba(248, 214, 92, 0.25), inset 0 0 10px rgba(248, 214, 92, 0.2) !important;
-  transform: translateY(-2px) !important; z-index: 7;
-  animation: regionSelectedPulse 2s infinite !important;
-}
-
-.board-cell.player-owned:hover {
-  background: rgba(248, 214, 92, calc(var(--cell-bg-opacity) * 3.5)) !important;
-  border-color: rgba(248, 214, 92, 0.8) !important;
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 12px 30px rgba(248, 214, 92, 0.3), inset 0 0 20px rgba(248, 214, 92, 0.15) !important;
-}
-
-/* Ações disponíveis */
-.board-cell.action-available {
-  position: relative; border: 2px solid rgba(248, 214, 92, 0.6) !important;
-  box-shadow: 0 0 20px rgba(248, 214, 92, 0.3), 0 4px 15px rgba(248, 214, 92, 0.2) !important;
-  animation: actionPulse 1.5s infinite !important; z-index: 4;
-}
-
-.board-cell.action-available::before {
-  content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-  border-radius: 4px; background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.05) 50%, transparent 70%);
-  background-size: 200% 200%; animation: shimmer 3s infinite; pointer-events: none;
-  z-index: -1 !important;
-}
-
-/* Estados de jogo */
+/* Região com controlador eliminado */
 .board-cell.eliminated-controlled {
-  position: relative; opacity: 0.6; filter: grayscale(0.5);
-}
-.board-cell.eliminated-controlled::after {
-  content: '💀'; position: absolute; top: 5px; right: 5px;
-  font-size: 12px; z-index: 10; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.8));
+  opacity: 0.65;
+  filter: grayscale(0.4);
 }
 
-.board-cell.dispute-target { animation: pulse-red 1s infinite; box-shadow: 0 0 20px rgba(220, 38, 38, 0.5); }
-.board-cell.domination-target { animation: pulse-yellow 1s infinite; box-shadow: 0 0 20px rgba(217, 119, 6, 0.5); }
-
-.board-cell.neutral-available {
-  border: 2px dashed rgba(255, 255, 255, 0.4) !important;
-  background: rgba(255, 255, 255, 0.05) !important;
+/* Alvos de disputa ou dominação */
+.board-cell.dispute-target {
+  border: 2.5px dashed #ef4444 !important;
+  background: rgba(239, 68, 68, 0.15) !important;
+  box-shadow: 0 0 15px rgba(239, 68, 68, 0.6) !important;
 }
 
-/* Elementos internos das células */
-.board-cell .action-counter {
-  position: absolute; top: 4px; right: 4px;
-  background: rgba(0, 0, 0, 0.7); color: var(--text-primary);
-  font-size: 10px; padding: 2px 6px; border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.2); font-weight: bold; z-index: 10;
+.board-cell.domination-target {
+  border: 2.5px dashed #f59e0b !important;
+  background: rgba(245, 158, 11, 0.15) !important;
+  box-shadow: 0 0 15px rgba(245, 158, 11, 0.6) !important;
 }
 
-.board-cell.player-owned.clickable::after {
-  content: '👆'; position: absolute; top: -8px; right: -8px;
-  font-size: 12px; background: rgba(0, 0, 0, 0.7); border-radius: 50%;
-  width: 20px; height: 20px; display: flex; align-items: center;
-  justify-content: center; animation: clickableBounce 2s infinite; z-index: 10;
+/* Tipografia e elementos das células */
+.board-cell .region-letter {
+  font-size: 1.15rem;
+  line-height: 1;
 }
 
-/* Estilos de texto para células */
-.board-cell.player-owned .text-xs { color: #ffffff !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
-.board-cell.player-owned .text-\[10px\] { color: rgba(255, 255, 255, 0.95) !important; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
-.board-cell.player-owned .biome-indicator { background: rgba(0, 0, 0, 0.6) !important; border: 1px solid rgba(248, 214, 92, 0.3); color: rgba(248, 214, 92, 0.95) !important; }
-.board-cell.player-owned .resource-item { background: rgba(0, 0, 0, 0.6) !important; border: 1px solid rgba(248, 214, 92, 0.2); }
-.board-cell.player-owned .resource-value { color: #ffffff !important; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
-.board-cell.player-owned .controller-info { background: rgba(0, 0, 0, 0.7); border: 1px solid rgba(248, 214, 92, 0.3); color: rgba(248, 214, 92, 0.98) !important; }
-.board-cell.player-owned .structure-display { filter: drop-shadow(0 1px 2px rgba(248, 214, 92, 0.5)); }
+.board-cell .region-biome {
+  font-size: 0.68rem;
+  line-height: 1.1;
+  max-width: 85px;
+  text-transform: capitalize;
+}
+
+.board-cell .resource-item-pill {
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.board-cell .resource-item-pill .resource-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.board-cell .region-stars {
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.board-cell .region-structures-group svg {
+  width: 13px;
+  height: 13px;
+}
 
 /* ==================== ÍCONES VETORIAIS (SVG) ==================== */
 .svg-icon {
@@ -1074,14 +1076,14 @@ input[type="text"]:focus, select:focus, input[type="number"]:focus {
   box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4) !important;
 }
 
-/* Títulos de modais */
+/* Títulos de modais — cor neutra por padrão; design-overrides aplica contexto específico */
 .modal-content-container h2,
 .modal-content-container h3,
 .modal-content-container h4 {
-  color: #fbbf24 !important;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7) !important;
+  color: #edeef0 !important;
+  text-shadow: none !important;
   font-weight: 700 !important;
-  letter-spacing: 0.3px !important;
+  letter-spacing: -0.02em !important;
 }
 
 /* Texto em notificações de negociação */
@@ -1605,80 +1607,47 @@ body.modal-open .board-cell {
     border-radius: 8px !important;
   }
 
-  /* Otimização de células do tabuleiro em telas pequenas (Level of Detail - LOD) */
+  /* Otimização de células do tabuleiro em telas pequenas */
   .board-cell {
-    min-height: 52px !important;
-    padding: 3px !important;
-    gap: 1px !important;
-    justify-content: space-between !important;
+    min-height: 0 !important;
+    padding: 2px 3px !important;
     touch-action: manipulation !important;
     overflow: hidden !important;
   }
 
-  .board-cell .region-header {
-    margin-bottom: 1px !important;
-  }
-
-  .board-cell .region-title {
-    font-size: 9px !important;
-    line-height: 1.1 !important;
-    max-width: 62px !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
+  .board-cell .region-letter {
+    font-size: 0.95rem !important;
   }
 
   .board-cell .region-biome {
-    display: none !important; /* Oculta bioma textual no mapa compacto (evita sobreposição) */
+    font-size: 0.58rem !important;
+    max-width: 58px !important;
+    display: block !important;
+  }
+
+  .board-cell .region-faction-badge {
+    width: 18px !important;
+    height: 18px !important;
+    border-width: 1.5px !important;
+  }
+
+  .board-cell .resource-item-pill {
+    font-size: 0.62rem !important;
+  }
+
+  .board-cell .resource-item-pill .resource-icon svg {
+    width: 11px !important;
+    height: 11px !important;
   }
 
   .board-cell .region-stars {
-    font-size: 8.5px !important;
-    line-height: 1 !important;
-  }
-
-  .board-cell .region-resources {
-    margin-top: 1px !important;
-    gap: 2px !important;
-  }
-
-  .board-cell .region-resources span {
-    font-size: 8.5px !important;
-    line-height: 1 !important;
-  }
-
-  .board-cell .no-resources-placeholder {
-    font-size: 8px !important;
-    opacity: 0.6 !important;
-  }
-
-  .board-cell .region-footer {
-    margin-top: 1px !important;
-    padding-top: 2px !important;
-  }
-
-  .board-cell .region-controller,
-  .board-cell .region-structures {
-    font-size: 9px !important;
-    line-height: 1 !important;
-  }
-
-  .board-cell .text-xs {
-    font-size: 9px !important;
-    line-height: 1.1 !important;
-  }
-
-  .board-cell .text-\[9px\],
-  .board-cell .text-\[10px\] {
-    font-size: 8px !important;
-    line-height: 1 !important;
-  }
-
-  .board-cell .action-counter {
-    font-size: 8px !important;
+    font-size: 0.65rem !important;
     padding: 1px 3px !important;
-    top: 2px !important;
-    right: 2px !important;
+  }
+
+  .board-cell .region-structures-group svg {
+    width: 11px !important;
+    height: 11px !important;
   }
 
   /* 4. FOOTER UNIFICADO NO MOBILE */

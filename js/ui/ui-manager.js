@@ -42,18 +42,13 @@ class UIManager {
         // Preload de imagens críticas
         const criticalImages = [
             './assets/images/gaia-inicio.png',
-            './assets/images/gaia-mapa.png'
+            './assets/images/gaia_mapa.webp'
         ];
         
         criticalImages.forEach(src => {
             const img = new Image();
             img.src = src;
         });
-        
-        // Preload de vídeo
-        const video = document.createElement('video');
-        video.preload = 'auto';
-        video.src = './assets/videos/gaia-video-inicio.mp4';
     }
 
     cacheElements() {
@@ -164,9 +159,6 @@ class UIManager {
                     this.initialScreen.style.display = 'none';
                 }
             }, 1000);
-            
-            // 8. Registrar evento para monitoramento
-            window.addEventListener('resize', () => this.preventInitialScreenReturn());
             
         }, 100);
         
@@ -508,9 +500,9 @@ class UIManager {
 
     // ==================== MÉTODOS PRINCIPAIS ====================
 
-    updateUI() {
+    updateUI(options = {}) {
         if (this.gameManager) {
-            this.gameManager.updateUI();
+            this.gameManager.updateUI(options);
         }
     }
 
@@ -540,6 +532,13 @@ class UIManager {
         // Botão iniciar jogo
         if (this.startGameBtn) {
             this.startGameBtn.addEventListener('click', () => this.handleStartGame());
+        }
+
+        // Registrar monitoramento de resize apenas uma vez
+        if (!this._resizeListenerBound) {
+            this._boundPreventInitialScreenReturn = () => this.preventInitialScreenReturn();
+            window.addEventListener('resize', this._boundPreventInitialScreenReturn);
+            this._resizeListenerBound = true;
         }
     }
 

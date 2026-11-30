@@ -265,9 +265,9 @@ async _executeActions(ai) {
       
       if (this._isGameOver()) break;
       
-      // 5. Atualizar UI
+      // 5. Atualizar UI sem reconstruir o tabuleiro inteiro a cada ação da IA
       if (window.uiManager) {
-        window.uiManager.updateUI();
+        window.uiManager.updateUI({ skipBoard: true });
         if (window.uiManager.gameManager) {
           window.uiManager.gameManager.updateFooter();
         }
@@ -499,13 +499,23 @@ async _processSingleNegotiation(ai, negotiation) {
         }
         
         // Registrar no histórico
-        if (ai.memory && ai.memory.negotiationHistory) {
+        if (typeof ai.recordNegotiation === 'function') {
+            ai.recordNegotiation({
+                turn: gameState.turn,
+                partner: negotiation.initiatorId,
+                accepted: shouldAccept,
+                timestamp: Date.now()
+            });
+        } else if (ai.memory && ai.memory.negotiationHistory) {
             ai.memory.negotiationHistory.push({
                 turn: gameState.turn,
                 partner: negotiation.initiatorId,
                 accepted: shouldAccept,
                 timestamp: Date.now()
             });
+            if (ai.memory.negotiationHistory.length > 25) {
+                ai.memory.negotiationHistory.shift();
+            }
         }
         
         await this._delay(500);
