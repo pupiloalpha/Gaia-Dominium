@@ -190,7 +190,7 @@ export class RegionRenderer {
             const remaining = region.structures.length - maxVisible;
 
             structuresHtml = `
-                <div class="region-structures-group flex items-center gap-1 bg-black/60 px-1 py-0.5 rounded border border-white/20 text-yellow-300 drop-shadow shadow-sm">
+                <div class="region-structures-group flex items-center gap-1 bg-black/60 px-1.5 py-0.5 rounded-md text-yellow-300 shadow-sm">
                     ${visible.map(s => `<span class="inline-flex items-center" title="${s}">${structureIcons[s] || getIcon('abrigo', { size: 14 })}</span>`).join('')}
                     ${remaining > 0 ? `<span class="text-[10px] font-bold text-white">+${remaining}</span>` : ''}
                 </div>
@@ -201,7 +201,7 @@ export class RegionRenderer {
         let starsHtml = '';
         if (region.explorationLevel > 0) {
             starsHtml = `
-                <div class="region-stars flex items-center gap-0.5 font-black text-yellow-300 drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] bg-black/55 px-1.5 py-0.5 rounded border border-yellow-500/30">
+                <div class="region-stars flex items-center gap-0.5 font-black text-yellow-300 drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] bg-black/55 px-1.5 py-0.5 rounded-md">
                     <span class="text-xs sm:text-sm leading-none">${region.explorationLevel}</span>
                     <span class="inline-flex items-center text-[11px] sm:text-xs">★</span>
                 </div>

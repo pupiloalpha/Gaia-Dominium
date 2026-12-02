@@ -62,9 +62,9 @@ const MANUAL_CONTENT = {
   'gaia': `
     <h3 class="text-xl font-bold text-yellow-300 mb-3">🌍 Universo Gaia</h3>
     
-    <div class="relative group mb-5">
-      <img src="./assets/images/gaia_mapa.webp" alt="Gaia" class="w-full rounded-lg shadow-lg border border-gray-700/50">
-      <div class="absolute bottom-0 left-0 w-full h-1/3 bg-gradient-to-t from-black/90 to-transparent rounded-b-lg"></div>
+    <div class="relative group mb-5 max-w-[300px] mx-auto overflow-hidden rounded-xl shadow-lg">
+      <img src="./assets/images/gaia_mapa.webp" alt="Gaia" class="w-full h-auto block rounded-xl">
+      <div class="absolute bottom-0 left-0 w-full h-1/3 bg-gradient-to-t from-black/90 to-transparent rounded-b-xl"></div>
     </div>
     
     <div class="space-y-4">
@@ -210,7 +210,7 @@ const MANUAL_CONTENT = {
       
       <div class="bg-gradient-to-r from-green-900/30 to-emerald-900/30 border border-green-500/40 rounded-lg p-4 transition hover:bg-green-900/40">
         <div class="flex items-start gap-3 mb-2">
-          <img src="./assets/images/faccao-verde.png" alt="Guardiões da Floresta" class="w-20 h-20 object-cover rounded border border-green-500/20 shadow-md flex-shrink-0">
+          <img src="./assets/images/faccao_verde.webp" alt="Guardiões da Floresta" class="w-20 h-20 object-cover rounded-lg shadow-md flex-shrink-0">
           <div class="border-l-4 border-green-500 pl-3">
             <h4 class="text-lg font-bold text-green-300 leading-none">The Sylvan Sentinels</h4>
             <span class="text-xs font-semibold text-green-400 uppercase tracking-wider">Guardiões da Floresta</span>
@@ -229,7 +229,7 @@ const MANUAL_CONTENT = {
       
       <div class="bg-gradient-to-r from-blue-900/30 to-indigo-900/30 border border-blue-500/40 rounded-lg p-4 transition hover:bg-blue-900/40">
         <div class="flex items-start gap-3 mb-2">
-          <img src="./assets/images/faccao-azul.png" alt="Mestres das Águas" class="w-20 h-20 object-cover rounded border border-blue-500/20 shadow-md flex-shrink-0">
+          <img src="./assets/images/faccao_azul.webp" alt="Mestres das Águas" class="w-20 h-20 object-cover rounded-lg shadow-md flex-shrink-0">
           <div class="border-l-4 border-blue-500 pl-3">
             <h4 class="text-lg font-bold text-blue-300 leading-none">The Nile Confraternity</h4>
             <span class="text-xs font-semibold text-blue-400 uppercase tracking-wider">Mestres das Águas</span>
@@ -248,7 +248,7 @@ const MANUAL_CONTENT = {
       
       <div class="bg-gradient-to-r from-red-900/30 to-orange-900/30 border border-red-500/40 rounded-lg p-4 transition hover:bg-red-900/40">
         <div class="flex items-start gap-3 mb-2">
-          <img src="./assets/images/faccao-vermelha.png" alt="Construtores da Montanha" class="w-20 h-20 object-cover rounded border border-red-500/20 shadow-md flex-shrink-0">
+          <img src="./assets/images/faccao_vermelha.webp" alt="Construtores da Montanha" class="w-20 h-20 object-cover rounded-lg shadow-md flex-shrink-0">
           <div class="border-l-4 border-red-500 pl-3">
             <h4 class="text-lg font-bold text-red-300 leading-none">The Stone Protectorate</h4>
             <span class="text-xs font-semibold text-red-400 uppercase tracking-wider">Construtores da Montanha</span>
@@ -268,7 +268,7 @@ const MANUAL_CONTENT = {
       
       <div class="bg-gradient-to-r from-yellow-900/30 to-amber-900/30 border border-yellow-500/40 rounded-lg p-4 transition hover:bg-yellow-900/40">
         <div class="flex items-start gap-3 mb-2">
-          <img src="./assets/images/faccao-amarela.png" alt="Barões do Comércio" class="w-20 h-20 object-cover rounded border border-yellow-500/20 shadow-md flex-shrink-0">
+          <img src="./assets/images/faccao_amarela.webp" alt="Barões do Comércio" class="w-20 h-20 object-cover rounded-lg shadow-md flex-shrink-0">
           <div class="border-l-4 border-yellow-500 pl-3">
             <h4 class="text-lg font-bold text-yellow-300 leading-none">The Golden Syndicate</h4>
             <span class="text-xs font-semibold text-yellow-400 uppercase tracking-wider">Barões do Comércio</span>

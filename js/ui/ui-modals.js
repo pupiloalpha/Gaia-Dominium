@@ -55,7 +55,7 @@ class AlertModal {
     this.buttonsEl.innerHTML = '';
     const ok = document.createElement('button');
     ok.type = 'button';
-    ok.className = 'px-5 py-2 bg-gray-800 hover:bg-gray-700 border border-white/15 rounded-xl text-white text-sm font-medium transition cursor-pointer';
+    ok.className = 'px-5 py-2 bg-gray-800 hover:bg-gray-700 rounded-xl text-white text-sm font-medium transition cursor-pointer';
     ok.textContent = 'OK';
     ok.addEventListener('click', () => this.hide());
     this.buttonsEl.appendChild(ok);
@@ -91,7 +91,7 @@ class AlertModal {
       
       const no = document.createElement('button');
       no.type = 'button';
-      no.className = 'px-4 py-2 bg-gray-800 hover:bg-gray-700 border border-white/10 rounded-xl text-white mr-2 text-sm font-medium transition cursor-pointer';
+      no.className = 'px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-xl text-white mr-2 text-sm font-medium transition cursor-pointer';
       no.textContent = 'Não';
       no.addEventListener('click', () => {
         if (resolved) return;
@@ -140,6 +140,9 @@ class ManualModal {
 
   open() {
     this.renderTab(this.activeTabId);
+    this.tabs.forEach(t => {
+      t.classList.toggle('active', t.dataset.tab === this.activeTabId);
+    });
     this.modal.classList.remove('hidden');
   }
 
@@ -347,7 +350,7 @@ class StructureModal {
             <p class="text-xs font-semibold text-white/80 mb-1">Custo:</p>
             <div class="flex flex-wrap gap-2 mt-1">
               ${Object.entries(cost).map(([resource, amount]) => `
-                <span class="text-xs px-3 py-1.5 rounded-lg bg-gray-800/80 text-white font-bold border border-white/10">
+                <span class="text-xs px-3 py-1.5 rounded-lg bg-gray-800/80 text-white font-bold">
                   ${amount}${RESOURCE_ICONS[resource]} ${resource}
                 </span>
               `).join('')}
@@ -685,9 +688,9 @@ class GameRulesModal {
     buttons.forEach(btn => {
       const val = Number(btn.dataset.pv);
       if (val === pv) {
-        btn.className = 'pv-option-btn p-3 rounded-xl border text-center transition flex flex-col items-center justify-center gap-1 bg-yellow-500/20 border-yellow-400 text-yellow-300 ring-2 ring-yellow-400/30';
+        btn.className = 'pv-option-btn active p-3 rounded-xl border text-center transition flex flex-col items-center justify-center gap-1 bg-yellow-500/20 border-yellow-400 text-yellow-300 ring-2 ring-yellow-400/30';
       } else {
-        btn.className = 'pv-option-btn p-3 rounded-xl border text-center transition flex flex-col items-center justify-center gap-1 bg-gray-800/80 border-white/10 text-gray-300 hover:border-yellow-500/50 hover:bg-gray-700/80';
+        btn.className = 'pv-option-btn p-3 rounded-xl border border-transparent text-center transition flex flex-col items-center justify-center gap-1 bg-gray-800/80 text-gray-300 hover:border-yellow-500/50 hover:bg-gray-700/80';
       }
     });
   }
@@ -697,9 +700,9 @@ class GameRulesModal {
     cards.forEach(card => {
       const radio = card.querySelector('input[type="radio"]');
       if (radio && radio.checked) {
-        card.className = 'victory-cond-card flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition bg-yellow-500/10 border-yellow-400/50 text-white';
+        card.className = 'victory-cond-card active flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition bg-yellow-500/10 border-yellow-400/50 text-white';
       } else {
-        card.className = 'victory-cond-card flex items-start gap-3 p-3.5 rounded-xl border border-white/10 bg-gray-800/60 hover:bg-gray-700/60 hover:border-yellow-500/40 cursor-pointer transition text-gray-200';
+        card.className = 'victory-cond-card flex items-start gap-3 p-3.5 rounded-xl border border-transparent bg-gray-800/60 hover:bg-gray-700/60 hover:border-yellow-500/40 cursor-pointer transition text-gray-200';
       }
     });
   }
@@ -861,7 +864,7 @@ class SavedGamesModal {
       }) : '';
 
       const playersHtml = (save.players || []).map(p => `
-        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-gray-900/60 border border-white/5 text-[11px] text-gray-300">
+        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-gray-900/60 text-[11px] text-gray-300">
           <span class="w-2 h-2 rounded-full flex-shrink-0" style="background-color: ${p.color || '#fbbf24'}"></span>
           <span class="font-medium truncate max-w-[80px]">${p.name}</span>
           ${p.isAI ? '<span class="text-[9px] text-purple-300 font-semibold">IA</span>' : ''}
@@ -869,11 +872,11 @@ class SavedGamesModal {
       `).join('');
 
       return `
-        <div class="p-3.5 rounded-xl bg-gray-800/40 hover:bg-gray-800/70 border border-white/5 hover:border-white/15 transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="p-3.5 rounded-xl bg-gray-800/40 hover:bg-gray-800/70 transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2 mb-1">
               <h4 class="text-sm font-semibold text-white truncate">${save.name || 'Partida'}</h4>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-semibold border border-blue-500/20 flex-shrink-0">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-semibold flex-shrink-0">
                 Turno ${save.turn || 1}
               </span>
             </div>
@@ -897,7 +900,7 @@ class SavedGamesModal {
             </button>
             <button 
               type="button" 
-              class="p-1.5 rounded-lg bg-gray-800 hover:bg-red-900/30 text-gray-400 hover:text-red-400 border border-white/10 hover:border-red-500/30 transition cursor-pointer"
+              class="p-1.5 rounded-lg bg-gray-800 hover:bg-red-900/30 text-gray-400 hover:text-red-400 transition cursor-pointer"
               data-action="delete" 
               data-id="${save.id}"
               title="Excluir este save"
@@ -1215,7 +1218,7 @@ class ModalManager {
       tabBtn.className = `flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition border ${
         isSelected 
           ? 'bg-yellow-500/20 text-yellow-300 border-yellow-500/60 shadow-sm' 
-          : 'bg-gray-800/80 text-gray-400 hover:text-gray-200 border-gray-700 hover:bg-gray-700/60'
+          : 'bg-gray-800/80 text-gray-400 hover:text-gray-200 border-transparent hover:bg-gray-700/60'
       }`;
       tabBtn.innerHTML = `
         <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${p.color || '#eab308'}"></span>

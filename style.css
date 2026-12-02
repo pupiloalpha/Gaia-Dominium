@@ -503,7 +503,8 @@ body {
   grid-template-rows: repeat(5, minmax(0, 1fr));
   width: 100%;
   height: 100%;
-  gap: 0;
+  gap: 4px;
+  padding: 4px;
   pointer-events: auto;
 }
 
@@ -511,8 +512,8 @@ body {
   position: relative;
   background: transparent;
   backdrop-filter: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
   display: flex;
   flex-direction: column;
@@ -687,9 +688,9 @@ body {
 
 /* ==================== BOTÕES DE AÇÃO ==================== */
 .action-btn {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(0, 0, 0, 0.18));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.18));
   color: #fff; padding: 8px 12px; border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.04); font-weight: 500;
+  border: none; font-weight: 500;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   transition: all 0.2s ease; cursor: pointer;
 }
@@ -706,14 +707,14 @@ body {
 }
 
 .action-btn:hover:not(:disabled) {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.25));
-  border-color: rgba(255, 255, 255, 0.1); transform: translateY(-1px);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.25));
+  transform: translateY(-1px);
 }
 
 .action-btn:disabled {
   opacity: 0.45 !important; cursor: not-allowed !important;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.01), rgba(0, 0, 0, 0.1)) !important;
-  border-color: rgba(255, 255, 255, 0.04) !important; transform: none !important; box-shadow: none !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(0, 0, 0, 0.1)) !important;
+  border: none !important; transform: none !important; box-shadow: none !important;
 }
 
 /* Tipos específicos de botões de ação */
@@ -1064,7 +1065,7 @@ input[type="text"]:focus, select:focus, input[type="number"]:focus {
 #startGameBtn:disabled {
   opacity: 0.6 !important; cursor: not-allowed !important;
   background: linear-gradient(135deg, #4b5563, #374151) !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  border: none !important;
   transform: none !important; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
 }
 #startGameBtn:disabled:hover {
@@ -1104,9 +1105,9 @@ input[type="text"]:focus, select:focus, input[type="number"]:focus {
 #negAcceptBtn,
 #negDeclineBtn {
   background: linear-gradient(135deg, #059669, #047857) !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border: none !important;
   color: white !important; font-weight: 600 !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+  text-shadow: none !important;
 }
 
 #negDeclineBtn { background: linear-gradient(135deg, #dc2626, #b91c1c) !important; }
@@ -1198,9 +1199,9 @@ body.modal-open .board-cell {
     display: inline-flex !important;
     align-items: center !important;
     padding: 4px 10px !important;
-    background: rgba(255, 255, 255, 0.08) !important;
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
-    border-radius: 6px !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: none !important;
+    border-radius: 8px !important;
     font-size: 12px !important;
     font-weight: 600 !important;
     color: #e5e7eb !important;
@@ -1212,8 +1213,8 @@ body.modal-open .board-cell {
     align-items: center !important;
     padding: 4px 10px !important;
     background: rgba(234, 179, 8, 0.12) !important;
-    border: 1px solid rgba(234, 179, 8, 0.3) !important;
-    border-radius: 6px !important;
+    border: none !important;
+    border-radius: 8px !important;
     font-size: 12px !important;
     font-weight: 700 !important;
     color: #fde047 !important;
@@ -1608,9 +1609,15 @@ body.modal-open .board-cell {
   }
 
   /* Otimização de células do tabuleiro em telas pequenas */
+  #boardContainer {
+    gap: 2px !important;
+    padding: 2px !important;
+  }
+
   .board-cell {
     min-height: 0 !important;
     padding: 2px 3px !important;
+    border-radius: 7px !important;
     touch-action: manipulation !important;
     overflow: hidden !important;
   }

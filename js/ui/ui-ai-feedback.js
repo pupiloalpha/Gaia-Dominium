@@ -295,7 +295,7 @@ class AIFeedbackModal {
     }
 
     const itemEl = document.createElement('div');
-    itemEl.className = 'flex items-center gap-2.5 p-2 rounded-lg bg-gray-800/80 border border-white/5 animate-fade-in transition-all';
+    itemEl.className = 'flex items-center gap-2.5 p-2 rounded-lg bg-gray-800/80 animate-fade-in transition-all';
     
     const colorMap = {
       explore: 'text-green-400 bg-green-950/60 border-green-500/30',

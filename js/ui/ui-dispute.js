@@ -45,9 +45,9 @@ export class DisputeUI {
       <div class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
       
       <!-- Container do modal -->
-      <div class="relative z-50 w-full max-w-2xl bg-gray-900 border-2 border-red-600/30 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="relative z-50 w-full max-w-2xl bg-gray-900 rounded-2xl shadow-2xl overflow-hidden">
         <!-- Cabeçalho -->
-        <div class="bg-gradient-to-r from-red-900/40 to-gray-900 p-6 border-b border-red-500/20">
+        <div class="dispute-modal-header bg-gradient-to-r from-red-900/40 to-gray-900 p-6 border-b">
           <div class="flex justify-between items-center">
             <div>
               <h2 class="text-2xl font-bold text-red-300 flex items-center gap-3">
@@ -70,7 +70,7 @@ export class DisputeUI {
           </div>
 
           <!-- Rodapé com botões -->
-          <div class="flex justify-end gap-4 mt-8 pt-6 border-t border-gray-700/50">
+          <div class="dispute-modal-footer flex justify-end gap-4 mt-8 pt-6 border-t">
             <button id="disputeCancelBtn" 
                     class="px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-lg text-white font-semibold transition duration-200 transform hover:scale-105 active:scale-95">
               Cancelar
@@ -121,7 +121,7 @@ export class DisputeUI {
           </div>
 
           <!-- Rodapé -->
-          <div class="flex justify-end mt-8 pt-6 border-t border-gray-700/50">
+          <div class="dispute-modal-footer flex justify-end mt-8 pt-6 border-t">
             <button id="disputeResultOkBtn" 
                     class="px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg text-white font-semibold transition duration-200 transform hover:scale-105 active:scale-95">
               Continuar
@@ -187,30 +187,30 @@ export class DisputeUI {
     content.innerHTML = `
       <div class="space-y-6">
         <!-- Seção: Custos -->
-        <div class="bg-gray-800/50 p-5 rounded-xl border border-gray-700">
+        <div class="dispute-card bg-gray-800/50 p-5 rounded-xl">
           <h3 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
             <span class="inline-flex items-center text-yellow-400">${getIcon('ouro', { size: 18 })}</span>
             <span>Custos da Disputa</span>
           </h3>
           <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-            <div class="bg-gray-900/50 p-3 rounded-lg">
+            <div class="dispute-subcard bg-gray-900/50 p-3 rounded-lg">
               <div class="text-gray-400 text-sm">Pontos de Vitória</div>
               <div class="text-yellow-400 font-bold text-xl flex items-center gap-1">${disputeData.finalCost.pv} ${getIcon('star', { size: 16 })}</div>
             </div>
-            <div class="bg-gray-900/50 p-3 rounded-lg">
+            <div class="dispute-subcard bg-gray-900/50 p-3 rounded-lg">
               <div class="text-gray-400 text-sm">Madeira</div>
               <div class="text-green-400 font-bold text-xl flex items-center gap-1">${disputeData.finalCost.madeira} ${RESOURCE_ICONS.madeira}</div>
             </div>
-            <div class="bg-gray-900/50 p-3 rounded-lg">
+            <div class="dispute-subcard bg-gray-900/50 p-3 rounded-lg">
               <div class="text-gray-400 text-sm">Pedra</div>
               <div class="text-gray-300 font-bold text-xl flex items-center gap-1">${disputeData.finalCost.pedra} ${RESOURCE_ICONS.pedra}</div>
             </div>
-            <div class="bg-gray-900/50 p-3 rounded-lg">
+            <div class="dispute-subcard bg-gray-900/50 p-3 rounded-lg">
               <div class="text-gray-400 text-sm">Ouro</div>
               <div class="text-yellow-300 font-bold text-xl flex items-center gap-1">${disputeData.finalCost.ouro} ${RESOURCE_ICONS.ouro}</div>
             </div>
             ${disputeData.finalCost.agua > 0 ? `
-            <div class="bg-gray-900/50 p-3 rounded-lg">
+            <div class="dispute-subcard bg-gray-900/50 p-3 rounded-lg">
               <div class="text-gray-400 text-sm">Água</div>
               <div class="text-blue-400 font-bold text-xl flex items-center gap-1">${disputeData.finalCost.agua} ${RESOURCE_ICONS.agua}</div>
             </div>
@@ -219,7 +219,7 @@ export class DisputeUI {
         </div>
 
         <!-- Seção: Chance de Sucesso -->
-        <div class="bg-blue-900/20 p-5 rounded-xl border border-blue-700/30">
+        <div class="dispute-card dispute-card-chance bg-blue-900/20 p-5 rounded-xl">
           <h3 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
             <span class="inline-flex items-center text-blue-400">${getIcon('explorar', { size: 18 })}</span>
             <span>Chance de Sucesso</span>
@@ -245,7 +245,7 @@ export class DisputeUI {
         </div>
 
         <!-- Seção: Riscos -->
-        <div class="bg-red-900/10 p-5 rounded-xl border border-red-700/20">
+        <div class="dispute-card dispute-card-risk bg-red-900/10 p-5 rounded-xl">
           <h3 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
             <span class="inline-flex items-center text-red-400">${getIcon('alerta', { size: 18 })}</span>
             <span>Riscos da Disputa</span>
@@ -267,7 +267,7 @@ export class DisputeUI {
         </div>
 
         <!-- Seção: Status do Atacante -->
-        <div class="bg-gray-800/30 p-4 rounded-lg">
+        <div class="dispute-card bg-gray-800/30 p-4 rounded-lg">
           <div class="text-sm text-gray-400 mb-2">Seu status atual:</div>
           <div class="flex flex-wrap gap-3">
             <div class="text-xs px-3 py-1 bg-gray-700/50 rounded-full">
@@ -468,19 +468,19 @@ export class DisputeUI {
 
     if (success) {
       title.textContent = 'Vitória na Disputa!';
-      header.className = 'p-6 border-b bg-gradient-to-r from-green-900/40 to-gray-900';
-      container.className = 'relative z-50 w-full max-w-2xl bg-gray-900 border-2 border-green-600/30 rounded-2xl shadow-2xl overflow-hidden';
+      header.className = 'dispute-modal-header p-6 border-b bg-gradient-to-r from-green-900/40 to-gray-900';
+      container.className = 'relative z-50 w-full max-w-2xl bg-gray-900 rounded-2xl shadow-2xl overflow-hidden';
     } else {
       title.textContent = 'Disputa Falhou';
-      header.className = 'p-6 border-b bg-gradient-to-r from-red-900/40 to-gray-900';
-      container.className = 'relative z-50 w-full max-w-2xl bg-gray-900 border-2 border-red-600/30 rounded-2xl shadow-2xl overflow-hidden';
+      header.className = 'dispute-modal-header p-6 border-b bg-gradient-to-r from-red-900/40 to-gray-900';
+      container.className = 'relative z-50 w-full max-w-2xl bg-gray-900 rounded-2xl shadow-2xl overflow-hidden';
     }
 
     const content = document.getElementById('disputeResultContent');
     content.innerHTML = `
       <div class="space-y-6">
         <!-- Banner de resultado -->
-        <div class="text-center py-4 ${success ? 'bg-green-900/20' : 'bg-red-900/20'} rounded-xl">
+        <div class="dispute-card text-center py-4 ${success ? 'dispute-card-win bg-green-900/20' : 'dispute-card-loss bg-red-900/20'} rounded-xl">
           <div class="text-6xl mb-4 flex items-center justify-center">${success ? getIcon('trophy', { size: 64, className: 'text-yellow-400' }) : getIcon('skull', { size: 64, className: 'text-red-400' })}</div>
           <h3 class="text-xl font-bold text-white">${region.name}</h3>
           <p class="text-gray-300 mt-2">${success ? 
@@ -491,7 +491,7 @@ export class DisputeUI {
 
         ${success ? `
           <!-- Recompensas -->
-          <div class="bg-green-900/10 p-5 rounded-xl border border-green-700/30">
+          <div class="dispute-card dispute-card-win bg-green-900/10 p-5 rounded-xl">
             <h4 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
               <span class="inline-flex items-center text-green-400">${getIcon('trophy', { size: 18 })}</span>
               <span>Recompensas da Conquista</span>
@@ -517,7 +517,7 @@ export class DisputeUI {
           </div>
         ` : `
           <!-- Perdas -->
-          <div class="bg-red-900/10 p-5 rounded-xl border border-red-700/30">
+          <div class="dispute-card dispute-card-loss bg-red-900/10 p-5 rounded-xl">
             <h4 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
               <span class="inline-flex items-center text-red-400">${getIcon('skull', { size: 18 })}</span>
               <span>Consequências da Derrota</span>
@@ -540,11 +540,11 @@ export class DisputeUI {
         `}
 
         <!-- Status Atual -->
-        <div class="bg-gray-800/50 p-5 rounded-xl border border-gray-700">
+        <div class="dispute-card bg-gray-800/50 p-5 rounded-xl">
           <h4 class="text-lg font-semibold text-white mb-4">Status Atual dos Jogadores</h4>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- Atacante -->
-            <div class="bg-gray-900/50 p-4 rounded-lg">
+            <div class="dispute-subcard bg-gray-900/50 p-4 rounded-lg">
               <div class="text-sm text-gray-400 mb-2">${attacker.name}</div>
               <div class="space-y-2">
                 <div class="flex justify-between items-center">
@@ -559,7 +559,7 @@ export class DisputeUI {
             </div>
             
             <!-- Defensor -->
-            <div class="bg-gray-900/50 p-4 rounded-lg">
+            <div class="dispute-subcard bg-gray-900/50 p-4 rounded-lg">
               <div class="text-sm text-gray-400 mb-2">${defender.name}</div>
               <div class="space-y-2">
                 <div class="flex justify-between">

@@ -66,7 +66,7 @@ export class UIPlayersManager {
         
         GAME_CONFIG.PLAYER_ICONS.forEach(icon => {
             const iconButton = document.createElement('button');
-            iconButton.className = 'icon-button flex items-center justify-center p-2 rounded-lg bg-gray-800/80 border border-white/10 hover:border-yellow-400/50 hover:bg-gray-700/80 transition-all cursor-pointer text-gray-200 hover:text-white';
+            iconButton.className = 'icon-button flex items-center justify-center p-2 rounded-lg bg-gray-800/80 border border-transparent hover:border-yellow-400/50 hover:bg-gray-700/80 transition-all cursor-pointer text-gray-200 hover:text-white';
             iconButton.type = 'button';
             iconButton.innerHTML = getIcon(icon, { size: 26 });
             iconButton.title = `Avatar ${icon}`;
@@ -123,7 +123,7 @@ export class UIPlayersManager {
         Object.entries(FACTION_ABILITIES).forEach(([id, faction]) => {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'faction-card flex items-center gap-2 p-2 rounded-lg bg-gray-800/80 border border-white/10 hover:border-yellow-400/50 hover:bg-gray-700/80 transition-all cursor-pointer w-full min-w-0 text-left';
+            btn.className = 'faction-card flex items-center gap-2 p-2 rounded-lg bg-gray-800/80 border border-transparent hover:border-yellow-400/50 hover:bg-gray-700/80 transition-all cursor-pointer w-full min-w-0 text-left';
             const cfg = configMap[id];
             btn.title = `Facção ${cfg?.name || faction.name}`;
             const img = document.createElement('img');

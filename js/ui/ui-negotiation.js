@@ -1249,7 +1249,7 @@ class NegotiationUI {
     modal.className = 'fixed inset-0 z-[100] flex items-center justify-center p-6';
     modal.innerHTML = `
       <div class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
-      <div class="relative w-full max-w-2xl bg-gray-900 border border-white/15 rounded-2xl shadow-2xl p-6">
+      <div class="relative w-full max-w-2xl bg-gray-900 rounded-2xl shadow-2xl p-6">
         <div class="flex justify-between items-center mb-6">
           <h2 class="text-xl text-yellow-300 font-semibold flex items-center gap-2">
             ${getIcon('pending', { size: 20 })} Propostas Pendentes
@@ -1262,7 +1262,7 @@ class NegotiationUI {
             const offerSummary = this.getNegotiationSummary(negotiation);
             
             return `
-              <div class="p-4 bg-gray-800/50 rounded-lg border border-white/5 hover:bg-gray-700/50 transition">
+              <div class="p-4 bg-gray-800/50 rounded-lg hover:bg-gray-700/50 transition">
                 <div class="flex justify-between items-start">
                   <div class="flex-1">
                     <h3 class="font-semibold text-white flex items-center gap-2">

@@ -110,9 +110,9 @@ export class SidebarManager {
                             <span>${biome}</span>
                             <span class="text-yellow-400">(${regions.length})</span>
                         </div>
-                        <div class="flex flex-wrap gap-1">
+                        <div class="flex flex-wrap gap-1.5">
                             ${regionLetters.map(letter => `
-                                <span class="text-xs font-medium bg-white/5 px-1.5 py-0.5 rounded border border-white/10" 
+                                <span class="sidebar-region-tag text-xs font-semibold bg-white/5 px-2 py-0.5 rounded-md" 
                                       style="border-left: 3px solid ${player.color}">
                                     ${letter}
                                 </span>

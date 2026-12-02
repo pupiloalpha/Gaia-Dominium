@@ -30,7 +30,7 @@ const Utils = {
     alertButtons.innerHTML = '';
     
     const okButton = document.createElement('button');
-    okButton.className = 'px-4 py-2 bg-gray-800 border border-white/6 rounded-full text-white';
+    okButton.className = 'px-5 py-2 bg-gray-800 hover:bg-gray-700 rounded-xl text-white text-sm font-medium transition cursor-pointer';
     okButton.textContent = 'OK';
     okButton.addEventListener('click', () => this.hideAlert());
     
@@ -68,7 +68,7 @@ const Utils = {
       let resolved = false;
       
       const noButton = document.createElement('button');
-      noButton.className = 'px-4 py-2 bg-gray-800 border border-white/6 rounded-full text-white mr-2';
+      noButton.className = 'px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-xl text-white mr-2 text-sm font-medium transition cursor-pointer';
       noButton.textContent = 'Não';
       noButton.addEventListener('click', () => {
         if (resolved) return;
@@ -78,7 +78,7 @@ const Utils = {
       });
       
       const yesButton = document.createElement('button');
-      yesButton.className = 'px-4 py-2 bg-green-600 rounded-full text-white';
+      yesButton.className = 'px-4 py-2 bg-green-600 hover:bg-green-700 rounded-xl text-white text-sm font-semibold transition cursor-pointer';
       yesButton.textContent = 'Sim';
       yesButton.addEventListener('click', () => {
         if (resolved) return;
@@ -601,7 +601,7 @@ tryRequestFullscreenOnce() {
 
         const players = latestSave.players || [];
         const playersHtml = players.map(p => `
-          <div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-gray-900/60 border border-white/5 text-[11px] text-gray-300">
+          <div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-gray-900/60 text-[11px] text-gray-300">
             <span class="w-2 h-2 rounded-full flex-shrink-0" style="background-color: ${p.color || '#fbbf24'}"></span>
             <span class="font-medium truncate max-w-[80px]">${p.name}</span>
             ${p.isAI ? '<span class="text-[9px] text-purple-300 font-semibold">IA</span>' : ''}
@@ -611,7 +611,7 @@ tryRequestFullscreenOnce() {
         detailsCard.innerHTML = `
           <div class="flex items-center justify-between gap-2 mb-1">
             <h4 class="text-sm font-semibold text-white truncate">${latestSave.name || 'Partida Recente'}</h4>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-semibold border border-blue-500/20 flex-shrink-0">
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-semibold flex-shrink-0">
               Turno ${latestSave.turn || 1}
             </span>
           </div>

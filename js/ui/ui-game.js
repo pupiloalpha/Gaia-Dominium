@@ -201,16 +201,16 @@ export class UIGameManager {
                 iconHtml = `<span class="flex items-center justify-center">${renderPlayerIcon(p.icon, 20)}</span>`;
             }
 
-            let cardClasses = 'player-header-card relative flex items-center justify-center lg:justify-start gap-1 sm:gap-1.5 lg:gap-2 px-1 sm:px-2 py-1 rounded-lg border transition-all cursor-pointer select-none text-left min-w-0 ';
+            let cardClasses = 'player-header-card relative flex items-center justify-center lg:justify-start gap-1 sm:gap-1.5 lg:gap-2 px-1 sm:px-2 py-1 rounded-lg transition-all cursor-pointer select-none text-left min-w-0 ';
             
             if (isEliminated) {
-                cardClasses += 'bg-gray-900/50 border-gray-700/40 opacity-45 cursor-not-allowed ';
+                cardClasses += 'bg-gray-900/50 opacity-45 cursor-not-allowed ';
             } else if (isCurrent) {
-                cardClasses += 'bg-yellow-400/20 border-yellow-400 ring-2 ring-yellow-400/80 shadow-sm shadow-yellow-500/25 ';
+                cardClasses += 'bg-yellow-400/20 ring-2 ring-yellow-400/80 shadow-sm shadow-yellow-500/25 ';
             } else if (isSelected) {
-                cardClasses += 'bg-white/10 border-white/40 ring-1 ring-white/30 ';
+                cardClasses += 'player-header-selected bg-white/10 ';
             } else {
-                cardClasses += 'bg-gray-800/60 hover:bg-gray-700/60 border-white/10 hover:border-white/20 ';
+                cardClasses += 'bg-gray-800/60 hover:bg-gray-700/60 ';
             }
 
             const playerColor = p.color || '#eab308';
