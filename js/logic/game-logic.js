@@ -5,8 +5,8 @@ import { NegotiationLogic } from './logic-negotiation.js';
 import { DisputeLogic } from './logic-dispute.js';
 import { TurnLogic } from './logic-turn.js';
 import { AICoordinator } from './logic-ai-coordinator.js';
-import { gameState, addActivityLog, getCurrentPlayer, saveGame, getPlayerById } from '../state/game-state.js';
-import { GAME_CONFIG, UI_CONSTANTS, STRUCTURE_COSTS } from '../state/game-config.js';
+import { gameState, addActivityLog, getCurrentPlayer, saveGame, getPlayerById, hasAchievement, recordPlayerAchievementProgress, ELIMINATION_CONFIG } from '../state/game-state.js';
+import { GAME_CONFIG, UI_CONSTANTS, STRUCTURE_COSTS, BIOME_INITIAL_RESOURCES } from '../state/game-config.js';
 
 // Desestruturação das constantes de UI
 const { ACTION_COSTS } = UI_CONSTANTS;
@@ -40,14 +40,14 @@ class GameLogic {
 
   // Validação centralizada de ações - REFATORADO
   getActionValidation(actionType, playerId = null, context = {}) {
-    const player = playerId ? getPlayerById(playerId) : getCurrentPlayer();
+    const player = (playerId !== null && playerId !== undefined) ? getPlayerById(playerId) : getCurrentPlayer();
     if (!player) return { valid: false, reason: 'Jogador não encontrado' };
     
     const isEliminated = player.eliminated;
     const currentPhase = gameState.currentPhase;
     const hasActions = gameState.actionsLeft > 0;
-    const regionId = context.regionId || gameState.selectedRegionId;
-    const region = regionId !== null ? gameState.regions[regionId] : null;
+    const regionId = (context.regionId !== null && context.regionId !== undefined) ? context.regionId : gameState.selectedRegionId;
+    const region = (regionId !== null && regionId !== undefined) ? gameState.regions[regionId] : null;
     
     // Mapeamento de tipos de ação - CORRIGIDO: 'collect' → 'coletar'
     const actionMap = {
@@ -88,6 +88,80 @@ class GameLogic {
     }
   }
 
+  // ==================== CÁLCULOS CENTRALIZADOS DE CUSTO (ALINHADO COM ANDROID) ====================
+
+  getExploreCost(player, region) {
+    if (!player || !region) return { madeira: 0, pedra: 0, ouro: 0, agua: 0, pv: 0 };
+    const isNeutral = region.controller === null;
+    const base = isNeutral
+      ? { madeira: 0, pedra: 0, ouro: 0, agua: 0, ...(BIOME_INITIAL_RESOURCES[region.biome] || region.resources || {}) }
+      : { madeira: 2, pedra: 0, ouro: 0, agua: 1 };
+
+    if (gameState.eventModifiers?.explorarDesconto) {
+      base.madeira = Math.max(0, (base.madeira || 0) - gameState.eventModifiers.explorarDesconto);
+    }
+
+    const modified = this.factionLogic ? this.factionLogic.modifyExploreCost(player, base, region) : base;
+    const inflationMult = gameState.eventModifiers?.inflacaoExplore || (gameState.currentEvent?.id === 'inflacao' ? 1.2 : 1.0);
+
+    return {
+      madeira: Math.max(0, Math.floor((modified.madeira || 0) * inflationMult)),
+      pedra: Math.max(0, Math.floor((modified.pedra || 0) * inflationMult)),
+      ouro: Math.max(0, Math.floor((modified.ouro || 0) * inflationMult)),
+      agua: Math.max(0, Math.floor((modified.agua || 0) * inflationMult)),
+      pv: isNeutral && player.eliminated ? (ELIMINATION_CONFIG?.RESURRECTION_COST_PV || 2) : 0
+    };
+  }
+
+  getCollectCost(player, region) {
+    // Alinhado com Android GameEngine.kt: Recolher é gratuito e isento de inflação
+    return { madeira: 0, pedra: 0, ouro: 0, agua: 0 };
+  }
+
+  getBuildCost(player, structureType) {
+    const raw = STRUCTURE_COSTS[structureType];
+    if (!raw || !player) return null;
+
+    let cost = { madeira: 0, pedra: 0, ouro: 0, agua: 0, ...raw };
+
+    // Conquista Construtor: -1 de custo em recursos (alinhado com Android GameEngine.kt)
+    if (hasAchievement(player.id, 'construtor')) {
+      Object.keys(cost).forEach(k => {
+        if (cost[k] > 0) cost[k] = Math.max(0, cost[k] - 1);
+      });
+    }
+
+    // Descontos de facção (Protetorado -1 pedra, Barões 50% Mercado)
+    if (this.factionLogic) {
+      cost = this.factionLogic.modifyBuildCost(player, cost, structureType);
+    }
+
+    const inflationMult = gameState.eventModifiers?.inflacaoBuild || (gameState.currentEvent?.id === 'inflacao' ? 1.5 : 1.0);
+    return {
+      madeira: Math.max(0, Math.floor((cost.madeira || 0) * inflationMult)),
+      pedra: Math.max(0, Math.floor((cost.pedra || 0) * inflationMult)),
+      ouro: Math.max(0, Math.floor((cost.ouro || 0) * inflationMult)),
+      agua: Math.max(0, Math.floor((cost.agua || 0) * inflationMult))
+    };
+  }
+
+  getNegotiationFee(player, offeredResources = {}) {
+    if (this.factionLogic?.getNegotiationFee) {
+      return this.factionLogic.getNegotiationFee(player, offeredResources);
+    }
+    const ouro = (gameState.eventModifiers?.negociacaoGratis) ? 0 : (1 + (gameState.eventModifiers?.custoOuroExtra ? 1 : 0));
+    return { ouro, madeira: 0, canPay: (player?.resources?.ouro || 0) >= ((offeredResources?.ouro || 0) + ouro), reason: `Necessário ${ouro} Ouro` };
+  }
+
+  canAffordCost(player, cost) {
+    if (!player || !cost) return false;
+    return Object.entries(cost).every(([k, v]) => {
+      if (!v || v <= 0) return true;
+      if (k === 'pv') return (player.victoryPoints || 0) >= v;
+      return (player.resources?.[k] || 0) >= v;
+    });
+  }
+
   // ==================== MÉTODOS DE VALIDAÇÃO PRIVADOS ====================
 
   _validateExploreAction(player, region, isEliminated, hasActions, currentPhase) {
@@ -115,40 +189,40 @@ class GameLogic {
       return { valid: false, reason: 'Jogador eliminado só pode dominar regiões neutras' };
     }
     
-    // Verificar recursos para ressurreição
-    const pvCost = window.gameState?.ELIMINATION_CONFIG?.RESURRECTION_COST_PV || 2;
-    if (player.victoryPoints < pvCost) {
-      return { valid: false, reason: `Necessário ${pvCost} PV para ressuscitar` };
+    const cost = this.getExploreCost(player, region);
+    if ((player.victoryPoints || 0) < cost.pv) {
+      return { valid: false, reason: `Necessário ${cost.pv} PV para ressuscitar` };
+    }
+    if (!this.canAffordCost(player, cost)) {
+      return { valid: false, reason: 'Recursos insuficientes para ressuscitar' };
     }
     
-    const canPay = Object.entries(region.resources).every(([k, v]) => (player.resources[k] || 0) >= v);
-    if (!canPay) return { valid: false, reason: 'Recursos insuficientes para ressuscitar' };
-    
-    return { valid: true, type: 'resurrect', action: 'explorar' };
+    return { valid: true, type: 'resurrect', action: 'explorar', cost };
   }
 
   _validateOwnRegionExplore(player, region) {
-    const cost = GAME_CONFIG.ACTION_DETAILS.explorar.cost;
-    const modifiedCost = this.factionLogic?.modifyExploreCost(player, cost) || cost;
-    const canPay = Object.entries(modifiedCost).every(([k, v]) => (player.resources[k] || 0) >= v);
-    
-    if (!canPay) return { valid: false, reason: 'Recursos insuficientes para explorar' };
-    return { valid: true, type: 'explore', action: 'explorar' };
+    if ((region.explorationLevel || 0) >= 3) {
+      return { valid: false, reason: 'Nível máximo de exploração (3⭐) atingido' };
+    }
+    const cost = this.getExploreCost(player, region);
+    if (!this.canAffordCost(player, cost)) {
+      return { valid: false, reason: 'Recursos insuficientes para explorar' };
+    }
+    return { valid: true, type: 'explore', action: 'explorar', cost };
   }
 
   _validateEnemyRegionDispute(player, region) {
     if (!this.disputeLogic) {
       return { valid: false, reason: 'Sistema de disputa não disponível' };
     }
+    if (gameState.turn <= 1) {
+      return { valid: false, reason: 'Disputas territoriais não são permitidas na 1ª rodada' };
+    }
     
     const disputeData = this.disputeLogic.calculateDisputeCosts(player, region);
-    const finalCost = disputeData.finalCost;
-    const canPay = Object.entries(finalCost).every(([resource, amount]) => {
-      if (resource === 'pv') return player.victoryPoints >= amount;
-      return (player.resources[resource] || 0) >= amount;
-    });
-    
-    if (!canPay) return { valid: false, reason: 'Recursos insuficientes para disputar' };
+    if (!disputeData || !this.canAffordCost(player, disputeData.finalCost)) {
+      return { valid: false, reason: 'Recursos ou PV insuficientes para disputar' };
+    }
     return { valid: true, type: 'dispute', action: 'explorar', data: disputeData };
   }
 
@@ -158,12 +232,6 @@ class GameLogic {
     if (!region) return { valid: false, reason: 'Selecione uma região primeiro' };
     if (isEliminated) return { valid: false, reason: 'Jogador eliminado não pode coletar' };
     if (region.controller !== player.id) return { valid: false, reason: 'Você não controla esta região' };
-    if (region.explorationLevel === 0) return { valid: false, reason: 'Região precisa ser explorada primeiro' };
-    
-    // CORREÇÃO CRÍTICA: Usar 'coletar' em vez de 'recolher'
-    const collectCost = GAME_CONFIG.ACTION_DETAILS.coletar.cost;
-    const canPayCollect = Object.entries(collectCost).every(([k, v]) => (player.resources[k] || 0) >= v);
-    if (!canPayCollect) return { valid: false, reason: 'Recursos insuficientes para coletar' };
     
     return { valid: true, type: 'collect', action: 'coletar' };
   }
@@ -175,22 +243,17 @@ class GameLogic {
     if (isEliminated) return { valid: false, reason: 'Jogador eliminado não pode construir' };
     if (region.controller !== player.id) return { valid: false, reason: 'Você não controla esta região' };
     
-    // Se tiver estrutura específica no contexto, validar custo (com descontos aplicados)
     if (context.structureType) {
-      let structureCost = { ...(STRUCTURE_COSTS[context.structureType] || {}) };
-      if (!STRUCTURE_COSTS[context.structureType]) return { valid: false, reason: `Estrutura '${context.structureType}' não reconhecida` };
-      
-      // Aplicar desconto de facção se houver (inclui desconto de Mercado para Barões)
-      if (this.factionLogic) {
-        structureCost = this.factionLogic.modifyBuildCost(player, structureCost, context.structureType);
+      if (region.structures?.includes(context.structureType)) {
+        return { valid: false, reason: 'Estrutura já existe nesta região' };
       }
-      // Conquista Construtor: -1 em todos os custos de construção
-      if (window.gameState?.hasAchievement?.(player.id, 'construtor')) {
-        Object.keys(structureCost).forEach(k => { structureCost[k] = Math.max(0, structureCost[k] - 1); });
-      }
+      const structureCost = this.getBuildCost(player, context.structureType);
+      if (!structureCost) return { valid: false, reason: `Estrutura '${context.structureType}' não reconhecida` };
       
-      const canPayBuild = Object.entries(structureCost).every(([k, v]) => (player.resources[k] || 0) >= v);
-      if (!canPayBuild) return { valid: false, reason: 'Recursos insuficientes para construir' };
+      if (!this.canAffordCost(player, structureCost)) {
+        return { valid: false, reason: 'Recursos insuficientes para construir' };
+      }
+      return { valid: true, type: 'build', action: 'construir', cost: structureCost };
     }
     
     return { valid: true, type: 'build', action: 'construir' };
@@ -201,10 +264,10 @@ class GameLogic {
     if (currentPhase !== 'negociacao') return { valid: false, reason: 'Negociação permitida apenas na fase de Negociação' };
     if (isEliminated) return { valid: false, reason: 'Jogador eliminado não pode negociar' };
     
-    const negCost = this.factionLogic?.getNegotiationCost(player) || 1;
-    if (player.resources.ouro < negCost) return { valid: false, reason: `Necessário ${negCost} Ouro para negociar` };
+    const fee = this.getNegotiationFee(player);
+    if (!fee.canPay) return { valid: false, reason: fee.reason };
     
-    return { valid: true, type: 'negotiate', action: 'negociar' };
+    return { valid: true, type: 'negotiate', action: 'negociar', fee };
   }
 
   _validateDisputeAction(player, region, isEliminated, hasActions, currentPhase) {
@@ -212,6 +275,7 @@ class GameLogic {
     if (currentPhase !== 'acoes') return { valid: false, reason: 'Disputa permitida apenas na fase de Ações' };
     if (!region) return { valid: false, reason: 'Selecione uma região primeiro' };
     if (isEliminated) return { valid: false, reason: 'Jogador eliminado não pode disputar' };
+    if (gameState.turn <= 1) return { valid: false, reason: 'Disputas territoriais não são permitidas na 1ª rodada' };
     if (region.controller === null) return { valid: false, reason: 'Região neutra (use Dominar)' };
     if (region.controller === player.id) return { valid: false, reason: 'Você já controla esta região' };
     
@@ -220,13 +284,9 @@ class GameLogic {
     }
     
     const disputeData = this.disputeLogic.calculateDisputeCosts(player, region);
-    const finalCost = disputeData.finalCost;
-    const canPay = Object.entries(finalCost).every(([resource, amount]) => {
-      if (resource === 'pv') return player.victoryPoints >= amount;
-      return (player.resources[resource] || 0) >= amount;
-    });
-    
-    if (!canPay) return { valid: false, reason: 'Recursos insuficientes para disputar' };
+    if (!disputeData || !this.canAffordCost(player, disputeData.finalCost)) {
+      return { valid: false, reason: 'Recursos ou PV insuficientes para disputar' };
+    }
     return { valid: true, type: 'dispute', action: 'disputar', data: disputeData };
   }
 
@@ -236,24 +296,16 @@ class GameLogic {
     if (!region) return { valid: false, reason: 'Selecione uma região primeiro' };
     if (region.controller !== null) return { valid: false, reason: 'Região já está controlada' };
     
-    if (isEliminated) {
-      // Jogador eliminado tentando ressuscitar
-      const pvCost = window.gameState?.ELIMINATION_CONFIG?.RESURRECTION_COST_PV || 2;
-      if (player.victoryPoints < pvCost) {
-        return { valid: false, reason: `Necessário ${pvCost} PV para ressuscitar` };
-      }
-    } else {
-      // Jogador ativo tentando dominar
-      const pvCost = 2;
-      if (player.victoryPoints < pvCost) {
-        return { valid: false, reason: `Necessário ${pvCost} PV para dominar` };
-      }
+    const cost = this.getExploreCost(player, region);
+    if (isEliminated && (player.victoryPoints || 0) < cost.pv) {
+      return { valid: false, reason: `Necessário ${cost.pv} PV para ressuscitar` };
     }
     
-    const canPay = Object.entries(region.resources).every(([k, v]) => (player.resources[k] || 0) >= v);
-    if (!canPay) return { valid: false, reason: 'Recursos insuficientes para dominar' };
+    if (!this.canAffordCost(player, cost)) {
+      return { valid: false, reason: 'Recursos insuficientes para dominar' };
+    }
     
-    return { valid: true, type: 'dominate', action: 'dominar' };
+    return { valid: true, type: 'dominate', action: 'dominar', cost };
   }
 
   // ==================== INICIALIZAÇÃO DO JOGO ====================
@@ -325,30 +377,32 @@ class GameLogic {
     gameState.regions = [];
     const total = GAME_CONFIG.GRID_SIZE * GAME_CONFIG.GRID_SIZE;
     
-    // Distribuição oficial de biomas do mapa de Gaia Dominium (posições A a Y)
-    const officialBiomes = [
-      'Floresta Temperada', 'Savana', 'Pântano', 'Floresta Temperada', 'Floresta Tropical', // A, B, C, D, E
-      'Savana', 'Floresta Temperada', 'Pântano', 'Savana', 'Pântano',                       // F, G, H, I, J
-      'Savana', 'Pântano', 'Pântano', 'Pântano', 'Pântano',                                 // K, L, M, N, O
-      'Floresta Tropical', 'Savana', 'Floresta Temperada', 'Floresta Temperada', 'Floresta Temperada', // P, Q, R, S, T
-      'Pântano', 'Pântano', 'Floresta Tropical', 'Savana', 'Floresta Temperada'              // U, V, W, X, Y
-    ];
+    // Distribuição equilibrada de biomas pelo grid 5x5 (como no Android GameViewModel.kt)
+    const biomes = GAME_CONFIG.BIOMES;
+    const balancedBiomes = [];
+    for (let i = 0; i < total; i++) {
+      balancedBiomes.push(biomes[i % biomes.length]);
+    }
+    for (let i = balancedBiomes.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [balancedBiomes[i], balancedBiomes[j]] = [balancedBiomes[j], balancedBiomes[i]];
+    }
     
     for (let i = 0; i < total; i++) {
-      const biome = officialBiomes[i] || GAME_CONFIG.BIOMES[Math.floor(Math.random() * GAME_CONFIG.BIOMES.length)];
+      const biome = balancedBiomes[i];
       const resources = this.generateResourcesForBiome(biome);
       
       gameState.regions.push({
         id: i,
         name: GAME_CONFIG.REGION_NAMES[i] || `Região ${String.fromCharCode(65 + i)}`,
         biome,
-        explorationLevel: Math.floor(Math.random() * 2), // 0 ou 1 inicial
+        explorationLevel: 0,
         resources,
         controller: null,
         structures: []
       });
     }
-    console.log(`🗺️ ${total} regiões geradas com biomas do mapa.`);
+    console.log(`🗺️ ${total} regiões geradas com distribuição equilibrada de biomas.`);
   }
 
   generateResourcesForBiome(biome) {
@@ -363,22 +417,26 @@ class GameLogic {
 
   distributeInitialRegions() {
     const total = gameState.regions.length;
-    // Embaralhar índices
     const indices = [...Array(total).keys()].sort(() => Math.random() - 0.5);
     let idx = 0;
     
     // Limpar regiões anteriores dos jogadores
-    gameState.players.forEach(p => p.regions = []);
+    gameState.players.forEach(p => {
+      p.regions = [];
+    });
     
-    // Distribuir 4 regiões para cada jogador
+    // Alinhado com Android GameViewModel.kt: cada jogador começa com 1 região inicial no Nível 1
     for (let p = 0; p < gameState.players.length; p++) {
-      for (let r = 0; r < 4 && idx < indices.length; r++) {
+      if (idx < indices.length) {
         const regionId = indices[idx++];
-        gameState.regions[regionId].controller = p;
+        const region = gameState.regions[regionId];
+        region.controller = p;
+        region.explorationLevel = 1;
         gameState.players[p].regions.push(regionId);
+        recordPlayerAchievementProgress(gameState.players[p].id, 'explore');
       }
     }
-    console.log("🗺️ Regiões iniciais distribuídas.");
+    console.log("🗺️ Regiões iniciais distribuídas (1 região nível 1 por jogador).");
   }
 
   // ==================== DELEGAÇÃO (FACHADA) ====================

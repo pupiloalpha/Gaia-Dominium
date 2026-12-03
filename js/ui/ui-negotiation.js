@@ -76,31 +76,32 @@ class NegotiationUI {
       this.uiManager.setModalMode(true);
     }
     
-    // 3. Verificar se jogador atual tem 1+ ouro
-    if (!initiator || (initiator.resources.ouro || 0) < 1) {
-      this.uiManager.modals.showFeedback('Você precisa de pelo menos 1 Ouro para enviar uma proposta.', 'warning');
+    // 3. Verificar taxa de negociação dinâmica (Ouro, 0 se grátis, ou 2 Madeiras para Guardiões)
+    const fee = window.gameLogic?.getNegotiationFee ? window.gameLogic.getNegotiationFee(initiator) : { ouro: 1, madeira: 0, canPay: (initiator?.resources?.ouro || 0) >= 1 };
+    if (!initiator || !fee.canPay) {
+      this.uiManager.modals.showFeedback(fee.reason || 'Você não possui recursos para a taxa de negociação.', 'warning');
       this.uiManager.setModalMode(false);
       return;
     }
     
-    // 4. Preencher seleção de alvo apenas com jogadores que têm 1+ ouro
+    // 4. Preencher seleção de alvo com qualquer outro jogador ativo (receber proposta não custa Ouro)
     if (this.negTargetSelect) {
       this.negTargetSelect.innerHTML = '<option value="">Selecione um jogador...</option>';
     }
     let hasValidTargets = false;
     
     gameState.players.forEach(p => {
-      if (p.id !== initiator.id && (p.resources.ouro || 0) >= 1) {
+      if (p.id !== initiator.id && !p.eliminated) {
         const opt = document.createElement('option');
         opt.value = String(p.id);
-        opt.textContent = `${p.name} (${p.resources.ouro} Ouro)`;
+        opt.textContent = `${p.name} (${p.resources.ouro} Ouro${p.type === 'ai' || p.isAI ? ' • IA' : ''})`;
         this.negTargetSelect.appendChild(opt);
         hasValidTargets = true;
       }
     });
     
     if (!hasValidTargets) {
-      this.uiManager.modals.showFeedback('Nenhum outro jogador com 1+ Ouro disponível para negociar.', 'warning');
+      this.uiManager.modals.showFeedback('Nenhum outro jogador ativo disponível para negociar.', 'warning');
       this.uiManager.setModalMode(false);
       return;
     }
@@ -693,6 +694,15 @@ class NegotiationUI {
     const targetName = targetPlayer ? targetPlayer.name : 'Ninguém';
     const initiatorName = initiator ? initiator.name : 'Você';
     
+    const fee = (initiator && window.gameLogic?.getNegotiationFee)
+      ? window.gameLogic.getNegotiationFee(initiator, negotiationState.offer)
+      : { ouro: 1, madeira: 0 };
+    const feeLabel = fee.ouro > 0
+      ? `${fee.ouro} ${getIcon('ouro', { size: 14 })} Ouro`
+      : fee.madeira > 0
+        ? `${fee.madeira} ${RESOURCE_ICONS.madeira || '🪵'} Madeira`
+        : 'Grátis (0 Ouro)';
+
     summaryEl.innerHTML = `
       <div class="mb-2">
         <div class="text-xs text-gray-400 mb-1">De: <span class="text-green-300">${initiatorName}</span></div>
@@ -701,7 +711,7 @@ class NegotiationUI {
       <div class="text-green-300 text-sm font-semibold">Oferta: ${offerText}</div>
       <div class="text-red-300 text-sm font-semibold mt-2">Solicitação: ${requestText}</div>
       <div class="mt-2 text-xs text-gray-400 flex items-center gap-1">
-        Custo: 1 ${getIcon('ouro', { size: 14 })} Ouro • ${gameState.actionsLeft} ação(ões) restante(s)
+        Taxa: ${feeLabel} • ${gameState.actionsLeft} ação(ões) restante(s)
       </div>
     `;
   }
@@ -711,6 +721,7 @@ class NegotiationUI {
   validateNegotiation() {
     const currentPlayer = getCurrentPlayer();
     const targetId = this.getParsedTargetId();
+    const negotiationState = getNegotiationState();
     
     // Verificações básicas
     if (isNaN(targetId)) {
@@ -718,8 +729,12 @@ class NegotiationUI {
       return false;
     }
     
-    if (!currentPlayer || (currentPlayer.resources.ouro || 0) < 1) {
-      this.updateSendButton(false, 'Você precisa de 1 Ouro para enviar proposta');
+    const fee = (currentPlayer && window.gameLogic?.getNegotiationFee)
+      ? window.gameLogic.getNegotiationFee(currentPlayer, negotiationState.offer)
+      : { ouro: 1, madeira: 0, canPay: (currentPlayer?.resources?.ouro || 0) >= ((negotiationState.offer?.ouro || 0) + 1) };
+
+    if (!currentPlayer || !fee.canPay) {
+      this.updateSendButton(false, fee.reason || 'Recursos insuficientes para a taxa de negociação');
       return false;
     }
     
@@ -729,7 +744,6 @@ class NegotiationUI {
     }
     
     // Verificar se há conteúdo na proposta
-    const negotiationState = getNegotiationState();
     const hasOffer = Object.values(negotiationState.offer).some(v => v > 0) || 
                      (negotiationState.offerRegions && negotiationState.offerRegions.length > 0);
     const hasRequest = Object.values(negotiationState.request).some(v => v > 0) || 
@@ -740,8 +754,12 @@ class NegotiationUI {
       return false;
     }
     
-    // Se chegou aqui, pode enviar
-    this.updateSendButton(true, 'Enviar proposta (custa 1 Ouro)');
+    const feeBtnText = fee.ouro > 0
+      ? `custa ${fee.ouro} Ouro`
+      : fee.madeira > 0
+        ? `custa ${fee.madeira} Madeira`
+        : 'Grátis';
+    this.updateSendButton(true, `Enviar proposta (${feeBtnText})`);
     return true;
   }
 
@@ -763,7 +781,7 @@ class NegotiationUI {
 
   // ==================== ENVIO DE PROPOSTA ====================
   
-  handleSendNegotiation(e) {
+  async handleSendNegotiation(e) {
     if (e) {
       e.preventDefault();
       e.stopPropagation();
@@ -794,12 +812,8 @@ class NegotiationUI {
     }
     
     try {
-      const result = window.gameLogic.handleSendNegotiation();
-      
-      // Se retornou false, não fechar o modal automaticamente
-      if (result === false) {
-        return;
-      } else {
+      const result = await window.gameLogic.handleSendNegotiation();
+      if (result) {
         this.closeNegotiationModal();
       }
     } catch (error) {

@@ -221,9 +221,10 @@ const MANUAL_CONTENT = {
         </p>
         <h5 class="text-sm font-bold text-green-300 mt-3 mb-1">Habilidades Especiais</h5>
         <ul class="text-xs text-gray-200 space-y-1 list-disc ml-4">
-          <li>Bônus em Floresta Tropical: +2 Madeira e +1 Água.</li>
-          <li>Desconto em Explorar: -1 Madeira (explora por 0 Madeira e 1 Água).</li>
-          <li>Multiplicador Global: +25% na produção de Madeira.</li>
+          <li>Bônus em Florestas (Tropical e Temperada): +2 Madeira, +1 Água e +1 Pedra na renda.</li>
+          <li>Desconto em Explorar: -1 Madeira em todas as explorações e domínios.</li>
+          <li>Multiplicador Global: +15% na produção de Madeira.</li>
+          <li>Diplomacia Alternativa: Pode pagar 2 Madeiras em vez de Ouro na taxa de negociação.</li>
         </ul>
       </div>
       
@@ -236,13 +237,14 @@ const MANUAL_CONTENT = {
           </div>
         </div>
         <p class="text-sm text-gray-200 leading-relaxed text-justify">
-          Especialistas em recursos hídricos, os Mestres das Águas excel em pântanos e negociações. Sua abordagem é diplomática e adaptável, com bônus em exploração e coleta em regiões aquáticas para uma expansão fluida.
+          Especialistas em recursos hídricos, os Mestres das Águas prosperam em pântanos, extraindo água e pedra com máxima eficiência.
         </p>
         <h5 class="text-sm font-bold text-blue-300 mt-3 mb-1">Habilidades Especiais</h5>
         <ul class="text-xs text-gray-200 space-y-1 list-disc ml-4">
-          <li>Bônus em Pântanos: +3 Água e +2 Pedra.</li>
-          <li>Negociação Grátis: 1 por turno.</li>
-          <li>Bônus em Água: +1 ação ao explorar regiões com água (1x/turno) e +1 recurso aleatório na coleta.</li>
+          <li>Bônus em Pântanos: +2 Água e +1 Pedra na renda.</li>
+          <li>Desconto em Pântanos: -1 Água ao explorar ou dominar Pântanos.</li>
+          <li>Coleta em Pântanos: +1 Água extra ao coletar em Pântanos.</li>
+          <li>Multiplicador Global: +15% na produção de Água.</li>
         </ul>
       </div>
       
@@ -255,14 +257,13 @@ const MANUAL_CONTENT = {
           </div>
         </div>
         <p class="text-sm text-gray-200 leading-relaxed text-justify">
-          Focados em mineração e construções robustas, os Construtores dominam savanas com ênfase em defesa e PV de longo prazo. Sua estratégia é construir impérios duráveis, com descontos em pedra e bônus em estruturas.
+          Focados em mineração e construções robustas, os Construtores dominam savanas com ênfase em infraestrutura e economia de pedra.
         </p>
         <h5 class="text-sm font-bold text-red-300 mt-3 mb-1">Habilidades Especiais</h5>
         <ul class="text-xs text-gray-200 space-y-1 list-disc ml-4">
-          <li>Bônus em Savanas: +2 Pedra e +2 Ouro.</li>
-          <li>Desconto em Construir: -1 Pedra.</li>
-          <li>Bônus em Estruturas: +1 PV extra por estrutura construída.</li>
-          <li>Multiplicador Global: +25% na produção de Pedra.</li>
+          <li>Bônus em Savanas: +2 Pedra e +2 Ouro na renda.</li>
+          <li>Desconto em Construir: -1 Pedra em todas as estruturas.</li>
+          <li>Multiplicador Global: +15% na produção de Pedra.</li>
         </ul>
       </div>
       
@@ -275,15 +276,16 @@ const MANUAL_CONTENT = {
           </div>
         </div>
         <p class="text-sm text-gray-200 leading-relaxed text-justify">
-          Mestres do comércio e economia, os Barões acumulam ouro através de negociações e exploração. Sua flexibilidade econômica permite converter riqueza em vantagens, focando em florestas temperadas para rotas de caravanas e mercados.
+          Mestres do comércio e economia, os Barões acumulam ouro com rotas em savanas, negociações sem taxa e mercados mais baratos.
         </p>
         <h5 class="text-sm font-bold text-yellow-300 mt-3 mb-1">Habilidades Especiais</h5>
         <ul class="text-xs text-gray-200 space-y-1 list-disc ml-4">
-          <li>Bônus em Floresta Temperada: +3 Ouro e +1 Água.</li>
-          <li>Ouro por Região: +1 Ouro a cada 2 regiões controladas (+0.5/região).</li>
-          <li>Bônus em Negociações: +1 PV por sucesso.</li>
+          <li>Bônus em Savanas: +2 Ouro e +1 Pedra na renda.</li>
+          <li>Ouro por Região: +1 Ouro por região controlada na renda.</li>
+          <li>Multiplicador Global: +20% na produção de Ouro.</li>
+          <li>Negociação Isenta: 0 Ouro de taxa para enviar propostas.</li>
           <li>Desconto em Mercado: 50% de redução no custo de construção.</li>
-          <li>Bônus em Exploração: +30% chance de Ouro.</li>
+          <li>Bônus em Exploração: +30% chance de +1 Ouro ao explorar.</li>
         </ul>
       </div>
     </div>
@@ -458,8 +460,7 @@ const MANUAL_CONTENT = {
         </div>
         
         <p class="text-sm text-gray-200 mb-2">
-          Colete 50-75% dos recursos restantes de uma região própria. Ganhe +1 PV e 
-          bônus aleatórios baseados no nível de exploração.
+          Extração imediata e gratuita (0 recursos, isenta de inflação) de 60% a 90% dos recursos do bioma, sem esgotar a região.
         </p>
         
         <div class="bg-green-900/20 rounded p-2 text-xs text-green-200">
@@ -487,8 +488,7 @@ const MANUAL_CONTENT = {
         </div>
         
         <p class="text-sm text-gray-200 mb-2">
-          Construa estruturas em regiões próprias para bônus permanentes. Custa recursos variáveis, 
-          ganha +PV e efeitos como renda extra.
+          Construa estruturas em regiões próprias para bônus contínuos na fase de renda (estruturas não dão PV imediato, exceto no evento Boom Tecnológico).
         </p>
         
         <div class="bg-orange-900/20 rounded p-2 text-xs text-orange-200">
@@ -897,7 +897,7 @@ const MANUAL_CONTENT = {
         <p class="text-xs text-gray-300 mb-3">Os preços sobem drasticamente.</p>
         <div class="bg-red-900/20 border border-red-500/20 rounded p-2 mb-3">
           <div class="text-xs font-semibold text-red-300 mb-1">📊 Efeito Principal</div>
-          <div class="text-xs text-red-200">Todas as ações custam +1 Ouro adicional</div>
+          <div class="text-xs text-red-200">Explorar +20%, Construir/Disputar +50%, Negociar +1 Ouro (Coletar isento)</div>
         </div>
         <div class="text-xs text-gray-400">
           <strong>Impacto:</strong> Todas as ações ficam mais caras, pressionando economias.
@@ -1090,7 +1090,7 @@ const MANUAL_CONTENT = {
           <span class="text-2xl">🗺️</span>
           <div>
             <h5 class="text-sm font-bold text-blue-300">Explorador</h5>
-            <p class="text-xs text-gray-300">Explore 10 regiões</p>
+            <p class="text-xs text-gray-300">Explore 5 regiões</p>
           </div>
         </div>
         <div class="text-xs text-blue-200"><strong>Recompensa:</strong> +1 PV por turno</div>
@@ -1102,7 +1102,7 @@ const MANUAL_CONTENT = {
           <span class="text-2xl">🏗️</span>
           <div>
             <h5 class="text-sm font-bold text-orange-300">Construtor</h5>
-            <p class="text-xs text-gray-300">Construa 5 estruturas</p>
+            <p class="text-xs text-gray-300">Construa 3 estruturas</p>
           </div>
         </div>
         <div class="text-xs text-orange-200"><strong>Recompensa:</strong> -1 recurso ao construir</div>
@@ -1114,7 +1114,7 @@ const MANUAL_CONTENT = {
           <span class="text-2xl">🤝</span>
           <div>
             <h5 class="text-sm font-bold text-green-300">Diplomata</h5>
-            <p class="text-xs text-gray-300">Realize 10 negociações</p>
+            <p class="text-xs text-gray-300">Realize 5 negociações</p>
           </div>
         </div>
         <div class="text-xs text-green-200"><strong>Recompensa:</strong> -1 Ouro ao negociar</div>
@@ -1126,7 +1126,7 @@ const MANUAL_CONTENT = {
           <span class="text-2xl">🌾</span>
           <div>
             <h5 class="text-sm font-bold text-teal-300">Colecionador</h5>
-            <p class="text-xs text-gray-300">Colete recursos de 8 regiões diferentes</p>
+            <p class="text-xs text-gray-300">Colete recursos 4 vezes</p>
           </div>
         </div>
         <div class="text-xs text-teal-200"><strong>Recompensa:</strong> +1 recurso ao coletar</div>

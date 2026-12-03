@@ -299,12 +299,12 @@ export class FooterManager {
             case 'dominate':
                 this._setButtonContent(this.actionExploreBtn, getIcon('dominar', { size: 18 }), 'Dominar');
                 this.actionExploreBtn.classList.add('bg-yellow-600');
-                this.actionExploreBtn.title = 'Dominar região neutra (custo: 2 PV + recursos do bioma)';
+                this.actionExploreBtn.title = 'Dominar região neutra (sem custo de PV — apenas recursos da região)';
                 break;
             case 'explore':
                 this._setButtonContent(this.actionExploreBtn, getIcon('explorar', { size: 18 }), 'Explorar');
                 this.actionExploreBtn.classList.add('bg-green-600');
-                this.actionExploreBtn.title = 'Explorar região própria (custo: recursos)';
+                this.actionExploreBtn.title = 'Explorar região própria (eleva o nível até 3⭐)';
                 break;
             case 'dispute':
                 const enemyPlayer = gameState.players[region.controller];
@@ -319,7 +319,7 @@ export class FooterManager {
                 
                 this._setButtonContent(this.actionExploreBtn, getIcon('disputar', { size: 18 }), 'Disputar');
                 this.actionExploreBtn.classList.add('bg-red-600');
-                this.actionExploreBtn.title = `Disputar ${region.name} de ${enemyPlayer.name}\n${costInfo}\nChance: ${Math.round(disputeData.successChance)}%`;
+                this.actionExploreBtn.title = `Disputar ${region.name} de ${enemyPlayer.name}\n${costInfo}\nConquista garantida ao pagar o custo`;
                 break;
             default:
                 this._setButtonContent(this.actionExploreBtn, getIcon('explorar', { size: 18 }), 'Explorar');
@@ -361,7 +361,7 @@ export class FooterManager {
         
         if (validation && validation.valid) {
             this.actionCollectBtn.disabled = false;
-            this.actionCollectBtn.title = `Coletar recursos (custo: 1 Madeira)\nNível de exploração: ${region.explorationLevel}`;
+            this.actionCollectBtn.title = `Coletar recursos (Grátis — isento de inflação)\nNível de exploração: ${region.explorationLevel}`;
             this.actionCollectBtn.classList.remove('bg-gray-600');
             this._clearDisabledClasses(this.actionCollectBtn);
             this.actionCollectBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
@@ -426,7 +426,11 @@ export class FooterManager {
                 this._clearDisabledClasses(this.actionNegotiateBtn);
                 this.actionNegotiateBtn.classList.add('bg-gray-600', 'opacity-50', 'cursor-not-allowed');
             } else {
-                this.actionNegotiateBtn.title = 'Abrir negociação (custo: 1 Ouro)';
+                const fee = window.gameLogic?.getNegotiationFee?.(player);
+                const feeDesc = fee
+                  ? (fee.ouro > 0 ? `custo: ${fee.ouro} Ouro` : fee.madeira > 0 ? `custo alternativo: ${fee.madeira} Madeira` : 'Grátis')
+                  : 'custo: 1 Ouro';
+                this.actionNegotiateBtn.title = `Abrir negociação (${feeDesc})`;
                 this._clearDisabledClasses(this.actionNegotiateBtn);
                 this.actionNegotiateBtn.classList.add('bg-green-600', 'hover:bg-green-700');
             }

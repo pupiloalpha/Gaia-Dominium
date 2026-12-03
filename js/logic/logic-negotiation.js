@@ -5,7 +5,8 @@ import {
   updateNegotiationStatus, getNegotiationState, resetNegotiationState,
   validateNegotiationState, getNegotiationValidationErrors, updateRegionController,
   getPendingNegotiationsForPlayer,
-  recordPlayerAchievementProgress, checkAndUnlockAchievements, hasAchievement
+  recordPlayerAchievementProgress, checkAndUnlockAchievements, hasAchievement,
+  getAIPlayer
 } from '../state/game-state.js';
 
 export class NegotiationLogic {
@@ -20,21 +21,10 @@ export class NegotiationLogic {
     }
     
     const player = getCurrentPlayer();
-    
-    // 1. Obter custo dinâmico de negociação (Ex: Mestres das Águas têm custo 0 na primeira vez)
-    let negCost = 1; // Padrão
-    if (this.main.factionLogic) {
-        // Apenas verifica o custo, não consome a habilidade ainda
-        negCost = this.main.factionLogic.getNegotiationCost(player);
-    }
-    if (hasAchievement(player.id, 'diplomata')) {
-        negCost = Math.max(0, negCost - 1);
-    }
-
-    // 2. Verificar se tem ouro suficiente (mesmo que seja 0)
-    if (player.resources.ouro < negCost) { 
-      this.main.showFeedback(`Necessário ${negCost} Ouro para negociar.`, 'error'); 
-      return; 
+    const fee = this.main.getNegotiationFee(player);
+    if (!fee.canPay) {
+      this.main.showFeedback(fee.reason || 'Recursos insuficientes para negociar.', 'error');
+      return;
     }
     
     if (gameState.actionsLeft <= 0) { 
@@ -81,67 +71,86 @@ export class NegotiationLogic {
     // Validação preliminar
     if (!this._validateSendConditions(player, negState)) return false;
 
-    // Confirmação UI
+    const fee = this.main.getNegotiationFee(player, negState.offer);
+    if (!fee.canPay) {
+      this.main.showFeedback(fee.reason || 'Recursos insuficientes para pagar a taxa de negociação.', 'error');
+      return false;
+    }
+
+    const isAI = player.type === 'ai' || player.isAI;
     let confirm = true;
-    if (!(player.type === 'ai' || player.isAI)) {
-        confirm = await this.main.showConfirm('Enviar Proposta', `Enviar proposta para jogador?`);
+    if (!isAI) {
+      const feeText = fee.ouro > 0
+        ? ` (taxa: ${fee.ouro} Ouro)`
+        : fee.madeira > 0
+          ? ` (taxa alternativa: ${fee.madeira} Madeira)`
+          : ' (sem taxa de ouro)';
+      confirm = await this.main.showConfirm('Enviar Proposta', `Enviar proposta para o jogador selecionado${feeText}?`);
     }
 
     if (!confirm) return false;
     
-    // 1. Calcular e Consumir Custo de Negociação
-    let negotiationCost = 1;
-    if (this.main.factionLogic) {
-        // Isso retorna o custo (0 ou 1) e internamente consome a negociação gratuita se for 0
-        negotiationCost = this.main.factionLogic.consumeNegotiationCost(player);
+    gameState.actionsLeft = Math.max(0, (gameState.actionsLeft || 0) - 1);
+    if (fee.ouro > 0) {
+      player.resources.ouro = Math.max(0, (player.resources.ouro || 0) - fee.ouro);
     }
-    // Evento: Mercado Aquecido — negociações sem custo de ouro
-    if (gameState.eventModifiers?.negociacaoGratis) {
-        negotiationCost = 0;
+    if (fee.madeira > 0) {
+      player.resources.madeira = Math.max(0, (player.resources.madeira || 0) - fee.madeira);
     }
-
-    gameState.actionsLeft--;
-    player.resources.ouro -= negotiationCost; // Pode ser 0
 
     const negotiation = this._buildNegotiationObject(player, negState);
-    addPendingNegotiation(negotiation);
+    const target = gameState.players[negotiation.targetId];
     
     // Fechar UI
     if (window.uiManager?.negotiation && typeof window.uiManager.negotiation.closeNegotiationModal === 'function') {
-        window.uiManager.negotiation.closeNegotiationModal();
+      window.uiManager.negotiation.closeNegotiationModal();
     } else {
-        document.getElementById('negotiationModal')?.classList.add('hidden');
+      document.getElementById('negotiationModal')?.classList.add('hidden');
     }
     
     resetNegotiationState();
+
+    const targetIsAI = target && (target.type === 'ai' || target.isAI);
+
+    // Alinhado com Android GameViewModel.kt: se o destinatário for IA, avalia e responde imediatamente
+    if (targetIsAI) {
+      const aiInstance = getAIPlayer(target.id) || window.aiInstances?.find(a => Number(a.playerId) === Number(target.id));
+      const accepted = aiInstance?.evaluateNegotiationProposal
+        ? aiInstance.evaluateNegotiationProposal(negotiation, gameState)
+        : false;
+
+      if (accepted && this._validateExecution(negotiation).valid && this._executeTrade(negotiation)) {
+        addActivityLog({
+          type: 'negotiate',
+          playerName: player.name,
+          action: 'negociou com',
+          details: `${target.name} (Aceita • +1 PV ambos)`,
+          turn: gameState.turn
+        });
+        this.main.showFeedback(`🤝 ${target.name} aceitou a proposta! (+1 PV para ambos)`, 'success');
+      } else {
+        addActivityLog({
+          type: 'negotiate',
+          playerName: player.name,
+          action: 'propôs troca a',
+          details: `${target.name} (Recusada)`,
+          turn: gameState.turn
+        });
+        this.main.showFeedback(`❌ ${target.name} recusou a proposta.`, 'info');
+      }
+
+      if (window.uiManager) {
+        window.uiManager.updateUI();
+        window.uiManager.gameManager?.updateFooter();
+      }
+      return true;
+    }
+
+    // Alvo humano: enfileira proposta pendente para o turno do alvo
+    addPendingNegotiation(negotiation);
     
-    // Notificar UI
     if (window.uiManager?.negotiation) {
-        setTimeout(() => window.uiManager.negotiation.showNegotiationNotification(negotiation), 500);
-    }
-     
-    const target = gameState.players[negotiation.targetId];
-    
-    // NOTIFICAR A IA SE O ALVO FOR IA
-    if (target.type === 'ai' || target.isAI) {
-        console.log(`🤖 Notificando IA ${target.name} sobre nova proposta`);
-        
-        // Pequeno delay para garantir processamento
-        setTimeout(() => {
-            if (window.uiManager?.negotiation?.showNegotiationNotification) {
-                window.uiManager.negotiation.showNegotiationNotification(negotiation);
-            }
-        }, 500);
-    }
-    
-    // 2. Aplicar Bônus de Facção (Ex: Mercadores ganham PV ao negociar)
-    let bonusMsg = '';
-    if (this.main.factionLogic) {
-        const bonus = this.main.factionLogic.applyNegotiationBonus(player);
-        if (bonus.pv > 0) {
-            player.victoryPoints += bonus.pv;
-            bonusMsg = ` (+${bonus.pv} PV Facção)`;
-        }
+      setTimeout(() => window.uiManager.negotiation.showNegotiationNotification(negotiation), 300);
     }
 
     addActivityLog({ 
@@ -152,12 +161,10 @@ export class NegotiationLogic {
       turn: gameState.turn 
     });
     
-    this.main.showFeedback(`Proposta enviada para ${target.name}!${bonusMsg}`, 'success');
+    this.main.showFeedback(`Proposta enviada para ${target.name}!`, 'success');
     
-    recordPlayerAchievementProgress(player.id, 'negotiate'); // FIX: era 'initiator.id' (ReferenceError)
-    checkAndUnlockAchievements(player.id);
     if (window.uiManager && window.uiManager.gameManager) {
-            window.uiManager.gameManager.updateFooter();
+      window.uiManager.gameManager.updateFooter();
     }
     
     return true;
@@ -317,40 +324,18 @@ export class NegotiationLogic {
     if (gameState.currentPhase !== 'negociacao') return false;
     if (gameState.actionsLeft <= 0) return false;
 
-    // Verificação de Ouro agora depende da facção
-    let requiredGold = 1;
-    if (this.main.factionLogic) {
-        // Apenas verifica custo sem modificar estado
-        // (Assumindo que modifyNegotiationCost é inteligente ou que fazemos verificação simples aqui)
-        // Como modifyNegotiationCost altera o estado (decrementa turnBonus), 
-        // aqui apenas verificamos se ele TEM ouro suficiente caso o custo fosse cobrado.
-        // Se a lógica da facção diz que custa 0, então requiredGold seria 0.
-        // Para simplificar a validação UI, validamos >= 0.
-    }
-    
-    // Nota: A validação estrita de "tem ouro suficiente" é feita no handleNegotiate e handleSendNegotiation
-    // com base no retorno exato da factionLogic. Aqui garantimos integridade básica.
-
     const targetId = Number(negState.targetPlayerId);
-    if (isNaN(targetId) || targetId === null || targetId === undefined) { 
-        this.main.showFeedback('Selecione um alvo.', 'error'); 
-        return false; 
+    if (isNaN(targetId) || negState.targetPlayerId === null || negState.targetPlayerId === undefined) { 
+      this.main.showFeedback('Selecione um alvo.', 'error'); 
+      return false; 
     }
     
     if (!validateNegotiationState()) {
-        const errors = getNegotiationValidationErrors();
-        
-        // Filtramos erro de "Precisa de 1 Ouro" se o custo for 0
-        const cost = this.main.factionLogic ? this.main.factionLogic.getNegotiationCost(player) : 1;
-        const filteredErrors = errors.filter(e => {
-            if (cost === 0 && e.includes('Precisa de 1 Ouro')) return false;
-            return true;
-        });
-
-        if (filteredErrors.length > 0) {
-            this.main.showFeedback(filteredErrors[0] || 'Proposta inválida', 'error');
-            return false;
-        }
+      const errors = getNegotiationValidationErrors();
+      if (errors.length > 0) {
+        this.main.showFeedback(errors[0] || 'Proposta inválida', 'error');
+        return false;
+      }
     }
     return true;
   }

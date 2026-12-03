@@ -304,7 +304,7 @@ class StructureModal {
   }
 
   createOption(name, config, region, player) {
-    const cost = config.cost || {};
+    const cost = window.gameLogic?.getBuildCost?.(player, name) || config.cost || {};
     const income = config.income || {};
     const effect = config.effect || {};
     const colorClass = this.getColorClass(config.color);
@@ -339,6 +339,7 @@ class StructureModal {
   }
 
   getOptionHTML(name, config, cost, income, effect, colorClass, canAfford) {
+    const costEntries = Object.entries(cost).filter(([, amount]) => amount > 0);
     return `
       <div class="flex items-start gap-4 p-1">
         <span class="text-4xl ${colorClass.icon}">${config.icon}</span>
@@ -349,11 +350,11 @@ class StructureModal {
           <div class="mb-3">
             <p class="text-xs font-semibold text-white/80 mb-1">Custo:</p>
             <div class="flex flex-wrap gap-2 mt-1">
-              ${Object.entries(cost).map(([resource, amount]) => `
+              ${costEntries.length > 0 ? costEntries.map(([resource, amount]) => `
                 <span class="text-xs px-3 py-1.5 rounded-lg bg-gray-800/80 text-white font-bold">
                   ${amount}${RESOURCE_ICONS[resource]} ${resource}
                 </span>
-              `).join('')}
+              `).join('') : '<span class="text-xs px-3 py-1.5 rounded-lg bg-green-900/40 text-green-300 font-bold">Grátis</span>'}
             </div>
           </div>
           
@@ -1350,10 +1351,10 @@ class ModalManager {
       'colecionador': '+1 recurso ao recolher',
       'diversificador': '+3 PV instantâneos',
       'magnata': '+10% em todos os recursos',
-      'vencedor_rapido': 'Título especial de vitória rápida',
+      'vencedor_rapido': '+5 PV bônus na vitória',
       'pacifista': '+5 PV instantâneos na vitória',
-      'senhor_guerra': '+10% de chance em disputas',
-      'conquistador': '+2 de defesa em regiões (+10%)'
+      'senhor_guerra': '-1 recurso no custo de disputas',
+      'conquistador': '+1 PV no custo do atacante em disputas'
     };
     
     return `

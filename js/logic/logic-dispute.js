@@ -8,7 +8,9 @@ import {
   ELIMINATION_CONFIG,
   recordPlayerAchievementProgress,
   checkAndUnlockAchievements,
-  hasAchievement
+  hasAchievement,
+  eliminatePlayer,
+  checkEliminationVictory
 } from '../state/game-state.js';
 import { GAME_CONFIG, STRUCTURE_EFFECTS, BIOME_INITIAL_RESOURCES } from '../state/game-config.js';
 
@@ -64,66 +66,45 @@ export class DisputeLogic {
     return true;
   }
 
-  // Calcular custos de disputa (Alinhado com a mecânica do Android GameEngine.kt)
+  // Calcular custos de disputa (Alinhado com a mecânica determinística do Android GameEngine.kt)
   calculateDisputeCosts(player, region) {
-    console.log('⚔️ Calculando custos de disputa para:', {
-      player: player.name,
-      region: region.name,
-      controller: region.controller
-    });
-    
     const defender = getPlayerById(region.controller);
     if (!defender) {
-      console.error('❌ Defensor não encontrado para região:', region);
       return null;
     }
 
-    // Custo dinâmico de PV e proteção da Torre de Vigia
+    // Custo dinâmico de PV e proteção da Torre de Vigia (Android GameEngine.kt)
     const hasWatchtower = region.structures?.includes('Torre de Vigia');
-    const watchtowerBonus = hasWatchtower ? 2 : 0;
-    const dynamicPvCost = Math.max(1, Math.floor(1 + ((region.explorationLevel || 0) * 0.5) + watchtowerBonus));
+    const watchtowerBonus = hasWatchtower ? 2.0 : 0.0;
+    const conquerorBonus = hasAchievement(defender.id, 'conquistador') ? 1.0 : 0.0;
+    const dynamicPvCost = Math.max(1, Math.floor(1.0 + ((region.explorationLevel || 0) * 0.5) + watchtowerBonus + conquerorBonus));
 
-    // Custos de recursos baseados no bioma da região com multiplicador de inflação
+    // Custos de recursos baseados no bioma da região com multiplicador de inflação (1.5x)
     const initialRes = BIOME_INITIAL_RESOURCES[region.biome] || { madeira: 2, pedra: 1, ouro: 1, agua: 1 };
+    const warlordDiscount = hasAchievement(player.id, 'senhor_guerra') ? 1 : 0;
     const inflationMult = gameState.eventModifiers?.inflacaoMultiplier || 
                           (gameState.currentEvent?.id === 'inflacao' ? 1.5 : 1.0);
 
     const baseCost = {
       pv: dynamicPvCost,
-      madeira: Math.max(0, Math.floor((initialRes.madeira || 0) * inflationMult)),
-      pedra: Math.max(0, Math.floor((initialRes.pedra || 0) * inflationMult)),
-      ouro: Math.max(0, Math.floor((initialRes.ouro || 0) * inflationMult)),
-      agua: Math.max(0, Math.floor((initialRes.agua || 0) * inflationMult))
+      madeira: Math.max(0, Math.floor(Math.max(0, (initialRes.madeira || 0) - warlordDiscount) * inflationMult)),
+      pedra: Math.max(0, Math.floor(Math.max(0, (initialRes.pedra || 0) - warlordDiscount) * inflationMult)),
+      ouro: Math.max(0, Math.floor(Math.max(0, (initialRes.ouro || 0) - warlordDiscount) * inflationMult)),
+      agua: Math.max(0, Math.floor(Math.max(0, (initialRes.agua || 0) - warlordDiscount) * inflationMult))
     };
 
-    let modifiers = {
+    const modifiers = {
       exploration: (region.explorationLevel || 0) * 0.5,
       watchtowerBonus,
-      hasWatchtower
+      hasWatchtower,
+      conquerorBonus
     };
-
-    const finalCost = { ...baseCost };
-
-    // Aplicar modificadores de facção
-    if (this.main.factionLogic) {
-      const factionModifier = this.main.factionLogic.modifyDisputeCost(player, finalCost, region);
-      if (factionModifier) Object.assign(finalCost, factionModifier);
-    }
-
-    // Garantir valores inteiros
-    finalCost.pv = Math.max(1, Math.floor(finalCost.pv));
-    finalCost.madeira = Math.max(0, Math.floor(finalCost.madeira));
-    finalCost.pedra = Math.max(0, Math.floor(finalCost.pedra));
-    finalCost.ouro = Math.max(0, Math.floor(finalCost.ouro));
-    finalCost.agua = Math.max(0, Math.floor(finalCost.agua));
-
-    const successChance = this.calculateSuccessChance(player, defender, region, finalCost);
 
     return {
       baseCost,
       modifiers,
-      finalCost,
-      successChance,
+      finalCost: { ...baseCost },
+      successChance: 100, // Alinhado com Android: disputa paga conquista imediatamente sem RNG
       regionId: region.id,
       attackerId: player.id,
       defenderId: defender.id,
@@ -131,59 +112,22 @@ export class DisputeLogic {
     };
   }
 
-  // Calcular chance de sucesso
   calculateSuccessChance(attacker, defender, region, disputeCost) {
-    let baseChance = 75; // 75% base para recompensar planejamento e investimento de recursos
-
-    // Fatores que aumentam a chance:
-    // 1. Diferença de PV a favor do atacante
-    const pvDiff = attacker.victoryPoints - defender.victoryPoints;
-    if (pvDiff > 0) {
-      baseChance += Math.min(15, pvDiff * 1.5);
-    }
-
-    // 2. Nível de exploração ajuda no reconhecimento do terreno
-    if (region.explorationLevel > 0) {
-      baseChance += region.explorationLevel * 3;
-    }
-
-    // 3. Estruturas defensivas reduzem a chance se tiver Torre de Vigia
-    if (region.structures?.includes('Torre de Vigia')) {
-      baseChance -= 15;
-    }
-
-    // 4. Bônus de facção do defensor
-    if (this.main.factionLogic) {
-      const factionDefense = this.main.factionLogic.getDefenseBonus(defender, region) || 0;
-      baseChance -= factionDefense;
-    }
-
-    // 5. Bônus de conquistas
-    if (hasAchievement(attacker.id, 'senhor_guerra')) {
-      baseChance += 15;
-    }
-    if (hasAchievement(defender.id, 'conquistador')) {
-      baseChance -= 10;
-    }
-
-    return Math.max(35, Math.min(95, Math.round(baseChance)));
+    return 100;
   }
 
   // Verificar se jogador pode pagar custos de disputa
   canAffordDispute(player, region = null) {
     if (gameState.turn <= 1) return false;
     if (!region) {
-      return player.victoryPoints >= 1;
+      return (player.victoryPoints || 0) >= 1;
     }
-    const hasWatchtower = region.structures?.includes('Torre de Vigia');
-    const pvCost = Math.max(1, Math.floor(1 + ((region.explorationLevel || 0) * 0.5) + (hasWatchtower ? 2 : 0)));
-    if (player.victoryPoints < pvCost) return false;
-
-    const initialRes = BIOME_INITIAL_RESOURCES[region.biome] || { madeira: 1, pedra: 1, ouro: 1, agua: 1 };
-    return (player.resources.madeira || 0) >= (initialRes.madeira || 0) &&
-           (player.resources.pedra || 0) >= (initialRes.pedra || 0) &&
-           (player.resources.ouro || 0) >= (initialRes.ouro || 0) &&
-           (player.resources.agua || 0) >= (initialRes.agua || 0);
+    const disputeData = this.calculateDisputeCosts(player, region);
+    if (!disputeData) return false;
+    return Object.entries(disputeData.finalCost).every(([res, amt]) => {
+      if (res === 'pv') return (player.victoryPoints || 0) >= amt;
+      return (player.resources?.[res] || 0) >= amt;
+    });
   }
 
   // Executar disputa para receber região e jogador - MÉTODO PRINCIPAL REFATORADO
@@ -278,23 +222,17 @@ export class DisputeLogic {
     
     // Pagar custos
     console.log('⚔️ Pagando custos da disputa:', finalCost);
-    attacker.victoryPoints -= finalCost.pv;
+    attacker.victoryPoints = Math.max(0, (attacker.victoryPoints || 0) - finalCost.pv);
     Object.entries(finalCost).forEach(([resource, amount]) => {
       if (resource !== 'pv' && amount > 0) {
         const currentAmount = attacker.resources[resource] || 0;
         attacker.resources[resource] = Math.max(0, currentAmount - amount);
-        console.log(`  - ${resource}: ${currentAmount} -> ${attacker.resources[resource]}`);
       }
     });
-    // Determinar resultado
-    const success = Math.random() * 100 < disputeData.successChance;
-    console.log(`⚔️ Resultado da disputa: ${success ? 'VITÓRIA' : 'DERROTA'} (chance: ${disputeData.successChance}%)`);
-    
-    if (success) {
-      await this._handleSuccessfulDispute(attacker, defender, region, disputeData);
-    } else {
-      await this._handleFailedDispute(attacker, defender, region, disputeData);
-    }
+
+    // Disputa determinística (alinhada com Android GameEngine.kt): pagou o custo, conquista a região
+    const success = true;
+    await this._handleSuccessfulDispute(attacker, defender, region, disputeData);
     
     // Limpar cache após execução
     this.lastCalculatedCosts = null;
@@ -374,21 +312,20 @@ export class DisputeLogic {
     
     // Proteção da Torre de Vigia (como no Android GameEngine.kt):
     // Sem Torre de Vigia, o defensor perde 1 PV. Com Torre de Vigia, a perda de PV do defensor é anulada.
+    // O atacante NÃO recebe +1 PV de reembolso — paga os PV para conquistar a região produtiva.
     const hasWatchtower = region.structures?.includes('Torre de Vigia');
     const defenderPvLoss = hasWatchtower ? 0 : 1;
     if (defenderPvLoss > 0) {
-      defender.victoryPoints = Math.max(0, defender.victoryPoints - defenderPvLoss);
+      defender.victoryPoints = Math.max(0, (defender.victoryPoints || 0) - defenderPvLoss);
     }
 
-    // Bônus de conquista
-    attacker.victoryPoints += 1; // Bônus por conquista
     recordPlayerAchievementProgress(attacker.id, 'dispute_win');
     checkAndUnlockAchievements(attacker.id);
     checkAndUnlockAchievements(defender.id);
 
     // Log
-    const defenseMsg = hasWatchtower ? ' (Torre de Vigia evitou perda de PV do defensor)' : ' (-1 PV para o defensor)';
-    this.main.showFeedback(`✅ Vitória! Você conquistou ${region.name}! +1 PV${defenseMsg}`, 'success');
+    const defenseMsg = hasWatchtower ? ' (Torre de Vigia protegeu o PV do defensor)' : ` (-1 PV para ${defender.name})`;
+    this.main.showFeedback(`⚔️ ${region.name} conquistada!${defenseMsg}`, 'success');
     addActivityLog({
       type: 'dispute',
       playerName: attacker.name,
@@ -398,8 +335,9 @@ export class DisputeLogic {
       success: true
     });
 
-    // Verificar se defensor ficou sem regiões
-    if (defender.regions.length === 0) {
+    // Verificar se defensor ficou sem regiões (eliminação apenas nos modos 'elimination' ou 'all')
+    const condition = gameState.rules?.victoryCondition || 'pv';
+    if (defender.regions.length === 0 && (condition === 'elimination' || condition === 'all')) {
       console.log(`💀 Defensor ${defender.name} ficou sem regiões, eliminando...`);
       this._handlePlayerElimination(defender);
     }
@@ -485,12 +423,9 @@ export class DisputeLogic {
   _handlePlayerElimination(player) {
     console.log(`💀 Eliminando jogador ${player.name} (sem regiões)`);
     
-    // Usar a função do game-state para eliminar
-    const eliminated = window.gameState?.eliminatePlayer?.(player.id);
+    const eliminated = eliminatePlayer(player.id);
     
     if (eliminated) {
-      // A função eliminatePlayer já aplica penalidades e atualiza o estado
-      // Agora vamos registrar no log
       addActivityLog({
         type: 'elimination',
         playerName: 'SISTEMA',
@@ -500,15 +435,12 @@ export class DisputeLogic {
         isEvent: true
       });
       
-      // Verificar vitória por eliminação
-      const victoryCheck = window.gameState?.checkEliminationVictory?.();
+      const victoryCheck = checkEliminationVictory();
       
       if (victoryCheck) {
         if (victoryCheck.type === 'elimination_victory') {
-          // Declarar vitória do jogador restante
           this.main.turnLogic._declareVictory(victoryCheck.winner);
         } else if (victoryCheck.type === 'no_winner') {
-          // Todos eliminados - mostrar modal especial
           this.main.showFeedback(victoryCheck.message, 'warning');
           
           if (window.uiManager?.modals?.showNoWinnerModal) {

@@ -12,10 +12,10 @@ const GAME_CONFIG = {
   DIVERSITY_BONUS_PV: 3,
   ACTIONS_PER_TURN: 2,
   ACTION_DETAILS: {
-    explorar: { cost:{madeira:1, agua:1}, pv:0 },
+    explorar: { cost:{madeira:2, agua:1}, pv:0 },
     construir: { cost:{madeira:3, pedra:2, ouro:1}, pv:0 },
-    disputar: { cost:{madeira:2, pedra:2, ouro:3, agua:1}, pv:0 },
-    coletar: { cost:{madeira:1}, pv:0 },
+    disputar: { cost:{madeira:2, pedra:1, ouro:3, agua:1}, pv:1 },
+    coletar: { cost:{}, pv:0 },
     negociar: { cost:{ouro:1}, pv:1 }
   },
   TURNS_UNTIL_NEXT_EVENT: 4,
@@ -297,35 +297,35 @@ const GAME_EVENTS = [
     id: 'arqueologia',
     name: 'Descoberta Arqueológica',
     icon: '🏺',
-    description: 'Artefatos antigos são encontrados nas terras menos exploradas!',
-    effect: '+3 PV para quem controla menos regiões (equalizador)',
+    description: 'Artefatos antigos são encontrados nas terras mais desenvolvidas!',
+    effect: '+3 PV na renda para quem controla mais regiões',
     duration: 1,
     apply: (state) => {
-      let minRegions = Infinity;
-      let targetPlayer = null;
-      state.players.forEach(p => {
-        if (!p.eliminated && p.regions.length < minRegions) {
-          minRegions = p.regions.length;
-          targetPlayer = p;
-        }
-      });
-      if (targetPlayer) {
-        targetPlayer.victoryPoints += 3;
-      }
+      state.eventModifiers.arqueologia = true;
     },
-    remove: (state) => {}
+    remove: (state) => {
+      delete state.eventModifiers.arqueologia;
+    }
   },
   {
     id: 'inflacao',
     name: 'Inflação',
     icon: '📈',
     description: 'Os preços sobem drasticamente.',
-    effect: 'Todas as ações custam +1 Ouro adicional',
+    effect: 'Explorar +20%, Construir/Disputar +50% de custo, Negociar +1 Ouro (Coletar isento)',
     duration: 2,
     apply: (state) => {
+      state.eventModifiers.inflacao = true;
+      state.eventModifiers.inflacaoExplore = 1.2;
+      state.eventModifiers.inflacaoBuild = 1.5;
+      state.eventModifiers.inflacaoMultiplier = 1.5;
       state.eventModifiers.custoOuroExtra = 1;
     },
     remove: (state) => {
+      delete state.eventModifiers.inflacao;
+      delete state.eventModifiers.inflacaoExplore;
+      delete state.eventModifiers.inflacaoBuild;
+      delete state.eventModifiers.inflacaoMultiplier;
       delete state.eventModifiers.custoOuroExtra;
     }
   },
@@ -475,36 +475,36 @@ const ACHIEVEMENTS_CONFIG = {
   EXPLORER: {
     id: 'explorador',
     name: 'Explorador',
-    description: 'Explore 10 regiões',
+    description: 'Explore 5 regiões',
     icon: '🗺️',
-    requirement: 10,
+    requirement: 5,
     type: 'explored',
     reward: { pvPerTurn: 1 }
   },
   BUILDER: {
     id: 'construtor', 
     name: 'Construtor',
-    description: 'Construa 5 estruturas',
+    description: 'Construa 3 estruturas',
     icon: '🏗️',
-    requirement: 5,
+    requirement: 3,
     type: 'built',
     reward: { buildCostReduction: 1 }
   },
   DIPLOMAT: {
     id: 'diplomata',
     name: 'Diplomata',
-    description: 'Realize 10 negociações',
+    description: 'Realize 5 negociações',
     icon: '🤝',
-    requirement: 10,
+    requirement: 5,
     type: 'negotiated',
     reward: { negotiateCostReduction: 1 }
   },
   COLLECTOR: {
     id: 'colecionador',
     name: 'Colecionador',
-    description: 'Colete recursos de 8 regiões diferentes',
+    description: 'Colete recursos 4 vezes',
     icon: '🌾',
-    requirement: 8,
+    requirement: 4,
     type: 'collected',
     reward: { collectBonus: 1 }
   },
@@ -529,11 +529,11 @@ const ACHIEVEMENTS_CONFIG = {
   FAST_WINNER: {
     id: 'vencedor_rapido',
     name: 'Vencedor Rápido',
-    description: 'Vença o jogo em menos de 15 turnos',
+    description: 'Vença o jogo em até 15 turnos',
     icon: '⚡',
     requirement: 15,
     type: 'fastWin',
-    reward: { victoryMultiplier: 1 }
+    reward: { fastWinBonus: 5 }
   },
   PACIFIST: {
     id: 'pacifista',
@@ -551,7 +551,7 @@ const ACHIEVEMENTS_CONFIG = {
     icon: '⚔️',
     requirement: 5,
     type: 'disputes',
-    reward: { disputeSuccessBonus: 0.1 }
+    reward: { disputeCostReduction: 1 }
   },
   CONQUEROR: {
     id: 'conquistador',
@@ -560,13 +560,13 @@ const ACHIEVEMENTS_CONFIG = {
     icon: '🏹',
     requirement: 10,
     type: 'regions',
-    reward: { regionDefenseBonus: 2 }
+    reward: { regionDefensePvBonus: 1 }
   }
 };
 
 // ==================== HABILIDADES DAS FACÇÕES ====================
 const FACTION_ABILITIES = {
-  // Facção Verde - "Guardiões da Floresta" (Sylvan Sentinels)
+  // Facção Verde - "Guardiões da Floresta" (Sentinelas Silvestres / Sylvan Sentinels)
   0: {
     id: 'forest_guardians',
     name: 'Guardiões da Floresta',
@@ -574,39 +574,42 @@ const FACTION_ABILITIES = {
     icon: getIcon('faction_forest', { size: 18 }),
     description: 'Mestres da natureza e biomas florestais',
     abilities: {
-      // Bônus permanente em Floresta Tropical
+      // Bônus permanente em Florestas (Tropical e Temperada, alinhado com Android)
       biomeBonus: {
-        'Floresta Tropical': { madeira: 2, agua: 1 }
+        'Floresta Tropical': { madeira: 2, agua: 1, pedra: 1 },
+        'Floresta Temperada': { madeira: 2, agua: 1, pedra: 1 }
       },
       // Explorar custa -1 Madeira
       exploreDiscount: { madeira: 1 },
-      // +25% produção de Madeira em todas as regiões
-      globalProductionMultiplier: { madeira: 0.25 }
+      // +15% produção de Madeira na renda (alinhado com Android)
+      globalProductionMultiplier: { madeira: 0.15 },
+      // Pode usar 2 Madeiras como taxa alternativa de negociação se faltar Ouro
+      negotiationWoodFallback: 2
     }
   },
   
-  // Facção Azul - "Mestres das Águas" (Nile Brotherhood)
+  // Facção Azul - "Mestres das Águas" (Confraria do Nilo / Nile Confraternity)
   1: {
     id: 'water_masters',
     name: 'Mestres das Águas',
     color: '#00BEC5',
     icon: getIcon('faction_water', { size: 18 }),
-    description: 'Exploradores dos recursos hídricos e costeiros',
+    description: 'Exploradores dos recursos hídricos e pântanos',
     abilities: {
-      // Bônus permanente em Pântanos
+      // Bônus permanente em Pântanos (alinhado com Android)
       biomeBonus: {
-        'Pântano': { agua: 3, pedra: 2 }
+        'Pântano': { agua: 2, pedra: 1 }
       },
-      // Negociação custa 0 Ouro (primeira por turno)
-      freeNegotiationPerTurn: 1,
-      // +1 Ação extra ao explorar regiões com água
-      exploreWaterBonus: true,
-      // Coleta em regiões com água dá +1 recurso aleatório
-      waterCollectBonus: 1
+      // Desconto de -1 Água ao explorar Pântanos (alinhado com Android)
+      exploreSwampWaterDiscount: 1,
+      // +1 Água bônus ao coletar em Pântanos (alinhado com Android)
+      waterCollectBonus: 1,
+      // +15% produção de Água na renda (alinhado com Android)
+      globalProductionMultiplier: { agua: 0.15 }
     }
   },
   
-  // Facção Vermelha - "Construtores da Montanha" (Volcanic Citadel)
+  // Facção Vermelha - "Construtores da Montanha" (Protetorado de Pedra / Stone Protectorate)
   2: {
     id: 'mountain_builders',
     name: 'Construtores da Montanha',
@@ -614,20 +617,18 @@ const FACTION_ABILITIES = {
     icon: getIcon('faction_mountain', { size: 18 }),
     description: 'Mestres em mineração e construções robustas',
     abilities: {
-      // Bônus permanente em Savanas (consideradas áridas/montanhosas)
+      // Bônus permanente em Savanas (alinhado com Android)
       biomeBonus: {
         'Savana': { pedra: 2, ouro: 2 }
       },
       // Construir custa -1 Pedra
       buildDiscount: { pedra: 1 },
-      // Estruturas dão +1 PV extra
-      structurePVBonus: 1,
-      // [BALANCE] +25% produção de Pedra (paridade exata com Verde +25% madeira)
-      globalProductionMultiplier: { pedra: 0.25 }
+      // +15% produção de Pedra na renda (alinhado com Android)
+      globalProductionMultiplier: { pedra: 0.15 }
     }
   },
   
-  // Facção Amarela - "Barões do Comércio" (Iron Legion / Syndicate)
+  // Facção Amarela - "Barões do Comércio" (Sindicato Dourado / Golden Syndicate)
   3: {
     id: 'merchants_barons',
     name: 'Barões do Comércio',
@@ -635,17 +636,19 @@ const FACTION_ABILITIES = {
     icon: getIcon('faction_trade', { size: 18 }),
     description: 'Especialistas em comércio e economia',
     abilities: {
-      // [BALANCE] Bônus permanente em Floresta Temperada (rotas comerciais e entrepostos)
+      // Bônus permanente em Savanas (alinhado com Android)
       biomeBonus: {
-        'Floresta Temperada': { ouro: 3, agua: 1 }
+        'Savana': { ouro: 2, pedra: 1 }
       },
-      // [BALANCE] +1 Ouro a cada 2 regiões controladas por turno (rebalanceado de 1 para 0.5)
-      goldPerRegion: 0.5,
-      // Negociações bem-sucedidas dão +1 PV
-      negotiationPVBonus: 1,
-      // Custo de mercado reduzido em 50%
+      // +1 Ouro por região controlada na renda (balanceado)
+      goldPerRegion: 1,
+      // +20% produção de Ouro na renda (alinhado com Android)
+      globalProductionMultiplier: { ouro: 0.20 },
+      // Negociações sem taxa de ouro (alinhado com Android)
+      freeNegotiationFee: true,
+      // Custo de Mercado reduzido em 50%
       marketDiscount: 0.5,
-      // +30% chance de encontrar Ouro ao explorar
+      // +30% chance de encontrar +1 Ouro ao explorar (alinhado com Android)
       goldExplorationBonus: 0.3
     }
   }
@@ -680,8 +683,8 @@ const UI_CONSTANTS = {
   },
   
   ACTION_COSTS: {
-    'explorar': { madeira: 1, agua: 1 },
-    'coletar': { madeira: 1 },
+    'explorar': { madeira: 2, agua: 1 },
+    'coletar': {},
     'construir': { madeira: 3, pedra: 2, ouro: 1 },
     'negociar': { ouro: 1 }
   },

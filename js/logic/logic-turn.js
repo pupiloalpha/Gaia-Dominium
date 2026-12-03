@@ -8,7 +8,9 @@ import {
   getPendingNegotiationsForPlayer,
   checkAndUnlockAchievements,
   checkAllPlayersAchievements,
-  hasAchievement
+  hasAchievement,
+  getNextActivePlayer,
+  getActivePlayers
 } from '../state/game-state.js';
 import { GAME_CONFIG, BIOME_INCOME, GAME_EVENTS, STRUCTURE_INCOME } from '../state/game-config.js';
 
@@ -50,21 +52,14 @@ export class TurnLogic {
   // Método auxiliar para verificar se jogador pode realizar ações
   _canPlayerTakeActions(player) {
     if (!player || player.eliminated) return false;
-    
-    // Verificar se tem recursos para alguma ação
+    // Com Coletar gratuito (alinhado com Android), quem controla ao menos 1 região sempre pode agir
+    if (player.regions && player.regions.length > 0) return true;
     const hasBasicResources = 
-      player.resources.madeira >= 1 || 
-      player.resources.pedra >= 1 || 
-      player.resources.ouro >= 1 ||
-      player.victoryPoints >= 2;
-    
-    // Verificar se controla regiões exploráveis
-    const hasExplorableRegions = player.regions.some(regionId => {
-      const region = gameState.regions[regionId];
-      return region && region.explorationLevel < 3;
-    });
-    
-    return hasBasicResources || hasExplorableRegions;
+      (player.resources.madeira || 0) >= 1 || 
+      (player.resources.pedra || 0) >= 1 || 
+      (player.resources.ouro || 0) >= 1 ||
+      (player.resources.agua || 0) >= 1;
+    return hasBasicResources;
   }
   
   async handleEndTurn() {
@@ -145,23 +140,21 @@ export class TurnLogic {
       this.main.factionLogic.resetTurnBonuses(currentPlayer);
     }
 
-    // USAR FUNÇÃO getNextActivePlayer para pular jogadores eliminados
-    gameState.currentPlayerIndex = window.gameState?.getNextActivePlayer?.(gameState.currentPlayerIndex) || 
-      (gameState.currentPlayerIndex + 1) % gameState.players.length;
-    
-    // Se voltou ao mesmo jogador, significa que só há um jogador ativo
-    if (gameState.currentPlayerIndex === gameState.currentPlayerIndex) {
-      // Isso significa que há apenas um jogador ativo - vitória por eliminação
-      const activePlayers = window.gameState?.getActivePlayers?.() || gameState.players.filter(p => !p.eliminated);
-      
-      if (activePlayers.length === 1) {
-        const winner = activePlayers[0];
-        this._declareVictory(winner);
+    const prevIndex = gameState.currentPlayerIndex;
+    const nextIndex = getNextActivePlayer(prevIndex);
+    const activePlayers = getActivePlayers();
+
+    if (activePlayers.length === 1 && gameState.players.length > 1) {
+      const rules = gameState.rules || {};
+      if (rules.victoryCondition === 'elimination' || rules.victoryCondition === 'all') {
+        this._declareVictory(activePlayers[0]);
         return;
       }
     }
 
-    if (gameState.currentPlayerIndex === 0) {
+    gameState.currentPlayerIndex = nextIndex;
+
+    if (nextIndex <= prevIndex) {
       gameState.turn += 1;
       this._handleEvents();
     }
@@ -279,8 +272,10 @@ export class TurnLogic {
         Object.keys(prod).forEach(k => prod[k] = Math.floor(prod[k] * gameState.eventModifiers.pantanoBonus));
       }
 
-      // Bônus de Adjacência do Santuário (+1 Madeira, Pedra, Água para biomas adjacentes)
-      if (sanctuariesPositions.length > 0) {
+      const structuresDisabled = !!gameState.eventModifiers?.structuresDisabled;
+
+      // Bônus de Adjacência do Santuário (+1 Madeira, Pedra, Água para biomas adjacentes, desativado na Tempestade)
+      if (!structuresDisabled && sanctuariesPositions.length > 0) {
         const row = Math.floor(region.id / gridSize);
         const col = region.id % gridSize;
         const isAdjacent = sanctuariesPositions.some(s => {
@@ -294,29 +289,55 @@ export class TurnLogic {
         }
       }
 
+      // Bônus de Nível 2 de Exploração: 20% chance de +1 Ouro na renda
+      if (region.explorationLevel === 2 && Math.random() < 0.20) {
+        prod.ouro = (prod.ouro || 0) + 1;
+      }
+
       // Bônus de Nível 3 de Exploração: +1 PV a cada 3 turnos (como no Android)
       if (region.explorationLevel >= 3 && gameState.turn > 0 && gameState.turn % 3 === 0) {
         bonuses.pv++;
       }
       
-      // Estruturas
-      const structuresDisabled = gameState.eventModifiers?.structuresDisabled;
-      region.structures.forEach(st => {
-        if (structuresDisabled) {
-          // Evento: Tempestade — apenas Torre de Vigia e Santuário ainda geram PV (não recursos)
-          if (st === 'Torre de Vigia' || st === 'Santuário') bonuses.pv++;
-          return;
-        }
-        const inc = STRUCTURE_INCOME[st] || {};
-        Object.keys(inc).forEach(k => prod[k] = (prod[k] || 0) + inc[k]);
-        if (st === 'Torre de Vigia' || st === 'Santuário') bonuses.pv++;
-      });
+      // Estruturas (desativadas completamente durante Tempestade, alinhado com Android GameEngine.kt)
+      if (!structuresDisabled) {
+        region.structures.forEach(st => {
+          const inc = STRUCTURE_INCOME[st] || {};
+          Object.keys(inc).forEach(k => {
+            if (k === 'pv') {
+              bonuses.pv += inc[k];
+            } else {
+              prod[k] = (prod[k] || 0) + inc[k];
+            }
+          });
+        });
+      }
 
       // Somar
       Object.keys(prod).forEach(k => bonuses[k] += prod[k]);
     });
 
-    // Aplicar multiplicadores globais de eventos (sobre o total já somado)
+    // Calcular bônus de facção (antes dos multiplicadores globais de eventos, alinhado com Android GameEngine.kt)
+    if (this.main.factionLogic) {
+      const factionBonuses = this.main.factionLogic.applyFactionBonuses(player);
+      
+      if (factionBonuses && factionBonuses.production) {
+        Object.entries(factionBonuses.production).forEach(([res, amount]) => {
+          bonuses[res] = (bonuses[res] || 0) + Math.floor(amount);
+        });
+      }
+
+      // Multiplicadores globais da facção (+15% Verde/Azul/Vermelha, +20% Ouro Amarela)
+      if (factionBonuses && factionBonuses.multipliers) {
+        Object.entries(factionBonuses.multipliers).forEach(([res, mult]) => {
+          if ((bonuses[res] || 0) > 0) {
+            bonuses[res] = Math.floor(bonuses[res] * (1 + mult));
+          }
+        });
+      }
+    }
+
+    // Aplicar multiplicadores globais de eventos (sobre o total já somado, alinhado com Android GameEngine.kt)
     if (gameState.eventModifiers?.madeiraMultiplier && bonuses.madeira > 0) {
       bonuses.madeira = Math.floor(bonuses.madeira * gameState.eventModifiers.madeiraMultiplier);
     }
@@ -327,26 +348,6 @@ export class TurnLogic {
       bonuses.agua = Math.floor(bonuses.agua * gameState.eventModifiers.aguaMultiplier);
     }
 
-    // Calcular bônus de facção
-    if (this.main.factionLogic) {
-      const factionBonuses = this.main.factionLogic.applyFactionBonuses(player);
-      
-      if (factionBonuses && factionBonuses.production) {
-        Object.entries(factionBonuses.production).forEach(([res, amount]) => {
-          bonuses[res] = (bonuses[res] || 0) + Math.floor(amount);
-        });
-      }
-
-      // [BALANCE] Multiplicadores globais da facção aplicados sobre a produção total (ex: +25% madeira/pedra)
-      if (factionBonuses && factionBonuses.multipliers) {
-        Object.entries(factionBonuses.multipliers).forEach(([res, mult]) => {
-          if ((bonuses[res] || 0) > 0) {
-            bonuses[res] = Math.round(bonuses[res] * (1 + mult));
-          }
-        });
-      }
-    }
-
     // Aplicar bônus de conquistas na renda
     if (hasAchievement(player.id, 'explorador')) {
       bonuses.pv = (bonuses.pv || 0) + 1;
@@ -354,13 +355,13 @@ export class TurnLogic {
     if (hasAchievement(player.id, 'magnata')) {
       ['madeira', 'pedra', 'ouro', 'agua'].forEach(res => {
         if (bonuses[res] > 0) {
-          bonuses[res] = Math.ceil(bonuses[res] * 1.1);
+          bonuses[res] += Math.floor(bonuses[res] * 0.1);
         }
       });
     }
 
     // Evento: Descoberta Arqueológica (+3 PV para quem tiver mais regiões, como no Android)
-    if (gameState.currentEvent?.id === 'arqueologia' || gameState.eventModifiers?.arqueologia) {
+    if (gameState.eventModifiers?.arqueologia) {
       const maxRegions = Math.max(...gameState.players.map(p => p.regions ? p.regions.length : 0));
       if (player.regions.length === maxRegions && maxRegions > 0) {
         bonuses.pv = (bonuses.pv || 0) + 3;
@@ -449,21 +450,6 @@ export class TurnLogic {
             }
           } else {
             console.warn(`⚠️ Modal de renda cancelado: Fase=${currentPhase} (esperado: renda), JogadorID=${player.id}, JogadorAtual=${currentPlayerId}`);
-            
-            // Se não estamos na fase correta, corrigir automaticamente
-            if (currentPhase !== 'renda' && currentPlayerId === player.id) {
-              console.log(`🔄 Corrigindo fase para 'renda' para jogador ${player.name}`);
-              gameState.currentPhase = 'renda';
-              
-              // Tentar novamente após pequeno delay
-              setTimeout(() => {
-                if (gameState.currentPhase === 'renda' && gameState.currentPlayerIndex === player.id) {
-                  if(window.uiManager && window.uiManager.modals && window.uiManager.modals.showIncomeModal) {
-                    window.uiManager.modals.showIncomeModal(player, bonuses);
-                  }
-                }
-              }, 200);
-            }
           }
         }, 800); // Delay aumentado para garantir estabilidade
       }
@@ -603,29 +589,30 @@ export class TurnLogic {
     }
 
     // 3. Condição: Eliminação (Sobrevivência)
-    const activePlayers = window.gameState?.getActivePlayers?.() || 
-      gameState.players.filter(p => !p.eliminated);
-    
-    if (activePlayers.length === 1 && gameState.players.length > 1) {
-      const eliminationWinner = activePlayers[0];
-      console.log(`🎉 Vitória por eliminação: ${eliminationWinner.name} é o único jogador ativo`);
-      this._declareVictory(eliminationWinner, `${eliminationWinner.name} sobreviveu e eliminou todas as facções adversárias!`);
-      this._stopGameAfterVictory();
-      return;
-    }
-    
-    if (activePlayers.length === 0) {
-      console.log('💀 Todos os jogadores foram eliminados!');
-      this.gameEnded = true;
+    if (condition === 'elimination' || condition === 'all') {
+      const activePlayers = getActivePlayers();
       
-      if (window.uiManager?.modals?.showNoWinnerModal) {
-        window.uiManager.modals.showNoWinnerModal();
-      } else {
-        this.main.showFeedback('Todos os jogadores foram eliminados! Jogo terminou sem vencedor.', 'warning');
+      if (activePlayers.length === 1 && gameState.players.length > 1) {
+        const eliminationWinner = activePlayers[0];
+        console.log(`🎉 Vitória por eliminação: ${eliminationWinner.name} é o único jogador ativo`);
+        this._declareVictory(eliminationWinner, `${eliminationWinner.name} sobreviveu e eliminou todas as facções adversárias!`);
+        this._stopGameAfterVictory();
+        return;
       }
       
-      this._disableGameActions();
-      return;
+      if (activePlayers.length === 0) {
+        console.log('💀 Todos os jogadores foram eliminados!');
+        this.gameEnded = true;
+        
+        if (window.uiManager?.modals?.showNoWinnerModal) {
+          window.uiManager.modals.showNoWinnerModal();
+        } else {
+          this.main.showFeedback('Todos os jogadores foram eliminados! Jogo terminou sem vencedor.', 'warning');
+        }
+        
+        this._disableGameActions();
+        return;
+      }
     }
   }
 

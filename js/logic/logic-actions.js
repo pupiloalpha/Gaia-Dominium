@@ -2,9 +2,10 @@
 import { 
   gameState, achievementsState, addActivityLog, 
   getCurrentPlayer, clearRegionSelection,
-  recordPlayerAchievementProgress, checkAndUnlockAchievements, hasAchievement
+  recordPlayerAchievementProgress, checkAndUnlockAchievements, hasAchievement,
+  resurrectPlayer
 } from '../state/game-state.js';
-import { GAME_CONFIG, RESOURCE_ICONS, STRUCTURE_COSTS, STRUCTURE_EFFECTS, STRUCTURE_INCOME } from '../state/game-config.js';
+import { GAME_CONFIG, RESOURCE_ICONS, STRUCTURE_COSTS, STRUCTURE_EFFECTS, STRUCTURE_INCOME, BIOME_INITIAL_RESOURCES } from '../state/game-config.js';
 
 export class ActionLogic {
   constructor(gameLogic) {
@@ -87,51 +88,76 @@ export class ActionLogic {
   }
 
   async _assumeControl(region, player) {
-    // Verificar se jogador está eliminado
     const isEliminated = player.eliminated || window.gameState?.isPlayerEliminated?.(player.id);
-    
     if (isEliminated) {
-      // Jogador eliminado tentando ressuscitar
       return await this._handleResurrection(region, player);
     }
     
-    // Código para jogadores não eliminados (Sem custo de PV para expandir, alinhado com a mecânica moderna)
-    const canPay = Object.entries(region.resources).every(([k, v]) => (player.resources[k] || 0) >= v);
-    if (!canPay) {
-      this.main.showFeedback(`Recursos insuficientes.`, 'error');
+    const cost = this.main.getExploreCost(player, region);
+    if (!this.main.canAffordCost(player, cost)) {
+      this.main.showFeedback('Recursos insuficientes para dominar esta região.', 'error');
       return;
     }
+
+    const costSummary = ['madeira', 'pedra', 'ouro', 'agua']
+      .filter(k => (cost[k] || 0) > 0)
+      .map(k => `${cost[k]} ${k}`)
+      .join(', ');
     
-    const confirm = await this.main.showConfirm('Assumir Domínio', `Gastar recursos da região para dominar ${region.name}?`);
+    const confirm = await this.main.showConfirm(
+      'Dominar Região',
+      `Gastar ${costSummary || '0 recursos'} para dominar ${region.name} (${region.biome})?`
+    );
     if (!confirm || !this.consumeAction()) return;
     
-    Object.entries(region.resources).forEach(([k, v]) => {
-      player.resources[k] = Math.max(0, (player.resources[k] || 0) - v);
+    ['madeira', 'pedra', 'ouro', 'agua'].forEach(k => {
+      if (cost[k] > 0) {
+        player.resources[k] = Math.max(0, (player.resources[k] || 0) - cost[k]);
+      }
     });
     
     region.controller = player.id;
-    if (region.explorationLevel === 0) {
-      region.explorationLevel = 1;
+    region.explorationLevel = 1;
+    if (!player.regions.includes(region.id)) {
+      player.regions.push(region.id);
     }
-    player.regions.push(region.id);
+
+    // Alinhado com Android GameEngine.kt: ao atingir nível 1 (dominar), recebe +1 recurso aleatório
+    const resKeys = ['madeira', 'pedra', 'ouro', 'agua'];
+    const foundRes = resKeys[Math.floor(Math.random() * resKeys.length)];
+    player.resources[foundRes] = (player.resources[foundRes] || 0) + 1;
+
+    let bonusMsg = ` (+1 ${foundRes})`;
+    if (this.main.factionLogic) {
+      const factionBonus = this.main.factionLogic.applyExploreBonus(player, region, 1);
+      if (factionBonus) {
+        Object.entries(factionBonus).forEach(([k, v]) => {
+          player.resources[k] = (player.resources[k] || 0) + v;
+          bonusMsg += ` (+${v} ${k} Facção)`;
+        });
+      }
+    }
+
+    recordPlayerAchievementProgress(player.id, 'explore');
+    checkAndUnlockAchievements(player.id);
     
-    this.main.showFeedback(`${region.name} dominada!`, 'success');
+    this.main.showFeedback(`${region.name} dominada! Nível 1⭐${bonusMsg}`, 'success');
     addActivityLog({ 
       type: 'explore', 
       playerName: player.name, 
-      action: 'assumiu domínio de', 
-      details: region.name, 
+      action: 'dominou', 
+      details: `${region.name}${bonusMsg}`, 
       turn: gameState.turn 
     });
     
-    this._finalizeAction();
+    this._finalizeAction(region.id);
   }
 
   async _handleResurrection(region, player) {
-    const resurrectionCostPV = window.gameState?.ELIMINATION_CONFIG?.RESURRECTION_COST_PV || 2;
+    const cost = this.main.getExploreCost(player, region);
+    const resurrectionCostPV = cost.pv || 2;
     
-    // Verificar requisitos para ressuscitação
-    if (player.victoryPoints < resurrectionCostPV) {
+    if ((player.victoryPoints || 0) < resurrectionCostPV) {
       this.main.showFeedback(
         `Precisa de ${resurrectionCostPV} PV para ressuscitar dominando uma região.`,
         'error'
@@ -139,8 +165,7 @@ export class ActionLogic {
       return;
     }
     
-    const canPay = Object.entries(region.resources).every(([k, v]) => (player.resources[k] || 0) >= v);
-    if (!canPay) {
+    if (!this.main.canAffordCost(player, cost)) {
       this.main.showFeedback('Recursos insuficientes para ressuscitar.', 'error');
       return;
     }
@@ -152,67 +177,64 @@ export class ActionLogic {
     
     if (!confirm || !this.consumeAction()) return;
     
-    // Tentar ressuscitar usando a função do game-state
-    const resurrected = window.gameState?.resurrectPlayer?.(player.id, region.id);
-    
-    if (resurrected) {
-      // Pagar custos (a função resurrectPlayer já faz isso, mas mantemos por segurança)
-      player.victoryPoints -= resurrectionCostPV;
-      Object.entries(region.resources).forEach(([k, v]) => {
-        player.resources[k] = Math.max(0, (player.resources[k] || 0) - v);
-      });
-      
-      this.main.showFeedback(`${player.name} ressuscitou dominando ${region.name}!`, 'success');
-      addActivityLog({ 
-        type: 'resurrection', 
-        playerName: player.name, 
-        action: 'ressuscitou dominando', 
-        details: region.name, 
-        turn: gameState.turn 
-      });
-      
-      // Atualizar UI
-      this._finalizeAction();
-    } else {
-      this.main.showFeedback('Não foi possível ressuscitar. Verifique os requisitos.', 'error');
+    // Debitar custo real (sem cobrança duplicada)
+    player.victoryPoints = Math.max(0, (player.victoryPoints || 0) - resurrectionCostPV);
+    ['madeira', 'pedra', 'ouro', 'agua'].forEach(k => {
+      if (cost[k] > 0) {
+        player.resources[k] = Math.max(0, (player.resources[k] || 0) - cost[k]);
+      }
+    });
+
+    player.eliminated = false;
+    delete player.eliminatedTurn;
+    region.controller = player.id;
+    region.explorationLevel = 1;
+    if (!player.regions.includes(region.id)) {
+      player.regions.push(region.id);
     }
+    if (gameState.eliminatedPlayers) {
+      gameState.eliminatedPlayers = gameState.eliminatedPlayers.filter(p => p.playerId !== player.id);
+    }
+
+    this.main.showFeedback(`${player.name} ressuscitou dominando ${region.name}!`, 'success');
+    addActivityLog({ 
+      type: 'resurrection', 
+      playerName: player.name, 
+      action: 'ressuscitou dominando', 
+      details: region.name, 
+      turn: gameState.turn 
+    });
+    
+    this._finalizeAction(region.id);
   }
 
   async _exploreRegion(region, player) {
-    // 1. Obter custo base e aplicar descontos de facção (ex: Druidas)
-    let cost = { ...GAME_CONFIG.ACTION_DETAILS.explorar.cost };
-    
-    // Evento: Era da Exploração — custo de explorar reduzido
-    if (gameState.eventModifiers?.explorarDesconto) {
-      cost.madeira = Math.max(0, (cost.madeira || 0) - gameState.eventModifiers.explorarDesconto);
+    if ((region.explorationLevel || 0) >= 3) {
+      this.main.showFeedback('Região já atingiu o nível máximo de exploração (3⭐).', 'warning');
+      return;
     }
-    
-    if (this.main.factionLogic) {
-      cost = this.main.factionLogic.modifyExploreCost(player, cost);
-    }
-    
-    // 2. Verificar se pode pagar o custo DESCONTADO
-    const canPay = Object.entries(cost).every(([k, v]) => (player.resources[k] || 0) >= v);
 
-    if (!canPay) {
-      this.main.showFeedback('Recursos insuficientes.', 'error');
+    const cost = this.main.getExploreCost(player, region);
+    if (!this.main.canAffordCost(player, cost)) {
+      this.main.showFeedback('Recursos insuficientes para explorar.', 'error');
       return;
     }
     
     if (!this.consumeAction()) return;
     
-    // 3. Pagar o custo descontado
-    Object.entries(cost).forEach(([k, v]) => player.resources[k] -= v);
+    ['madeira', 'pedra', 'ouro', 'agua'].forEach(k => {
+      if (cost[k] > 0) {
+        player.resources[k] = Math.max(0, (player.resources[k] || 0) - cost[k]);
+      }
+    });
     
-    region.explorationLevel = Math.min(3, region.explorationLevel + 1);
-    // Ajuste: Explorar é investimento de recursos, sem bônus de PV imediato (como no Android)
+    region.explorationLevel = Math.min(3, (region.explorationLevel || 0) + 1);
     recordPlayerAchievementProgress(player.id, 'explore');
     checkAndUnlockAchievements(player.id);
     
-    // 4. Lógica de Bônus de Facção (Ex: Chance extra de ouro ou madeira em floresta)
     let bonusMsg = '';
     if (this.main.factionLogic) {
-      const factionBonus = this.main.factionLogic.applyExploreBonus(player, region);
+      const factionBonus = this.main.factionLogic.applyExploreBonus(player, region, region.explorationLevel);
       if (factionBonus) {
         Object.entries(factionBonus).forEach(([k, v]) => {
           player.resources[k] = (player.resources[k] || 0) + v;
@@ -221,9 +243,12 @@ export class ActionLogic {
       }
     }
 
-    const rareFind = Math.random() < 0.10;
+    // Laboratório aumenta chance de descoberta rara em +15% (base 10%)
+    const hasLab = region.structures?.includes('Laboratório');
+    const rareChance = hasLab ? 0.25 : 0.10;
+    const rareFind = Math.random() < rareChance;
     if (rareFind) { 
-      player.resources.ouro += 1; 
+      player.resources.ouro = (player.resources.ouro || 0) + 1; 
       this.main.showFeedback(`Descoberta Rara! +1 Ouro${bonusMsg}`, 'success'); 
     } else { 
       this.main.showFeedback(`${region.name} explorada. Nível: ${region.explorationLevel}⭐${bonusMsg}`, 'success'); 
@@ -233,18 +258,16 @@ export class ActionLogic {
       type: 'explore', 
       playerName: player.name, 
       action: rareFind ? 'explorou (Raro!)' : 'explorou', 
-      details: `${region.name}${bonusMsg}`, 
+      details: `${region.name} (Nível ${region.explorationLevel})${bonusMsg}`, 
       turn: gameState.turn 
     });
     
-    this._finalizeAction();
+    this._finalizeAction(region.id);
   }
 
-  // Método handleCollect refatorado - CORREÇÃO APLICADA
   handleCollect() {
     if (this.main.preventActionIfModalOpen()) return;
     
-    // Usar validação centralizada com nome correto
     const validation = this.main.getActionValidation('collect');
     if (!validation.valid) {
       this.main.showFeedback(validation.reason, 'error');
@@ -263,90 +286,79 @@ export class ActionLogic {
       this.main.showFeedback('Você não controla essa região.', 'error'); 
       return; 
     }
-    if (region.explorationLevel === 0) { 
-      this.main.showFeedback('Necessário explorar antes.', 'warning'); 
-      return; 
-    }
     
     if (!this.consumeAction()) return;
 
-    // CORREÇÃO CRÍTICA: Usar 'coletar' em vez de 'recolher'
-    const cost = GAME_CONFIG.ACTION_DETAILS.coletar.cost;
-    Object.entries(cost).forEach(([k, v]) => player.resources[k] -= v);
+    // Alinhado com Android GameEngine.kt: Coletar é GRATUITO e NÃO esgota o estoque da região
+    const initialRes = BIOME_INITIAL_RESOURCES[region.biome] || region.resources || { madeira: 2, pedra: 1, ouro: 1, agua: 1 };
+    const harvestMultiplier = (region.explorationLevel || 0) >= 3 ? 0.9 : 0.6;
 
-    // Lógica Base de Coleta
-    let harvestPercent = region.explorationLevel === 3 ? 0.75 : 0.5;
-    
-    // Bônus Padrão (Eventos e Nível)
-    if (region.explorationLevel >= 1) {
-      const types = Object.keys(region.resources).filter(k => region.resources[k] > 0);
-      if (types.length) player.resources[types[Math.floor(Math.random() * types.length)]] += 1;
-    }
-
-    // Coleta dos recursos da região
-    Object.keys(region.resources).forEach(k => {
-      const amount = Math.max(0, Math.floor(region.resources[k] * harvestPercent));
-      player.resources[k] += amount;
-      region.resources[k] = Math.max(0, region.resources[k] - amount);
-    });
+    const gathered = {
+      madeira: Math.floor((initialRes.madeira || 0) * harvestMultiplier),
+      pedra: Math.floor((initialRes.pedra || 0) * harvestMultiplier),
+      ouro: Math.floor((initialRes.ouro || 0) * harvestMultiplier),
+      agua: Math.floor((initialRes.agua || 0) * harvestMultiplier)
+    };
 
     // Evento: Inverno Rigoroso — +1 Madeira ao Coletar
-    if (gameState.eventModifiers?.coletaBonus) {
-      Object.entries(gameState.eventModifiers.coletaBonus).forEach(([res, val]) => {
-        player.resources[res] = (player.resources[res] || 0) + val;
-      });
+    if (gameState.eventModifiers?.coletaBonus?.madeira) {
+      gathered.madeira += gameState.eventModifiers.coletaBonus.madeira;
     }
-    
+
     // Evento: Festival da Colheita — +2 recursos aleatórios bônus
     if (gameState.eventModifiers?.festivalBonus) {
-      const resKeys = Object.keys(region.resources).filter(k => region.resources[k] > 0);
-      if (resKeys.length > 0) {
-        for (let i = 0; i < 2; i++) {
-          const r = resKeys[Math.floor(Math.random() * resKeys.length)];
-          player.resources[r] = (player.resources[r] || 0) + 1;
-        }
-      }
-    }
-    
-    // Conquista Colecionador: +1 recurso extra ao coletar
-    if (hasAchievement(player.id, 'colecionador')) {
-      const resKeys = Object.keys(region.resources).filter(k => region.resources[k] > 0);
-      if (resKeys.length > 0) {
+      const resKeys = ['madeira', 'pedra', 'ouro', 'agua'];
+      for (let i = 0; i < 2; i++) {
         const r = resKeys[Math.floor(Math.random() * resKeys.length)];
-        player.resources[r] = (player.resources[r] || 0) + 1;
+        gathered[r] = (gathered[r] || 0) + 1;
       }
     }
 
-    // 1. Aplicar Bônus de Facção (Ex: Navegadores em Pântano)
+    // Conquista Colecionador: +1 recurso extra ao coletar
+    if (hasAchievement(player.id, 'colecionador')) {
+      const resKeys = ['madeira', 'pedra', 'ouro', 'agua'];
+      const r = resKeys[Math.floor(Math.random() * resKeys.length)];
+      gathered[r] = (gathered[r] || 0) + 1;
+    }
+
+    // Bônus de Facção (Mestres das Águas: +1 Água em Pântano)
     let factionMsg = '';
     if (this.main.factionLogic) {
       const factionLoot = this.main.factionLogic.applyCollectBonus(player, region);
       if (factionLoot) {
         Object.entries(factionLoot).forEach(([k, v]) => {
-          player.resources[k] = (player.resources[k] || 0) + v;
+          gathered[k] = (gathered[k] || 0) + v;
           factionMsg += ` +${v} ${k} (Facção)`;
         });
       }
     }
 
-    // Ajuste: Recolher/coletar recursos não gera PV imediato (como no Android)
+    Object.entries(gathered).forEach(([k, v]) => {
+      if (v > 0) {
+        player.resources[k] = (player.resources[k] || 0) + v;
+      }
+    });
+
+    const gatheredSummary = Object.entries(gathered)
+      .filter(([, v]) => v > 0)
+      .map(([k, v]) => `+${v} ${k}`)
+      .join(', ');
+
     recordPlayerAchievementProgress(player.id, 'collect', { regionId: region.id });
     checkAndUnlockAchievements(player.id);
-    this.main.showFeedback(`Recursos coletados com sucesso!${factionMsg}`, 'success');
+    this.main.showFeedback(`Coletado em ${region.name}: ${gatheredSummary}${factionMsg}`, 'success');
     addActivityLog({ 
       type: 'collect', 
       playerName: player.name, 
       action: 'coletou recursos', 
-      details: `${region.name}${factionMsg}`, 
+      details: `${region.name} (${gatheredSummary})${factionMsg}`, 
       turn: gameState.turn 
     });
     
-    this._finalizeAction();
+    this._finalizeAction(region.id);
   }
 
-  // Método handleBuild refatorado
   handleBuild(structureType = 'Abrigo') {
-    // Usar validação centralizada com contexto
     const validation = this.main.getActionValidation('build', null, { structureType });
     if (!validation.valid) {
       this.main.showFeedback(validation.reason, 'error');
@@ -370,50 +382,32 @@ export class ActionLogic {
       return; 
     }
     
-    // 1. Calcular Custo com Desconto de Facção (Ex: Construtores da Montanha, Mercado Amarela)
-    let cost = { ...STRUCTURE_COSTS[structureType] }; // Cópia segura
-    if (this.main.factionLogic) {
-      cost = this.main.factionLogic.modifyBuildCost(player, cost, structureType);
-    }
-    
-    // Conquista Construtor: -1 em todos os custos de construção
-    if (hasAchievement(player.id, 'construtor')) {
-      Object.keys(cost).forEach(k => { cost[k] = Math.max(0, cost[k] - 1); });
-    }
-    
-    // 2. Verificar pagamento com custo descontado
-    const canPay = Object.entries(cost).every(([k, v]) => (player.resources[k] || 0) >= v);
-    
-    if (!canPay) { 
+    const cost = this.main.getBuildCost(player, structureType);
+    if (!cost || !this.main.canAffordCost(player, cost)) { 
       this.main.showFeedback('Recursos insuficientes.', 'error'); 
       return; 
     }
     if (!this.consumeAction()) return;
     
-    // 3. Pagar
-    Object.entries(cost).forEach(([k, v]) => player.resources[k] -= v);
+    ['madeira', 'pedra', 'ouro', 'agua'].forEach(k => {
+      if (cost[k] > 0) {
+        player.resources[k] = Math.max(0, (player.resources[k] || 0) - cost[k]);
+      }
+    });
     region.structures.push(structureType);
     
-    // 4. Calcular PV (Base + Eventos + Facção)
-    let pvBonus = 0;
-    if (this.main.factionLogic) {
-      pvBonus = this.main.factionLogic.applyBuildBonus(player, structureType).pv || 0;
-    }
-
-    // Ajuste: Estruturas padrão não geram PV imediato (renda contínua). Eventos ou facções especiais podem conceder bônus.
-    const pvGain = (STRUCTURE_EFFECTS[structureType]?.pv || 0) + 
-                   (gameState.eventModifiers?.construirBonus || 0) + 
-                   pvBonus;
-
+    // Alinhado com Android GameEngine.kt: Estruturas não geram PV imediato (apenas Evento Boom Tecnológico)
+    const pvGain = gameState.eventModifiers?.construirBonus || 0;
     if (pvGain > 0) {
       player.victoryPoints += pvGain;
     }
+
     recordPlayerAchievementProgress(player.id, 'build');
     checkAndUnlockAchievements(player.id);
     
     const feedbackMsg = pvGain > 0 
-      ? `Construído ${structureType}. +${pvGain} PV.` 
-      : `Construído ${structureType}. Estrutura ativa para fase de renda.`;
+      ? `Construído ${structureType}. +${pvGain} PV (Boom Tecnológico)!` 
+      : `Construído ${structureType} em ${region.name}. Ativa na fase de renda.`;
     this.main.showFeedback(feedbackMsg, 'success');
     addActivityLog({ 
       type: 'build', 
@@ -423,7 +417,7 @@ export class ActionLogic {
       turn: gameState.turn 
     });
     
-    this._finalizeAction();
+    this._finalizeAction(region.id);
   }
 
   _finalizeAction(regionId = null) {

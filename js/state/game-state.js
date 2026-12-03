@@ -126,13 +126,15 @@ function getExploreActionType(regionId, playerId) {
 
 function canPlayerNegotiate(playerId) {
   const player = getPlayerById(playerId);
-  if (!player) return false;
-  
-  if (player.resources.ouro < 1) return false;
+  if (!player || player.eliminated) return false;
   if (gameState.currentPhase !== 'negociacao') return false;
   if (gameState.actionsLeft <= 0) return false;
-  
-  return true;
+
+  if (typeof window !== 'undefined' && window.gameLogic?.getNegotiationFee) {
+    const fee = window.gameLogic.getNegotiationFee(player);
+    return fee.canPay;
+  }
+  return (player.resources.ouro || 0) >= 1;
 }
 
 // ==================== SETTERS ====================
@@ -355,7 +357,7 @@ function checkAndUnlockAchievements(playerId, options = { isVictory: false }) {
           conditionMet = (stats.negotiated || 0) >= achievement.requirement;
           break;
         case 'collected':
-          conditionMet = (stats.collectedRegions?.length || stats.collected || 0) >= achievement.requirement;
+          conditionMet = (stats.collected || 0) >= achievement.requirement;
           break;
         case 'biomes':
           conditionMet = controlledBiomes.size >= achievement.requirement;
@@ -386,6 +388,9 @@ function checkAndUnlockAchievements(playerId, options = { isVictory: false }) {
         }
         if (achievement.reward?.peacefulBonus) {
           player.victoryPoints = (player.victoryPoints || 0) + achievement.reward.peacefulBonus;
+        }
+        if (achievement.reward?.fastWinBonus) {
+          player.victoryPoints = (player.victoryPoints || 0) + achievement.reward.fastWinBonus;
         }
 
         addActivityLog({
@@ -650,7 +655,12 @@ function validateNegotiationState() {
     errors.push('A proposta deve incluir oferta ou solicitação');
   }
   
-  if (initiator.resources.ouro < 1) {
+  if (typeof window !== 'undefined' && window.gameLogic?.getNegotiationFee) {
+    const fee = window.gameLogic.getNegotiationFee(initiator, negotiationState.offer);
+    if (!fee.canPay) {
+      errors.push(fee.reason || 'Recursos insuficientes para a taxa de negociação');
+    }
+  } else if (initiator.resources.ouro < 1) {
     errors.push('Você precisa de 1 Ouro para negociar');
   }
   

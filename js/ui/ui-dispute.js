@@ -218,50 +218,39 @@ export class DisputeUI {
           </div>
         </div>
 
-        <!-- Seção: Chance de Sucesso -->
+        <!-- Seção: Efeito da Disputa (Determinística, alinhada com Android) -->
         <div class="dispute-card dispute-card-chance bg-blue-900/20 p-5 rounded-xl">
           <h3 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
             <span class="inline-flex items-center text-blue-400">${getIcon('explorar', { size: 18 })}</span>
-            <span>Chance de Sucesso</span>
+            <span>Resultado Garantido</span>
           </h3>
-          <div class="space-y-4">
-            <div class="flex items-center gap-4">
-              <div class="w-full bg-gray-800 rounded-full h-6 overflow-hidden">
-                <div id="disputeChanceBar" 
-                     class="h-6 rounded-full transition-all duration-1000 ease-out ${disputeData.successChance >= 70 ? 'bg-green-500' : disputeData.successChance >= 40 ? 'bg-yellow-500' : 'bg-red-500'}" 
-                     style="width: ${disputeData.successChance}%">
-                </div>
-              </div>
-              <span id="disputeChanceText" class="text-2xl font-bold text-white min-w-[80px]">
-                ${Math.round(disputeData.successChance)}%
-              </span>
-            </div>
-            <div class="text-sm ${disputeData.successChance >= 70 ? 'text-green-300' : disputeData.successChance >= 40 ? 'text-yellow-300' : 'text-red-300'} font-medium">
-              ${disputeData.successChance >= 70 ? 'Alta chance de sucesso!' : 
-                disputeData.successChance >= 40 ? 'Chance moderada.' : 
-                'Baixa chance. Considere fortalecer-se primeiro.'}
-            </div>
+          <div class="space-y-2 text-sm text-gray-200">
+            <p>Ao pagar o custo acima, você conquista imediatamente <strong class="text-yellow-300">${region.name}</strong> (100% garantido).</p>
+            <p class="text-xs text-blue-300">O nível de exploração (${region.explorationLevel || 0}⭐) e as estruturas construídas são mantidos.</p>
           </div>
         </div>
 
-        <!-- Seção: Riscos -->
+        <!-- Seção: Regras e Defesas -->
         <div class="dispute-card dispute-card-risk bg-red-900/10 p-5 rounded-xl">
           <h3 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
             <span class="inline-flex items-center text-red-400">${getIcon('alerta', { size: 18 })}</span>
-            <span>Riscos da Disputa</span>
+            <span>Impacto no Defensor</span>
           </h3>
           <ul class="space-y-2 text-gray-300">
+            ${disputeData.modifiers?.hasWatchtower ? `
+              <li class="flex items-start gap-2">
+                <span class="text-yellow-400">•</span>
+                <span><strong>Torre de Vigia ativa:</strong> custo aumentado em +2 PV, mas protege o defensor contra perda de PV.</span>
+              </li>
+            ` : `
+              <li class="flex items-start gap-2">
+                <span class="text-red-400">•</span>
+                <span><strong>${defender.name}</strong> perderá <strong>1 PV</strong> ao perder o controle da região.</span>
+              </li>
+            `}
             <li class="flex items-start gap-2">
               <span class="text-red-400">•</span>
-              <span>Em caso de falha, você perde <strong>todos os recursos</strong> gastos.</span>
-            </li>
-            <li class="flex items-start gap-2">
-              <span class="text-red-400">•</span>
-              <span>O defensor <strong>ganha 1 PV</strong> por defender com sucesso.</span>
-            </li>
-            <li class="flex items-start gap-2">
-              <span class="text-red-400">•</span>
-              <span>A região pode sofrer danos (<strong>nível de exploração reduzido</strong>).</span>
+              <span>Consome 1 Ação deste turno e os PV/recursos listados acima.</span>
             </li>
           </ul>
         </div>
@@ -490,54 +479,28 @@ export class DisputeUI {
         </div>
 
         ${success ? `
-          <!-- Recompensas -->
+          <!-- Resumo da Conquista -->
           <div class="dispute-card dispute-card-win bg-green-900/10 p-5 rounded-xl">
             <h4 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
               <span class="inline-flex items-center text-green-400">${getIcon('trophy', { size: 18 })}</span>
-              <span>Recompensas da Conquista</span>
+              <span>Conquista Territorial</span>
             </h4>
             <div class="space-y-3">
               <div class="flex items-center justify-between">
-                <span class="text-gray-300">Pontos de Vitória:</span>
-                <span class="text-yellow-400 font-bold text-xl flex items-center gap-1">+1 ${getIcon('star', { size: 16 })}</span>
+                <span class="text-gray-300">Nível de exploração mantido:</span>
+                <span class="text-yellow-400 font-bold text-lg">${region.explorationLevel || 0} ⭐</span>
               </div>
-              ${rewards.resources ? `
-              <div class="flex items-center justify-between">
-                <span class="text-gray-300">Recursos saqueados:</span>
-                <span class="text-green-400 font-bold">${rewards.resources}</span>
-              </div>
-              ` : ''}
-              ${rewards.structures ? `
               <div class="flex items-center justify-between">
                 <span class="text-gray-300">Estruturas capturadas:</span>
-                <span class="text-blue-400 font-bold">${rewards.structures}</span>
-              </div>
-              ` : ''}
-            </div>
-          </div>
-        ` : `
-          <!-- Perdas -->
-          <div class="dispute-card dispute-card-loss bg-red-900/10 p-5 rounded-xl">
-            <h4 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
-              <span class="inline-flex items-center text-red-400">${getIcon('skull', { size: 18 })}</span>
-              <span>Consequências da Derrota</span>
-            </h4>
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-gray-300">Recursos perdidos:</span>
-                <span class="text-red-400 font-bold">Todos os gastos na disputa</span>
+                <span class="text-blue-400 font-bold">${region.structures?.length ? region.structures.join(', ') : 'Nenhuma'}</span>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-gray-300">Bônus do defensor:</span>
-                <span class="text-yellow-400 font-bold flex items-center gap-1">${defender.name} ganhou +1 ${getIcon('star', { size: 14 })} PV</span>
-              </div>
-              <div class="flex items-center justify-between">
-                <span class="text-gray-300">Dano à região:</span>
-                <span class="text-orange-400 font-bold">Nível de exploração reduzido</span>
+                <span class="text-gray-300">Impacto em ${defender.name}:</span>
+                <span class="text-red-300 font-bold">${region.structures?.includes('Torre de Vigia') ? '0 PV (protegido pela Torre)' : '-1 PV'}</span>
               </div>
             </div>
           </div>
-        `}
+        ` : ''}
 
         <!-- Status Atual -->
         <div class="dispute-card bg-gray-800/50 p-5 rounded-xl">
