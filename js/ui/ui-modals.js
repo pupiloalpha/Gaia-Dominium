@@ -193,23 +193,27 @@ class EventModal {
   }
 
   open(event) {
-    if (!event) return;
+    if (!event || !this.modal) return;
     
     document.getElementById('eventIcon').textContent = event.icon;
     document.getElementById('eventTitle').textContent = event.name;
     document.getElementById('eventDescription').textContent = event.description;
     document.getElementById('eventEffect').textContent = `Efeito: ${event.effect}`;
+    const activeDuration = (gameState.currentEvent?.id === event.id && gameState.eventTurnsLeft > 0)
+      ? gameState.eventTurnsLeft
+      : event.duration;
     document.getElementById('eventDuration').textContent = 
-      event.duration > 0 ? `Duração: ${event.duration} turno(s)` : `Duração: instantâneo`;
+      activeDuration > 0 ? `Duração: ${activeDuration} ${activeDuration === 1 ? 'rodada' : 'rodadas'}` : `Duração: instantâneo`;
     
     this.modal.classList.remove('hidden');
   }
 
   close() {
-    this.modal.classList.add('hidden');
+    this.modal?.classList.add('hidden');
   }
 
   updateBanner() {
+    if (!this.banner) return;
     if (gameState.currentEvent && gameState.eventTurnsLeft > 0) {
       const event = gameState.currentEvent;
       const category = this.getCategory(event.id);
@@ -217,7 +221,7 @@ class EventModal {
       document.getElementById('eventBannerIcon').textContent = event.icon;
       document.getElementById('eventBannerTitle').textContent = event.name;
       document.getElementById('eventBannerTurns').textContent = 
-        `${gameState.eventTurnsLeft} turno${gameState.eventTurnsLeft > 1 ? 's' : ''} restante${gameState.eventTurnsLeft > 1 ? 's' : ''}`;
+        `${gameState.eventTurnsLeft} rodada${gameState.eventTurnsLeft > 1 ? 's' : ''} restante${gameState.eventTurnsLeft > 1 ? 's' : ''}`;
       document.getElementById('eventBannerEffect').textContent = event.effect;
       
       this.banner.className = `hidden mb-3 p-3 rounded-lg border animate-pulse-slow event-${category}`;
@@ -228,7 +232,7 @@ class EventModal {
   }
 
   hideBanner() {
-    this.banner.classList.add('hidden');
+    this.banner?.classList.add('hidden');
   }
 
   getCategory(eventId) {

@@ -323,14 +323,26 @@ export class DisputeLogic {
     checkAndUnlockAchievements(attacker.id);
     checkAndUnlockAchievements(defender.id);
 
-    // Log
-    const defenseMsg = hasWatchtower ? ' (Torre de Vigia protegeu o PV do defensor)' : ` (-1 PV para ${defender.name})`;
-    this.main.showFeedback(`⚔️ ${region.name} conquistada!${defenseMsg}`, 'success');
+    // Log e notificação (sem duplicar modal para jogadores humanos, que já veem #disputeResultModal)
+    const isAttackerAI = attacker.type === 'ai' || attacker.isAI;
+    const defenseMsg = hasWatchtower
+      ? ` (Torre de Vigia protegeu o PV de ${defender.name})`
+      : ` (-1 PV para ${defender.name})`;
+
+    if (isAttackerAI) {
+      window.aiFeedbackModal?.addActionNotification({
+        title: 'Vitória na Disputa',
+        description: `⚔️ ${attacker.name} venceu a disputa da região ${region.name} contra ${defender.name}${defenseMsg}`,
+        icon: 'disputar',
+        type: 'dispute'
+      });
+    }
+
     addActivityLog({
       type: 'dispute',
       playerName: attacker.name,
-      action: 'conquistou',
-      details: `${region.name} de ${defender.name}${defenseMsg}`,
+      action: 'venceu a disputa em',
+      details: `${region.name} contra ${defender.name}${defenseMsg}`,
       turn: gameState.turn,
       success: true
     });

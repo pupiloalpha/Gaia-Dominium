@@ -154,9 +154,10 @@ export class TurnLogic {
 
     gameState.currentPlayerIndex = nextIndex;
 
+    let eventTriggered = false;
     if (nextIndex <= prevIndex) {
       gameState.turn += 1;
-      this._handleEvents();
+      eventTriggered = this._handleEvents() === true;
     }
 
     // RESETAR ESTADO PARA NOVO JOGADOR - ORDEM CRÍTICA
@@ -202,7 +203,9 @@ export class TurnLogic {
       }
     }
     
-    this.main.showFeedback(`Turno de ${newPlayer.name}`, 'info');
+    if (!eventTriggered) {
+      this.main.showFeedback(`Turno de ${newPlayer.name}`, 'info');
+    }
 
     // GATILHO CRÍTICO PARA IA
     if (!this.gameEnded) {
@@ -487,9 +490,10 @@ export class TurnLogic {
   }
 
   _handleEvents() {
-    if (this.gameEnded) return;
+    if (this.gameEnded) return false;
     
     const isEveryRound = gameState.rules?.eventFrequency === 'every_round';
+    let triggered = false;
     
     if (isEveryRound) {
       // Um evento a cada rodada: limpa o anterior e dispara novo evento para esta rodada
@@ -498,7 +502,7 @@ export class TurnLogic {
         gameState.currentEvent = null;
         gameState.eventModifiers = {};
       }
-      this.triggerRandomEvent(1);
+      triggered = this.triggerRandomEvent(1);
     } else {
       // Reduz duração evento atual
       if (gameState.currentEvent) {
@@ -507,24 +511,26 @@ export class TurnLogic {
           if (gameState.currentEvent.remove) gameState.currentEvent.remove(gameState);
           gameState.currentEvent = null;
           gameState.eventModifiers = {};
-          this.main.showFeedback('Evento global terminou.', 'info');
+          window.uiManager?.modals?.updateEventBanner?.();
         }
       }
       // Novo evento no ritmo normal (a cada 4 rodadas)
       if (!gameState.currentEvent) {
         gameState.turnsUntilNextEvent--;
         if (gameState.turnsUntilNextEvent <= 0) {
-          this.triggerRandomEvent();
+          triggered = this.triggerRandomEvent();
           gameState.turnsUntilNextEvent = 4;
         }
       }
     }
+
+    return triggered;
   }
 
   triggerRandomEvent(customDuration = null) {
-    if (this.gameEnded) return;
+    if (this.gameEnded) return false;
     
-    if (!GAME_EVENTS || !GAME_EVENTS.length) return;
+    if (!GAME_EVENTS || !GAME_EVENTS.length) return false;
     const ev = GAME_EVENTS[Math.floor(Math.random() * GAME_EVENTS.length)];
     const duration = customDuration !== null ? customDuration : (ev.duration || 2);
     
@@ -537,10 +543,18 @@ export class TurnLogic {
       type: 'event', 
       playerName: 'GAIA', 
       action: 'evento', 
-      details: ev.name, 
+      details: `${ev.name} (${ev.effect})`, 
       turn: gameState.turn 
     });
-    this.main.showFeedback(`Evento: ${ev.name}`, 'info');
+
+    if (window.uiManager?.modals) {
+      window.uiManager.modals.updateEventBanner?.();
+      window.uiManager.modals.openEventModal?.(ev);
+    } else {
+      this.main.showFeedback(`Evento: ${ev.name} — ${ev.effect}`, 'info');
+    }
+
+    return true;
   }
 
   checkVictory() {

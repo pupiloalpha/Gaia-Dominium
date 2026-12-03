@@ -97,7 +97,7 @@ body {
 #regionTooltip { z-index: 90; }
 
 /* === CAMADA DE MODAIS DE JOGO (95-110) === */
-#eventModal { z-index: 1010; }
+#eventModal { z-index: 1250; }
 #incomeModal { z-index: 1010; }
 #structureModal { z-index: 1010; }
 

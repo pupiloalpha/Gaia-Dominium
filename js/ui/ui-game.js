@@ -137,6 +137,7 @@ export class UIGameManager {
         this.footerManager.updateFooter();
         this.updateTurnInfo();
         this.renderActivityLog();
+        this.uiManager?.modals?.updateEventBanner?.();
         this.uiManager?.modals?.refreshAchievementsModalIfOpen?.();
     }
     

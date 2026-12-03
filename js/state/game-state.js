@@ -15,7 +15,7 @@ const INITIAL_STATE = {
   currentEvent: null,
   eventTurnsLeft: 0,
   eventModifiers: {},
-  turnsUntilNextEvent: 4,
+  turnsUntilNextEvent: 3,
   pendingNegotiations: [],
   activeNegotiation: null,
   currentPhase: 'renda',
@@ -1392,7 +1392,7 @@ function initializeGame(playersData) {
   gameState.actionsLeft = GAME_CONFIG.ACTIONS_PER_TURN;
   gameState.currentPlayerIndex = 0;
   gameState.selectedPlayerForSidebar = 0;
-  gameState.turnsUntilNextEvent = 4;
+  gameState.turnsUntilNextEvent = 3;
   gameState.currentPhase = 'renda';
 }
 

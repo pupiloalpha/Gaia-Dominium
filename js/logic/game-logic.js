@@ -327,7 +327,7 @@ class GameLogic {
     gameState.saveId = gameState.saveId || `save_${Date.now()}`;
     
     const isEveryRound = gameState.rules?.eventFrequency === 'every_round';
-    gameState.turnsUntilNextEvent = isEveryRound ? 1 : 4;
+    gameState.turnsUntilNextEvent = isEveryRound ? 1 : 3;
     
     addActivityLog({
       type: 'system',

@@ -204,12 +204,15 @@ export class AICoordinator {
       wait: 'waiting'
     };
 
-    window.aiFeedbackModal?.addActionNotification({
-      title: titles[decision.type] || 'Ação da IA',
-      description: decision.description || `${player.name} executando ação`,
-      icon: icons[decision.type] || 'robo',
-      type: decision.type
-    });
+    // Para disputas, _handleSuccessfulDispute emite a notificação completa (vencedor e derrotado)
+    if (decision.type !== 'dispute') {
+      window.aiFeedbackModal?.addActionNotification({
+        title: titles[decision.type] || 'Ação da IA',
+        description: decision.description || `${player.name} executando ação`,
+        icon: icons[decision.type] || 'robo',
+        type: decision.type
+      });
+    }
 
     if (decision.regionId !== undefined && decision.regionId !== null) {
       gameState.selectedRegionId = decision.regionId;
@@ -229,7 +232,16 @@ export class AICoordinator {
       case 'dispute': {
         const region = gameState.regions[decision.regionId];
         if (region) {
-          await this.main.handleDispute(region, player, true);
+          const defenderName = gameState.players[region.controller]?.name || 'rival';
+          const ok = await this.main.handleDispute(region, player, true);
+          if (!ok) {
+            window.aiFeedbackModal?.addActionNotification({
+              title: 'Disputa Frustrada',
+              description: `${player.name} não conseguiu conquistar ${region.name} contra ${defenderName}.`,
+              icon: 'disputar',
+              type: 'dispute'
+            });
+          }
         }
         break;
       }
