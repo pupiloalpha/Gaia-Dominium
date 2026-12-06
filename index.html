@@ -5,10 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
   <!-- EMOJI SUPPORT -->
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gaia Dominium">
+  <meta name="application-name" content="Gaia Dominium">
   <meta name="theme-color" content="#0b0d0f">
   <meta name="description" content="Gaia Dominium - Um jogo estratégico de conquista de territórios">
+
+  <!-- PWA Manifest & Icons -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
   
   <!-- Preload de recursos críticos -->
   <link rel="preload" href="./assets/images/gaia-inicio.png" as="image">
@@ -667,7 +676,18 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-2 ml-auto">
+        <div class="flex flex-wrap items-center gap-2 ml-auto">
+          <!-- Botão Instalar App (PWA) -->
+          <button
+            id="installPwaBtn"
+            type="button"
+            class="hidden px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition hover:scale-[1.02] shadow-sm cursor-pointer"
+            title="Instalar Gaia Dominium como aplicativo (PC, Mobile e Tablet)"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Instalar App</span>
+          </button>
+
           <!-- Botão Ajustes de Regras -->
           <button 
             id="openGameRulesBtn" 

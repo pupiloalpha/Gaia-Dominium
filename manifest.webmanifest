@@ -1,0 +1,65 @@
+{
+  "id": "./",
+  "name": "Gaia Dominium",
+  "short_name": "Gaia Dominium",
+  "description": "Jogo estratégico de conquista territorial, gestão de recursos, diplomacia e eventos globais.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "theme_color": "#0b0d0f",
+  "background_color": "#0b0d0f",
+  "categories": [
+    "games",
+    "strategy"
+  ],
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./assets/images/gaia_inicio_menu.png",
+      "sizes": "1376x768",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Gaia Dominium — Visão Desktop e Tablet"
+    },
+    {
+      "src": "./assets/images/gaia_inicio_celular.webp",
+      "sizes": "768x1376",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Gaia Dominium — Visão Mobile"
+    }
+  ]
+}

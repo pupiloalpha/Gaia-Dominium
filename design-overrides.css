@@ -253,6 +253,7 @@ select:focus {
 }
 
 /* Botões superiores e secundários do setup — sem borda branca */
+#initialScreen #installPwaBtn,
 #initialScreen #openGameRulesBtn,
 #initialScreen #openSavedGamesBtn,
 #initialScreen #cancelEditBtn,
@@ -262,6 +263,14 @@ select:focus {
   border-radius: var(--gd-radius-sm) !important;
   border: none !important;
   box-shadow: none !important;
+}
+#initialScreen #installPwaBtn {
+  background: rgba(16, 185, 129, 0.14) !important;
+  color: #6ee7b7 !important;
+  padding: 7px 12px !important;
+}
+#initialScreen #installPwaBtn:hover {
+  background: rgba(16, 185, 129, 0.24) !important;
 }
 #initialScreen #openGameRulesBtn {
   background: rgba(240, 200, 66, 0.10) !important;
