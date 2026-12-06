@@ -757,8 +757,21 @@ input[type="text"]:focus, select:focus, input[type="number"]:focus {
    - overlay: z-index modal - 10
    - conteúdo: z-index modal */
 
+/* === MODAL DE EVENTO GLOBAL (z-index 1250) === */
+#eventModal {
+  position: fixed !important;
+  z-index: 1250 !important;
+}
+
+#eventModal > .absolute {
+  z-index: 1240 !important;
+}
+
+#eventModal > .relative {
+  z-index: 1250 !important;
+}
+
 /* === MODAIS DE JOGO (z-index 1010) === */
-#eventModal,
 #incomeModal,
 #structureModal,
 #disputeModal,
@@ -767,7 +780,6 @@ input[type="text"]:focus, select:focus, input[type="number"]:focus {
   z-index: 1010 !important;
 }
 
-#eventModal > .absolute,
 #incomeModal > .absolute,
 #structureModal > .absolute,
 #disputeModal > .absolute,
@@ -775,7 +787,6 @@ input[type="text"]:focus, select:focus, input[type="number"]:focus {
   z-index: 1000 !important;
 }
 
-#eventModal > .relative,
 #incomeModal > .relative,
 #structureModal > .relative,
 #disputeModal > .relative,

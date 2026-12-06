@@ -736,17 +736,5 @@ export class UIGameManager {
                 }
             }
         });
-
-        // Atalho para debug (Ctrl+Shift+I)
-        document.addEventListener('keydown', (e) => {
-            if (e.ctrlKey && e.shiftKey && e.key === 'I') {
-                e.preventDefault();
-                const panel = document.getElementById('aiDebugPanel');
-                panel.classList.toggle('hidden');
-                if (!panel.classList.contains('hidden') && window.aiDebugUpdate) {
-                    window.aiDebugUpdate();
-                }
-            }
-        });
     }
 }

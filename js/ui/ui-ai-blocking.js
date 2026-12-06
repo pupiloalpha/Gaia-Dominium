@@ -114,8 +114,7 @@ export class AIBlockingManager {
     const floatingButtons = [
       'manualIcon',
       'manualIconNavbar',
-      'achievementsNavBtn',
-      'toggleAIDebug'
+      'achievementsNavBtn'
     ];
 
     floatingButtons.forEach((btnId) => {
@@ -148,8 +147,7 @@ export class AIBlockingManager {
     const floatingButtons = [
       'manualIcon',
       'manualIconNavbar',
-      'achievementsNavBtn',
-      'toggleAIDebug'
+      'achievementsNavBtn'
     ];
 
     floatingButtons.forEach((btnId) => {

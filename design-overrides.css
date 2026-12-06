@@ -1076,6 +1076,15 @@ select:focus {
   font-weight: 700 !important;
   padding: 10px 20px !important;
 }
+#eventOkBtn {
+  background: var(--gd-gold, #facc15) !important;
+  color: #111827 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+#eventOkBtn:hover {
+  background: #fde047 !important;
+}
 #incomeResources {
   background: var(--gd-surface-soft) !important;
   border-radius: var(--gd-radius) !important;
