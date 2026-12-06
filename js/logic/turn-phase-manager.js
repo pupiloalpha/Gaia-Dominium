@@ -7,6 +7,7 @@ import {
   getActivePlayers,
   getNextActivePlayer,
   saveGame,
+  deleteSavedGameById,
   clearRegionSelection
 } from '../state/game-state.js';
 import { GAME_CONFIG, TURN_PHASES, UI_CONSTANTS } from '../state/game-config.js';
@@ -458,7 +459,11 @@ export class TurnPhaseManager {
     }, 1000);
     
     this._disableGameActions();
-    saveGame();
+    gameState.gameEnded = true;
+    gameState.gameStarted = false;
+    if (gameState.saveId) {
+      deleteSavedGameById(gameState.saveId);
+    }
   }
 
   // ==================== UTILITÁRIOS ====================

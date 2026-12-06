@@ -515,6 +515,16 @@ tryRequestFullscreenOnce() {
         }
         try {
           data = JSON.parse(saved);
+          const isFinished = window.isSaveDataFinished
+            ? window.isSaveDataFinished(data)
+            : (!data?.gameState?.gameStarted || !!data?.gameState?.gameEnded);
+          if (isFinished) {
+            localStorage.removeItem('gaia-dominium-save');
+            if (window.uiManager?.modals?.savedGames?.updateSavesCountBadge) {
+              window.uiManager.modals.savedGames.updateSavesCountBadge();
+            }
+            return { hasSave: false };
+          }
           saveId = data?.gameState?.saveId || 'save_legacy';
           latestSave = {
             id: saveId,

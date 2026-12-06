@@ -1018,9 +1018,19 @@
     </aside>
 
     <!-- MAPA -->
-    <main id="gameMap" class="hidden relative">
+    <main id="gameMap" class="hidden relative flex flex-col">
+      <!-- Barra de Controles do Mapa (fora da área do tabuleiro para não cobrir regiões) -->
+      <div id="mapToolbar" class="flex items-center justify-between px-2.5 py-1 bg-gray-950/90 border-b border-white/10 select-none z-30 flex-shrink-0">
+        <span class="text-[11px] font-medium text-gray-400">Mapa de Gaia</span>
+        <div id="mapZoomControls" class="inline-flex items-center gap-1 rounded-md select-none">
+          <button id="zoomInBtn" type="button" class="w-6 h-6 flex items-center justify-center text-white hover:bg-white/15 rounded font-bold text-sm transition active:scale-95 cursor-pointer" title="Aproximar (+)">+</button>
+          <button id="zoomOutBtn" type="button" class="w-6 h-6 flex items-center justify-center text-white hover:bg-white/15 rounded font-bold text-sm transition active:scale-95 cursor-pointer" title="Afastar (−)">−</button>
+          <button id="zoomResetBtn" type="button" class="px-1.5 h-6 flex items-center justify-center text-yellow-400 hover:bg-white/15 rounded font-bold text-[11px] transition active:scale-95 cursor-pointer" title="Resetar Visualização (1:1)">1:1</button>
+        </div>
+      </div>
+
       <!-- Viewport para zoom/pan -->
-      <div id="mapViewport" class="absolute inset-0 overflow-hidden">
+      <div id="mapViewport" class="relative flex-1 w-full overflow-hidden">
         <!-- Container para transformações de zoom -->
         <div id="mapTransform" class="relative w-full h-full">
           <!-- Imagem do mapa (fundo) -->
@@ -1040,13 +1050,6 @@
       <div id="regionTooltip" class="hidden absolute z-50 w-64 bg-gray-900/95 rounded-lg p-3 text-sm shadow-xl">
         <div id="tooltipTitle" class="font-semibold text-white"></div>
         <div id="tooltipBody" class="text-gray-300 mt-2"></div>
-      </div>
-
-      <!-- Controles de Zoom Flutuantes -->
-      <div id="mapZoomControls" class="absolute top-3 left-3 z-30 flex flex-col gap-1 bg-gray-900/85 backdrop-blur-md rounded-lg p-1 shadow-xl select-none">
-        <button id="zoomInBtn" class="w-8 h-8 flex items-center justify-center text-white hover:bg-white/15 rounded-md font-bold text-lg transition active:scale-95" title="Aproximar (+)">+</button>
-        <button id="zoomOutBtn" class="w-8 h-8 flex items-center justify-center text-white hover:bg-white/15 rounded-md font-bold text-lg transition active:scale-95" title="Afastar (-)">−</button>
-        <button id="zoomResetBtn" class="w-8 h-8 flex items-center justify-center text-yellow-400 hover:bg-white/15 rounded-md font-bold text-xs transition active:scale-95" title="Resetar Visualização (1:1)">⛶</button>
       </div>
     </main>
   </div>

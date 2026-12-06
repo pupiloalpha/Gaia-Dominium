@@ -449,10 +449,10 @@ class NegotiationUI {
     // Atualiza informações do jogador atual (oferta)
     if (currentPlayer) {
       const offerInfo = Object.entries(currentPlayer.resources)
-        .map(([key, value]) => `${value}${RESOURCE_ICONS[key]}`)
+        .map(([key, value]) => `<span class="inline-flex items-center gap-0.5">${value}${RESOURCE_ICONS[key] || ''}</span>`)
         .join(' ');
       const offerInfoEl = document.getElementById('offerResourcesInfo');
-      if (offerInfoEl) offerInfoEl.textContent = offerInfo;
+      if (offerInfoEl) offerInfoEl.innerHTML = offerInfo;
     }
     
     // Atualiza informações do jogador alvo (solicitação)
@@ -461,10 +461,10 @@ class NegotiationUI {
       if (targetNameEl) targetNameEl.textContent = targetPlayer.name;
       
       const requestInfo = Object.entries(targetPlayer.resources)
-        .map(([key, value]) => `${value}${RESOURCE_ICONS[key]}`)
+        .map(([key, value]) => `<span class="inline-flex items-center gap-0.5">${value}${RESOURCE_ICONS[key] || ''}</span>`)
         .join(' ');
       const requestInfoEl = document.getElementById('requestResourcesInfo');
-      if (requestInfoEl) requestInfoEl.textContent = requestInfo;
+      if (requestInfoEl) requestInfoEl.innerHTML = requestInfo;
     } else {
       const targetNameEl = document.getElementById('targetPlayerName');
       if (targetNameEl) targetNameEl.textContent = 'Ninguém';

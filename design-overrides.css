@@ -576,16 +576,24 @@ select:focus {
   border-radius: var(--gd-radius-xs) !important;
 }
 
-/* Controles de zoom do mapa — SEM bordas brancas */
+/* Controles de zoom do mapa — barra superior compacta, sem cobrir o tabuleiro */
+#mapToolbar {
+  border-bottom: 1px solid var(--gd-divider) !important;
+  background: rgba(10, 12, 15, 0.94) !important;
+}
 #mapZoomControls {
   border: none !important;
-  border-radius: var(--gd-radius) !important;
-  background: rgba(10, 12, 15, 0.86) !important;
-  box-shadow: var(--gd-shadow) !important;
+  border-radius: var(--gd-radius-xs) !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 #mapZoomControls button {
   border: none !important;
   border-radius: var(--gd-radius-xs) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+#mapZoomControls button:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
 }
 
 /* Tooltip de região */

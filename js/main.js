@@ -25,6 +25,7 @@ import {
   getSavedGamesList,
   loadSavedGameById,
   deleteSavedGameById,
+  isSaveDataFinished,
   getGameRules,
   setGameRules,
   checkAndUnlockAchievements,
@@ -116,6 +117,7 @@ if (introVideo) {
   window.getSavedGamesList = getSavedGamesList;
   window.loadSavedGameById = loadSavedGameById;
   window.deleteSavedGameById = deleteSavedGameById;
+  window.isSaveDataFinished = isSaveDataFinished;
   window.getGameRules = getGameRules;
   window.setGameRules = setGameRules;
   window.checkAndUnlockAchievements = checkAndUnlockAchievements;

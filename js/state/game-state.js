@@ -885,12 +885,49 @@ function getSavedGamesListRaw() {
   }
 }
 
+function isSaveDataFinished(dataOrSummary) {
+  if (!dataOrSummary) return false;
+  if (dataOrSummary.finished === true) return true;
+
+  const gs = dataOrSummary.gameState || dataOrSummary;
+  if (!gs || typeof gs !== 'object') return false;
+
+  if (gs.gameEnded === true || gs.finished === true || gs.gameEndedByElimination === true) {
+    return true;
+  }
+  if (gs.gameStarted === false) {
+    return true;
+  }
+
+  const players = Array.isArray(gs.players) ? gs.players : [];
+  if (players.length === 0) return false;
+
+  const rules = gs.rules || DEFAULT_GAME_RULES;
+  const condition = rules.victoryCondition || 'pv';
+  const targetPV = Number(rules.targetVictoryPoints) || GAME_CONFIG.VICTORY_POINTS || 25;
+
+  if (condition === 'pv' || condition === 'all') {
+    if (players.some(p => !p.eliminated && (p.victoryPoints || 0) >= targetPV)) {
+      return true;
+    }
+  }
+  if ((condition === 'elimination' || condition === 'all') && players.length > 1) {
+    const activeCount = players.filter(p => !p.eliminated).length;
+    if (activeCount <= 1) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 function buildSaveSummary(id, name, timestamp, gs, players) {
   return {
     id,
     name,
     timestamp,
     turn: gs.turn || 1,
+    finished: isSaveDataFinished({ gameState: gs }),
     playersCount: players.length,
     players: players.map(p => ({
       id: p.id,
@@ -910,33 +947,56 @@ function buildSaveSummary(id, name, timestamp, gs, players) {
 function getSavedGamesList() {
   const list = getSavedGamesListRaw();
   let listChanged = false;
+  const activeList = [];
 
-  // Migrar saves antigos que ainda tinham payload embutido na lista
+  // Migrar saves antigos e remover partidas já concluídas
   for (let i = 0; i < list.length; i++) {
-    if (list[i] && list[i].data) {
+    const entry = list[i];
+    if (!entry || !entry.id) {
+      listChanged = true;
+      continue;
+    }
+
+    let slotPayload = entry.data || null;
+    if (entry.data) {
       try {
-        localStorage.setItem(`${SAVE_SLOT_PREFIX}${list[i].id}`, JSON.stringify(list[i].data));
-        delete list[i].data;
+        localStorage.setItem(`${SAVE_SLOT_PREFIX}${entry.id}`, JSON.stringify(entry.data));
+        delete entry.data;
         listChanged = true;
       } catch (e) {
         console.warn('Erro ao migrar slot de save:', e);
       }
+    } else {
+      try {
+        const raw = localStorage.getItem(`${SAVE_SLOT_PREFIX}${entry.id}`);
+        if (raw) slotPayload = JSON.parse(raw);
+      } catch (e) {}
     }
+
+    if (isSaveDataFinished(entry) || isSaveDataFinished(slotPayload)) {
+      try {
+        localStorage.removeItem(`${SAVE_SLOT_PREFIX}${entry.id}`);
+      } catch (e) {}
+      listChanged = true;
+      continue;
+    }
+
+    activeList.push(entry);
   }
 
-  // Compatibilidade: migrar save legado em SAVE_KEY caso não esteja na lista
+  // Compatibilidade: migrar save legado em SAVE_KEY caso não esteja na lista e não esteja concluído
   try {
     const legacyRaw = localStorage.getItem(SAVE_KEY);
     if (legacyRaw) {
       const legacyData = JSON.parse(legacyRaw);
-      if (legacyData && legacyData.gameState) {
+      if (legacyData && legacyData.gameState && !isSaveDataFinished(legacyData)) {
         const legacyId = legacyData.gameState.saveId || 'save_legacy';
-        if (!list.some(s => s.id === legacyId)) {
+        if (!activeList.some(s => s.id === legacyId)) {
           const players = legacyData.gameState.players || [];
           const timestamp = legacyData.timestamp || new Date().toISOString();
           const legacyEntry = buildSaveSummary(legacyId, 'Partida Salva', timestamp, legacyData.gameState, players);
           localStorage.setItem(`${SAVE_SLOT_PREFIX}${legacyId}`, JSON.stringify(legacyData));
-          list.unshift(legacyEntry);
+          activeList.unshift(legacyEntry);
           listChanged = true;
         }
       }
@@ -948,18 +1008,26 @@ function getSavedGamesList() {
 
   if (listChanged) {
     try {
-      localStorage.setItem(SAVES_LIST_KEY, JSON.stringify(list));
+      if (activeList.length === 0) {
+        localStorage.removeItem(SAVES_LIST_KEY);
+      } else {
+        localStorage.setItem(SAVES_LIST_KEY, JSON.stringify(activeList));
+      }
     } catch (e) {
       console.warn('Erro ao atualizar lista de saves:', e);
     }
   }
 
-  list.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-  return list;
+  activeList.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+  return activeList;
 }
 
 function saveGame(customName = null) {
   try {
+    if (gameState.gameEnded || !gameState.gameStarted) {
+      return false;
+    }
+
     if (!gameState.saveId) {
       gameState.saveId = `save_${Date.now()}`;
     }
@@ -1070,6 +1138,12 @@ function loadSavedGameById(saveId) {
   }
 
   const migrated = migrateSaveData(rawData);
+  if (isSaveDataFinished(migrated)) {
+    deleteSavedGameById(saveId);
+    console.warn(`Save ${saveId} pertence a uma partida já concluída e foi removido.`);
+    return false;
+  }
+
   const success = loadGame(migrated);
   if (success) {
     gameState.saveId = entry.id;
@@ -1575,6 +1649,7 @@ export {
   getSavedGamesList,
   loadSavedGameById,
   deleteSavedGameById,
+  isSaveDataFinished,
   
   // Regras
   getGameRules,

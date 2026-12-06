@@ -435,7 +435,7 @@ const ACHIEVEMENTS = [
     id: 'explorador',
     name: 'Explorador',
     description: 'Explore 10 regiões',
-    icon: '🗺️',
+    icon: getIcon('explorar', { size: 22 }),
     condition: (state) => state.totalExplored >= 10,
     unlocked: false
   },
@@ -443,7 +443,7 @@ const ACHIEVEMENTS = [
     id: 'construtor',
     name: 'Construtor',
     description: 'Construa 5 estruturas',
-    icon: '🏗️',
+    icon: getIcon('construir', { size: 22 }),
     condition: (state) => state.totalBuilt >= 5,
     unlocked: false
   },
@@ -451,7 +451,7 @@ const ACHIEVEMENTS = [
     id: 'diplomata',
     name: 'Diplomata',
     description: 'Realize 10 negociações',
-    icon: '🤝',
+    icon: getIcon('negociar', { size: 22 }),
     condition: (state) => state.totalNegotiations >= 10,
     unlocked: false
   },
@@ -459,7 +459,7 @@ const ACHIEVEMENTS = [
     id: 'guardiao',
     name: 'Guardião de Gaia',
     description: 'Vencer uma partida',
-    icon: '🏆',
+    icon: getIcon('trofeu', { size: 22 }),
     condition: (state) => state.wins > 0,
     unlocked: false
   }
@@ -476,7 +476,7 @@ const ACHIEVEMENTS_CONFIG = {
     id: 'explorador',
     name: 'Explorador',
     description: 'Explore 5 regiões',
-    icon: '🗺️',
+    icon: getIcon('explorar', { size: 22 }),
     requirement: 5,
     type: 'explored',
     reward: { pvPerTurn: 1 }
@@ -485,7 +485,7 @@ const ACHIEVEMENTS_CONFIG = {
     id: 'construtor', 
     name: 'Construtor',
     description: 'Construa 3 estruturas',
-    icon: '🏗️',
+    icon: getIcon('construir', { size: 22 }),
     requirement: 3,
     type: 'built',
     reward: { buildCostReduction: 1 }
@@ -494,7 +494,7 @@ const ACHIEVEMENTS_CONFIG = {
     id: 'diplomata',
     name: 'Diplomata',
     description: 'Realize 5 negociações',
-    icon: '🤝',
+    icon: getIcon('negociar', { size: 22 }),
     requirement: 5,
     type: 'negotiated',
     reward: { negotiateCostReduction: 1 }
@@ -503,7 +503,7 @@ const ACHIEVEMENTS_CONFIG = {
     id: 'colecionador',
     name: 'Colecionador',
     description: 'Colete recursos 4 vezes',
-    icon: '🌾',
+    icon: getIcon('coletar', { size: 22 }),
     requirement: 4,
     type: 'collected',
     reward: { collectBonus: 1 }
@@ -512,7 +512,7 @@ const ACHIEVEMENTS_CONFIG = {
     id: 'diversificador',
     name: 'Diversificador',
     description: 'Controle pelo menos 1 região de cada bioma',
-    icon: '🌍',
+    icon: getIcon('tropical', { size: 22 }),
     requirement: 4,
     type: 'biomes',
     reward: { pvBonus: 3 }
@@ -521,7 +521,7 @@ const ACHIEVEMENTS_CONFIG = {
     id: 'magnata',
     name: 'Magnata',
     description: 'Acumule 20 de cada recurso simultaneamente',
-    icon: '💰',
+    icon: getIcon('moedas', { size: 22 }),
     requirement: 20,
     type: 'resources',
     reward: { resourceMultiplier: 0.1 }
@@ -530,7 +530,7 @@ const ACHIEVEMENTS_CONFIG = {
     id: 'vencedor_rapido',
     name: 'Vencedor Rápido',
     description: 'Vença o jogo em até 15 turnos',
-    icon: '⚡',
+    icon: getIcon('lightning', { size: 22 }),
     requirement: 15,
     type: 'fastWin',
     reward: { fastWinBonus: 5 }
@@ -539,7 +539,7 @@ const ACHIEVEMENTS_CONFIG = {
     id: 'pacifista',
     name: 'Pacifista',
     description: 'Vença sem nunca ter negociado',
-    icon: '🕊️',
+    icon: getIcon('neutral', { size: 22 }),
     requirement: 0,
     type: 'pacifist',
     reward: { peacefulBonus: 5 }
@@ -548,7 +548,7 @@ const ACHIEVEMENTS_CONFIG = {
     id: 'senhor_guerra',
     name: 'Senhor da Guerra',
     description: 'Vença 5 disputas territoriais',
-    icon: '⚔️',
+    icon: getIcon('disputar', { size: 22 }),
     requirement: 5,
     type: 'disputes',
     reward: { disputeCostReduction: 1 }
@@ -557,7 +557,7 @@ const ACHIEVEMENTS_CONFIG = {
     id: 'conquistador',
     name: 'Conquistador',
     description: 'Controle 10 regiões simultaneamente',
-    icon: '🏹',
+    icon: getIcon('dominar', { size: 22 }),
     requirement: 10,
     type: 'regions',
     reward: { regionDefensePvBonus: 1 }

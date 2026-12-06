@@ -1363,7 +1363,7 @@ class ModalManager {
     
     return `
       <div class="flex items-start gap-3">
-        <span class="text-3xl p-2 rounded-lg ${isUnlocked ? 'bg-yellow-500/20 border border-yellow-500/30' : 'bg-gray-800 border border-gray-700/60'}">${achievement.icon}</span>
+        <span class="w-11 h-11 flex-shrink-0 inline-flex items-center justify-center p-2 rounded-lg ${isUnlocked ? 'bg-yellow-500/20 border border-yellow-500/30 text-yellow-300' : 'bg-gray-800 border border-gray-700/60 text-gray-300'}">${achievement.icon}</span>
         <div class="flex-1 min-w-0">
           <div class="flex items-center justify-between">
             <h3 class="font-bold text-sm flex items-center ${isUnlocked ? 'text-yellow-300' : 'text-gray-200'}">

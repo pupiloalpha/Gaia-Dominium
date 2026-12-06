@@ -458,9 +458,15 @@ body {
   border-radius: 8px; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
   background: #000;
 }
+#gameMap:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+}
 #mapViewport { 
-  width: 100%; 
-  height: 100%; 
+  position: relative;
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
   overflow: hidden; 
   cursor: grab; 
   touch-action: none; 

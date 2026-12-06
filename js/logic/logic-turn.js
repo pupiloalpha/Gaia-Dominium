@@ -5,6 +5,7 @@ import {
   addActivityLog, 
   getCurrentPlayer, 
   saveGame, 
+  deleteSavedGameById,
   getPendingNegotiationsForPlayer,
   checkAndUnlockAchievements,
   checkAllPlayersAchievements,
@@ -617,6 +618,11 @@ export class TurnLogic {
       if (activePlayers.length === 0) {
         console.log('💀 Todos os jogadores foram eliminados!');
         this.gameEnded = true;
+        gameState.gameEnded = true;
+        gameState.gameStarted = false;
+        if (gameState.saveId) {
+          deleteSavedGameById(gameState.saveId);
+        }
         
         if (window.uiManager?.modals?.showNoWinnerModal) {
           window.uiManager.modals.showNoWinnerModal();
@@ -650,6 +656,7 @@ export class TurnLogic {
   
   _declareVictory(winner, customReason = null) {
     this.gameEnded = true;
+    gameState.gameEnded = true;
     gameState.gameStarted = false;
     
     // Parar coordenação de IA imediatamente
@@ -698,7 +705,9 @@ export class TurnLogic {
     
     this._disableGameActions();
     this._stopGameAfterVictory();
-    saveGame();
+    if (gameState.saveId) {
+      deleteSavedGameById(gameState.saveId);
+    }
   }
 
   _stopGameAfterVictory() {

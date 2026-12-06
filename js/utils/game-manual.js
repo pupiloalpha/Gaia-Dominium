@@ -1,10 +1,13 @@
 // game-manual.js - Conteúdo do manual do jogo (apenas dados, sem lógica)
+import { getIcon } from '../ui/icons.js';
+
+const ic = (name, size = 16, className = 'inline-block align-text-bottom') => getIcon(name, { size, className });
 
 const MANUAL_CONTENT = {
 
 // ==================== ABA 1: O JOGO ====================
   'o-jogo': `  
-    <h3 class="text-xl font-bold text-yellow-300 mb-3">🌍 Bem-vindo a Gaia Dominium</h3>
+    <h3 class="text-xl font-bold text-yellow-300 mb-3">${ic('tropical', 18)} Bem-vindo a Gaia Dominium</h3>
     
     <div class="bg-gradient-to-r from-teal-900/30 to-green-900/30 border border-teal-500/30 rounded-lg p-4 mb-4">
       <h4 class="text-base font-semibold text-teal-300 mb-2">A História de Gaia</h4>
@@ -17,7 +20,7 @@ const MANUAL_CONTENT = {
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
       <div class="bg-gray-800/40 border border-gray-600/30 rounded-lg p-3">
-        <h5 class="text-sm font-semibold text-cyan-300 mb-2">🎭 As Quatro Facções</h5>
+        <h5 class="text-sm font-semibold text-cyan-300 mb-2">${ic('mascara', 16)} As Quatro Facções</h5>
         <p class="text-xs text-gray-300">
           Quatro facções emergem das cinzas, cada uma com sua visão única para reconstruir Gaia. 
           Você lidera uma delas na corrida pela supremacia ecológica e estratégica.
@@ -25,7 +28,7 @@ const MANUAL_CONTENT = {
       </div>
       
       <div class="bg-gray-800/40 border border-gray-600/30 rounded-lg p-3">
-        <h5 class="text-sm font-semibold text-purple-300 mb-2">🗺️ 25 Regiões</h5>
+        <h5 class="text-sm font-semibold text-purple-300 mb-2">${ic('explorar', 16)} 25 Regiões</h5>
         <p class="text-xs text-gray-300">
           De <strong>A</strong> a <strong>Y</strong>, cada região possui bioma único, recursos distintos 
           e potencial ilimitado para expansão e exploração.
@@ -33,23 +36,23 @@ const MANUAL_CONTENT = {
       </div>
     </div>
 
-    <h4 class="text-base font-semibold text-green-300 mt-4 mb-2">🎯 Sua Missão</h4>
+    <h4 class="text-base font-semibold text-green-300 mt-4 mb-2">${ic('dominar', 16)} Sua Missão</h4>
     <p class="text-sm text-gray-200 mb-3">
       <strong class="text-yellow-300">Acumule 25 Pontos de Vitória (PV)</strong> através de exploração estratégica, 
       construção inteligente, gestão de recursos e diplomacia calculada.
     </p>
 
     <div class="bg-yellow-900/20 border border-yellow-500/40 rounded-lg p-3 mb-4">
-      <h5 class="text-sm font-bold text-yellow-300 mb-1">⚡ Elementos do Jogo</h5>
+      <h5 class="text-sm font-bold text-yellow-300 mb-1">${ic('lightning', 16)} Elementos do Jogo</h5>
       <ul class="text-xs text-gray-200 space-y-1 ml-4">
-        <li><strong>• Recursos:</strong> 🪵 Madeira, 🪨 Pedra, 🪙 Ouro, 💧 Água</li>
-        <li><strong>• Biomas:</strong> 🌴 Floresta Tropical, 🌲 Floresta Temperada, 🏜️ Savana, 🌊 Pântano</li>
+        <li><strong>• Recursos:</strong> ${ic('madeira', 14)} Madeira, ${ic('pedra', 14)} Pedra, ${ic('ouro', 14)} Ouro, ${ic('agua', 14)} Água</li>
+        <li><strong>• Biomas:</strong> ${ic('tropical', 15)} Floresta Tropical, ${ic('temperada', 15)} Floresta Temperada, ${ic('savana', 15)} Savana, ${ic('pantano', 15)} Pântano</li>
         <li><strong>• Ações:</strong> Dominar, Explorar, Coletar, Construir, Negociar</li>
         <li><strong>• Eventos Globais:</strong> 15 eventos aleatórios que transformam o jogo</li>
       </ul>
     </div>
 
-    <h4 class="text-base font-semibold text-green-300 mb-2">🏆 Condição de Vitória</h4>
+    <h4 class="text-base font-semibold text-green-300 mb-2">${ic('trofeu', 18)} Condição de Vitória</h4>
     <div class="bg-green-900/20 border border-green-500/40 rounded-lg p-3">
       <p class="text-sm text-gray-200">
         A primeira facção a atingir <strong class="text-2xl text-yellow-300">25 PV</strong> 
@@ -60,7 +63,7 @@ const MANUAL_CONTENT = {
   
   // ==================== ABA 2: UNIVERSO GAIA ====================
   'gaia': `
-    <h3 class="text-xl font-bold text-yellow-300 mb-3">🌍 Universo Gaia</h3>
+    <h3 class="text-xl font-bold text-yellow-300 mb-3">${ic('tropical', 18)} Universo Gaia</h3>
     
     <div class="relative group mb-5 max-w-[300px] mx-auto overflow-hidden rounded-xl shadow-lg">
       <img src="./assets/images/gaia_mapa.webp" alt="Gaia" class="w-full h-auto block rounded-xl">
@@ -70,7 +73,7 @@ const MANUAL_CONTENT = {
     <div class="space-y-4">
       <div class="bg-gradient-to-r from-teal-900/30 to-emerald-900/30 border border-teal-500/40 rounded-lg p-4">
         <h4 class="text-base font-bold text-teal-300 mb-2 flex items-center gap-2">
-          🌱 A Gênese de Gaia
+          ${ic('tropical', 15)} A Gênese de Gaia
         </h4>
         <p class="text-sm text-gray-200 leading-relaxed text-justify">
           Gaia é um mundo exuberante, coberto por <strong class="text-green-300">florestas ancestrais</strong> e dotado de uma biodiversidade ímpar, mas é também um planeta de recursos finitos e forças geológicas brutais. 
@@ -81,7 +84,7 @@ const MANUAL_CONTENT = {
 
       <div class="bg-gradient-to-r from-purple-900/30 to-indigo-900/30 border border-purple-500/40 rounded-lg p-4">
         <h4 class="text-base font-bold text-purple-300 mb-2 flex items-center gap-2">
-          ⚔️ A Disputa pelo Domínio
+          ${ic('disputar', 16)} A Disputa pelo Domínio
         </h4>
         <p class="text-sm text-gray-200 leading-relaxed text-justify">
           A paz é uma lembrança distante. As guerras deram lugar a um conflito estratégico econômico pelo controle de <strong class="text-purple-300">25 regiões táticas</strong>.
@@ -104,67 +107,67 @@ const MANUAL_CONTENT = {
 
     <div class="space-y-3 mb-4">
       <div class="bg-gradient-to-r from-green-900/40 to-emerald-900/40 border border-green-500/40 rounded-lg p-3">
-        <h5 class="text-sm font-bold text-green-300 mb-2">🌴 Floresta Tropical</h5>
+        <h5 class="text-sm font-bold text-green-300 mb-2">${ic('tropical', 15)} Floresta Tropical</h5>
         <p class="text-xs text-gray-200 mb-2">
           Densas e exuberantes, as florestas tropicais são o coração verde de Gaia. Ricas em madeira e com depósitos de ouro escondidos, 
           são ideais para facções que buscam crescimento rápido e diversificação.
         </p>
         <div class="flex gap-2 flex-wrap text-xs">
-          <span class="bg-green-800/50 px-2 py-1 rounded">6 🪵 Madeira</span>
-          <span class="bg-green-800/50 px-2 py-1 rounded">1 🪨 Pedra</span>
-          <span class="bg-green-800/50 px-2 py-1 rounded">3 💧 Água</span>
+          <span class="bg-green-800/50 px-2 py-1 rounded">6 ${ic('madeira', 14)} Madeira</span>
+          <span class="bg-green-800/50 px-2 py-1 rounded">1 ${ic('pedra', 14)} Pedra</span>
+          <span class="bg-green-800/50 px-2 py-1 rounded">3 ${ic('agua', 14)} Água</span>
         </div>
         <p class="text-xs text-teal-300 mt-2">
-          <strong>Produção por turno:</strong> +1 🪵 Madeira, +1 💧 Água
+          <strong>Produção por turno:</strong> +1 ${ic('madeira', 14)} Madeira, +1 ${ic('agua', 14)} Água
         </p>
       </div>
 
       <div class="bg-gradient-to-r from-teal-900/40 to-cyan-900/40 border border-teal-500/40 rounded-lg p-3">
-        <h5 class="text-sm font-bold text-teal-300 mb-2">🌲 Floresta Temperada</h5>
+        <h5 class="text-sm font-bold text-teal-300 mb-2">${ic('temperada', 15)} Floresta Temperada</h5>
         <p class="text-xs text-gray-200 mb-2">
           Equilibradas e resilientes, as florestas temperadas oferecem produção constante de madeira. 
           São a espinha dorsal econômica para construções e expansões sustentáveis.
         </p>
         <div class="flex gap-2 flex-wrap text-xs">
-          <span class="bg-teal-800/50 px-2 py-1 rounded">5 🪵 Madeira</span>
-          <span class="bg-teal-800/50 px-2 py-1 rounded">2 🪨 Pedra</span>
-          <span class="bg-teal-800/50 px-2 py-1 rounded">2 💧 Água</span>
+          <span class="bg-teal-800/50 px-2 py-1 rounded">5 ${ic('madeira', 14)} Madeira</span>
+          <span class="bg-teal-800/50 px-2 py-1 rounded">2 ${ic('pedra', 14)} Pedra</span>
+          <span class="bg-teal-800/50 px-2 py-1 rounded">2 ${ic('agua', 14)} Água</span>
         </div>
         <p class="text-xs text-teal-300 mt-2">
-          <strong>Produção por turno:</strong> +1 🪵 Madeira, +1 💧 Água
+          <strong>Produção por turno:</strong> +1 ${ic('madeira', 14)} Madeira, +1 ${ic('agua', 14)} Água
         </p>
       </div>
 
       <div class="bg-gradient-to-r from-yellow-900/40 to-orange-900/40 border border-yellow-500/40 rounded-lg p-3">
-        <h5 class="text-sm font-bold text-yellow-300 mb-2">🏜️ Savana</h5>
+        <h5 class="text-sm font-bold text-yellow-300 mb-2">${ic('savana', 15)} Savana</h5>
         <p class="text-xs text-gray-200 mb-2">
           Vastas planícies douradas repletas de ouro e água. As savanas são estratégicas para facções que focam em 
           negociações e acumulação de riquezas para ações diplomáticas.
         </p>
         <div class="flex gap-2 flex-wrap text-xs">
-          <span class="bg-yellow-800/50 px-2 py-1 rounded">2 🪵 Madeira</span>
-          <span class="bg-yellow-800/50 px-2 py-1 rounded">1 🪨 Pedra</span>
-          <span class="bg-yellow-800/50 px-2 py-1 rounded">3 🪙 Ouro</span>
-          <span class="bg-yellow-800/50 px-2 py-1 rounded">1 💧 Água</span>
+          <span class="bg-yellow-800/50 px-2 py-1 rounded">2 ${ic('madeira', 14)} Madeira</span>
+          <span class="bg-yellow-800/50 px-2 py-1 rounded">1 ${ic('pedra', 14)} Pedra</span>
+          <span class="bg-yellow-800/50 px-2 py-1 rounded">3 ${ic('ouro', 14)} Ouro</span>
+          <span class="bg-yellow-800/50 px-2 py-1 rounded">1 ${ic('agua', 14)} Água</span>
         </div>
         <p class="text-xs text-yellow-300 mt-2">
-          <strong>Produção por turno:</strong> +1 🪙 Ouro
+          <strong>Produção por turno:</strong> +1 ${ic('ouro', 14)} Ouro
         </p>
       </div>
 
       <div class="bg-gradient-to-r from-blue-900/40 to-indigo-900/40 border border-blue-500/40 rounded-lg p-3">
-        <h5 class="text-sm font-bold text-blue-300 mb-2">🌊 Pântano</h5>
+        <h5 class="text-sm font-bold text-blue-300 mb-2">${ic('pantano', 15)} Pântano</h5>
         <p class="text-xs text-gray-200 mb-2">
           Misteriosos e ricos em minerais, os pântanos são fontes abundantes de água e pedra. 
           Controlá-los garante acesso aos recursos essenciais para construções avançadas.
         </p>
         <div class="flex gap-2 flex-wrap text-xs">
-          <span class="bg-blue-800/50 px-2 py-1 rounded">1 🪵 Madeira</span>
-          <span class="bg-blue-800/50 px-2 py-1 rounded">3 🪨 Pedra</span>
-          <span class="bg-blue-800/50 px-2 py-1 rounded">4 💧 Água</span>
+          <span class="bg-blue-800/50 px-2 py-1 rounded">1 ${ic('madeira', 14)} Madeira</span>
+          <span class="bg-blue-800/50 px-2 py-1 rounded">3 ${ic('pedra', 14)} Pedra</span>
+          <span class="bg-blue-800/50 px-2 py-1 rounded">4 ${ic('agua', 14)} Água</span>
         </div>
         <p class="text-xs text-blue-300 mt-2">
-          <strong>Produção por turno:</strong> +1 🪨 Pedra, +2 💧 Água
+          <strong>Produção por turno:</strong> +1 ${ic('pedra', 14)} Pedra, +2 ${ic('agua', 14)} Água
         </p>
       </div>
     </div>
@@ -173,22 +176,22 @@ const MANUAL_CONTENT = {
 
     <div class="grid grid-cols-2 gap-3">
       <div class="bg-amber-900/20 border border-amber-500/30 rounded-lg p-3">
-        <h5 class="text-sm font-bold text-amber-300 mb-1">🪵 Madeira</h5>
+        <h5 class="text-sm font-bold text-amber-300 mb-1">${ic('madeira', 14)} Madeira</h5>
         <p class="text-xs text-gray-300">Recurso mais abundante. Essencial para explorar e construir.</p>
       </div>
 
       <div class="bg-gray-700/20 border border-gray-500/30 rounded-lg p-3">
-        <h5 class="text-sm font-bold text-gray-300 mb-1">🪨 Pedra</h5>
+        <h5 class="text-sm font-bold text-gray-300 mb-1">${ic('pedra', 14)} Pedra</h5>
         <p class="text-xs text-gray-300">Material de construção. Crítica para estruturas duradouras.</p>
       </div>
 
       <div class="bg-yellow-900/20 border border-yellow-500/30 rounded-lg p-3">
-        <h5 class="text-sm font-bold text-yellow-300 mb-1">🪙 Ouro</h5>
+        <h5 class="text-sm font-bold text-yellow-300 mb-1">${ic('ouro', 14)} Ouro</h5>
         <p class="text-xs text-gray-300">Recurso diplomático. Usado para negociações e construções avançadas.</p>
       </div>
 
       <div class="bg-blue-900/20 border border-blue-500/30 rounded-lg p-3">
-        <h5 class="text-sm font-bold text-blue-300 mb-1">💧 Água</h5>
+        <h5 class="text-sm font-bold text-blue-300 mb-1">${ic('agua', 14)} Água</h5>
         <p class="text-xs text-gray-300">Fonte de vida. Necessária para exploração e sustentabilidade.</p>
       </div>
     </div>
@@ -203,7 +206,7 @@ const MANUAL_CONTENT = {
   
   // ==================== ABA 4: AS FACÇÕES ====================
   'faccoes': `
-    <h3 class="text-xl font-bold text-yellow-300 mb-3">🎭 As Facções</h3>
+    <h3 class="text-xl font-bold text-yellow-300 mb-3">${ic('mascara', 16)} As Facções</h3>
     <p class="text-sm text-gray-300 mb-4">Cada facção tem habilidades únicas que definem sua estratégia. Escolha com base no seu estilo de jogo e explore sinergias com biomas e ações.</p>
     
     <div class="space-y-6">
@@ -291,7 +294,7 @@ const MANUAL_CONTENT = {
     </div>
 
     <div class="bg-teal-900/20 border border-teal-500/40 rounded-lg p-3 mt-4">
-      <h5 class="text-sm font-bold text-teal-300 mb-2">💡 Dicas Estratégicas para Facções</h5>
+      <h5 class="text-sm font-bold text-teal-300 mb-2">${ic('info', 15)} Dicas Estratégicas para Facções</h5>
       <ul class="text-xs text-gray-200 space-y-1">
         <li>• Escolha Verde para expansão precoce em florestas.</li>
         <li>• Azul é ideal para diplomacia e controle de água.</li>
@@ -303,7 +306,7 @@ const MANUAL_CONTENT = {
   
 // ==================== ABA 5: FASES DO JOGO ====================
   'fases': `
-    <h3 class="text-xl font-bold text-yellow-300 mb-3">🔄 Fases do Jogo</h3>
+    <h3 class="text-xl font-bold text-yellow-300 mb-3">${ic('endTurn', 16)} Fases do Jogo</h3>
     
     <p class="text-sm text-gray-200 mb-4">
       Cada turno em Gaia Dominium é dividido em três fases sequenciais: Renda, Ações e Negociação. 
@@ -315,7 +318,7 @@ const MANUAL_CONTENT = {
       <!-- Fase de Renda -->
       <div class="bg-gradient-to-r from-yellow-900/30 to-amber-900/30 border border-yellow-500/40 rounded-lg p-4">
         <h4 class="text-base font-bold text-yellow-300 mb-2 flex items-center gap-2">
-          💰 Fase de Renda
+          ${ic('moedas', 16)} Fase de Renda
         </h4>
         <p class="text-sm text-gray-200 leading-relaxed text-justify">
           Nesta fase inicial, você recebe recursos automáticos baseados nas regiões que controla, estruturas construídas e eventuais bônus de eventos ou conquistas. 
@@ -331,7 +334,7 @@ const MANUAL_CONTENT = {
       <!-- Fase de Ações -->
       <div class="bg-gradient-to-r from-blue-900/30 to-indigo-900/30 border border-blue-500/40 rounded-lg p-4">
         <h4 class="text-base font-bold text-blue-300 mb-2 flex items-center gap-2">
-          ⚡ Fase de Ações
+          ${ic('lightning', 16)} Fase de Ações
         </h4>
         <p class="text-sm text-gray-200 leading-relaxed text-justify">
           A fase principal do turno, onde você executa um número limitado de ações para expandir seu domínio. 
@@ -347,7 +350,7 @@ const MANUAL_CONTENT = {
       <!-- Fase de Negociação -->
       <div class="bg-gradient-to-r from-green-900/30 to-emerald-900/30 border border-green-500/40 rounded-lg p-4">
         <h4 class="text-base font-bold text-green-300 mb-2 flex items-center gap-2">
-          🤝 Fase de Negociação
+          ${ic('negociar', 16)} Fase de Negociação
         </h4>
         <p class="text-sm text-gray-200 leading-relaxed text-justify">
           A fase final, focada em diplomacia. Aqui, você pode propor trocas de recursos ou regiões com outros jogadores (humanos ou IA), 
@@ -362,7 +365,7 @@ const MANUAL_CONTENT = {
     </div>
 
     <div class="bg-teal-900/20 border border-teal-500/40 rounded-lg p-3 mt-4">
-      <h5 class="text-sm font-bold text-teal-300 mb-2">💡 Dicas para as Fases</h5>
+      <h5 class="text-sm font-bold text-teal-300 mb-2">${ic('info', 15)} Dicas para as Fases</h5>
       <ul class="text-xs text-gray-200 space-y-1">
         <li>• Planeje a renda para sustentar ações caras nas fases seguintes.</li>
         <li>• Use ações para expansão precoce e negociação para ajustes finais.</li>
@@ -374,7 +377,7 @@ const MANUAL_CONTENT = {
 
   // ==================== ABA 6: AÇÕES ====================
   'acoes': `
-    <h3 class="text-xl font-bold text-yellow-300 mb-3">⚡ Ações Disponíveis</h3>
+    <h3 class="text-xl font-bold text-yellow-300 mb-3">${ic('lightning', 16)} Ações Disponíveis</h3>
     
     <p class="text-sm text-gray-200 mb-4">
       Cada jogador pode executar até <strong>2 ações únicas por turno</strong>. 
@@ -384,19 +387,19 @@ const MANUAL_CONTENT = {
     <div class="space-y-4">
       <!-- AÇÃO 1: DOMINAR -->
       <div class="bg-gradient-to-r from-purple-900/30 to-pink-900/30 border border-purple-500/40 rounded-lg p-4">
-        <h4 class="text-base font-bold text-purple-300 mb-2">1️⃣ Dominar 🗺️</h4>
+        <h4 class="text-base font-bold text-purple-300 mb-2">1. Dominar ${ic('explorar', 16)}</h4>
         
         <div class="grid grid-cols-3 gap-2 mb-3 text-xs">
           <div class="bg-purple-800/30 rounded p-2 text-center">
-            <p class="font-bold text-purple-300">✅ Neutra</p>
+            <p class="font-bold text-purple-300">${ic('check', 14, 'inline-block align-text-bottom text-green-400 mr-1')} Neutra</p>
             <p class="text-gray-300">Disponível</p>
           </div>
           <div class="bg-gray-800/30 rounded p-2 text-center">
-            <p class="font-bold text-gray-400">❌ Própria</p>
+            <p class="font-bold text-gray-400">${ic('cross', 14, 'inline-block align-text-bottom text-red-400 mr-1')} Própria</p>
             <p class="text-gray-300">Indisponível</p>
           </div>
           <div class="bg-gray-800/30 rounded p-2 text-center">
-            <p class="font-bold text-gray-400">❌ Inimiga</p>
+            <p class="font-bold text-gray-400">${ic('cross', 14, 'inline-block align-text-bottom text-red-400 mr-1')} Inimiga</p>
             <p class="text-gray-300">Indisponível</p>
           </div>
         </div>
@@ -413,19 +416,19 @@ const MANUAL_CONTENT = {
 
       <!-- AÇÃO 2: EXPLORAR -->
       <div class="bg-gradient-to-r from-blue-900/30 to-indigo-900/30 border border-blue-500/40 rounded-lg p-4">
-        <h4 class="text-base font-bold text-blue-300 mb-2">2️⃣ Explorar ⛏️</h4>
+        <h4 class="text-base font-bold text-blue-300 mb-2">2. Explorar ${ic('explorar', 16)}</h4>
         
         <div class="grid grid-cols-3 gap-2 mb-3 text-xs">
           <div class="bg-gray-800/30 rounded p-2 text-center">
-            <p class="font-bold text-gray-400">❌ Neutra</p>
+            <p class="font-bold text-gray-400">${ic('cross', 14, 'inline-block align-text-bottom text-red-400 mr-1')} Neutra</p>
             <p class="text-gray-300">Indisponível</p>
           </div>
           <div class="bg-blue-800/30 rounded p-2 text-center">
-            <p class="font-bold text-blue-300">✅ Própria</p>
+            <p class="font-bold text-blue-300">${ic('check', 14, 'inline-block align-text-bottom text-green-400 mr-1')} Própria</p>
             <p class="text-gray-300">Disponível</p>
           </div>
           <div class="bg-gray-800/30 rounded p-2 text-center">
-            <p class="font-bold text-gray-400">❌ Inimiga</p>
+            <p class="font-bold text-gray-400">${ic('cross', 14, 'inline-block align-text-bottom text-red-400 mr-1')} Inimiga</p>
             <p class="text-gray-300">Indisponível</p>
           </div>
         </div>
@@ -442,19 +445,19 @@ const MANUAL_CONTENT = {
 
       <!-- AÇÃO 3: COLETAR -->
       <div class="bg-gradient-to-r from-green-900/30 to-lime-900/30 border border-green-500/40 rounded-lg p-4">
-        <h4 class="text-base font-bold text-green-300 mb-2">4️⃣ Coletar 🌾</h4>
+        <h4 class="text-base font-bold text-green-300 mb-2">4. Coletar ${ic('coletar', 16)}</h4>
         
         <div class="grid grid-cols-3 gap-2 mb-3 text-xs">
           <div class="bg-gray-800/30 rounded p-2 text-center">
-            <p class="font-bold text-gray-400">❌ Neutra</p>
+            <p class="font-bold text-gray-400">${ic('cross', 14, 'inline-block align-text-bottom text-red-400 mr-1')} Neutra</p>
             <p class="text-gray-300">Indisponível</p>
           </div>
           <div class="bg-green-800/30 rounded p-2 text-center">
-            <p class="font-bold text-green-300">✅ Própria</p>
+            <p class="font-bold text-green-300">${ic('check', 14, 'inline-block align-text-bottom text-green-400 mr-1')} Própria</p>
             <p class="text-gray-300">Disponível</p>
           </div>
           <div class="bg-gray-800/30 rounded p-2 text-center">
-            <p class="font-bold text-gray-400">❌ Inimiga</p>
+            <p class="font-bold text-gray-400">${ic('cross', 14, 'inline-block align-text-bottom text-red-400 mr-1')} Inimiga</p>
             <p class="text-gray-300">Indisponível</p>
           </div>
         </div>
@@ -470,19 +473,19 @@ const MANUAL_CONTENT = {
       
       <!-- AÇÃO 4: CONSTRUIR -->
       <div class="bg-gradient-to-r from-orange-900/30 to-red-900/30 border border-orange-500/40 rounded-lg p-4">
-        <h4 class="text-base font-bold text-orange-300 mb-2">3️⃣ Construir 🏗️</h4>
+        <h4 class="text-base font-bold text-orange-300 mb-2">3. Construir ${ic('construir', 16)}</h4>
         
         <div class="grid grid-cols-3 gap-2 mb-3 text-xs">
           <div class="bg-gray-800/30 rounded p-2 text-center">
-            <p class="font-bold text-gray-400">❌ Neutra</p>
+            <p class="font-bold text-gray-400">${ic('cross', 14, 'inline-block align-text-bottom text-red-400 mr-1')} Neutra</p>
             <p class="text-gray-300">Indisponível</p>
           </div>
           <div class="bg-orange-800/30 rounded p-2 text-center">
-            <p class="font-bold text-orange-300">✅ Própria</p>
+            <p class="font-bold text-orange-300">${ic('check', 14, 'inline-block align-text-bottom text-green-400 mr-1')} Própria</p>
             <p class="text-gray-300">Disponível</p>
           </div>
           <div class="bg-gray-800/30 rounded p-2 text-center">
-            <p class="font-bold text-gray-400">❌ Inimiga</p>
+            <p class="font-bold text-gray-400">${ic('cross', 14, 'inline-block align-text-bottom text-red-400 mr-1')} Inimiga</p>
             <p class="text-gray-300">Indisponível</p>
           </div>
         </div>
@@ -498,7 +501,7 @@ const MANUAL_CONTENT = {
     </div>
 
     <div class="bg-teal-900/20 border border-teal-500/40 rounded-lg p-3 mt-4">
-      <h4 class="text-sm font-bold text-teal-300 mb-2">💡 Dicas Gerais para Ações</h4>
+      <h4 class="text-sm font-bold text-teal-300 mb-2">${ic('info', 15)} Dicas Gerais para Ações</h4>
       <ul class="text-xs text-gray-200 space-y-1">
         <li>• <strong>Planeje o turno:</strong> Combine ações para otimizar PV e recursos.</li>
         <li>• <strong>Adapte ao evento:</strong> Alguns eventos modificam custos ou bônus.</li>
@@ -510,11 +513,11 @@ const MANUAL_CONTENT = {
   
   // ==================== ABA 7: NEGOCIAÇÃO ====================
   'negociacao': `
-    <h3 class="text-xl font-bold text-yellow-300 mb-3">🤝 Negociação</h3>
+    <h3 class="text-xl font-bold text-yellow-300 mb-3">${ic('negociar', 16)} Negociação</h3>
     
     <p class="text-sm text-gray-200 mb-4">
       A negociação é uma ferramenta diplomática poderosa em Gaia Dominium, permitindo trocas de recursos e regiões sem conflito direto. 
-      Ela ocorre na fase dedicada "Negociação" (após a fase de Ações), com apenas 1 ação disponível. Custa 1 🪙 Ouro para enviar uma proposta.
+      Ela ocorre na fase dedicada "Negociação" (após a fase de Ações), com apenas 1 ação disponível. Custa 1 ${ic('ouro', 14)} Ouro para enviar uma proposta.
     </p>
 
     <h4 class="text-base font-semibold text-blue-300 mb-3">Fases da Negociação</h4>
@@ -523,7 +526,7 @@ const MANUAL_CONTENT = {
       <div class="bg-gradient-to-r from-blue-900/30 to-indigo-900/30 border border-blue-500/40 rounded-lg p-3">
         <h5 class="text-sm font-bold text-blue-300 mb-2">1. Preparação da Proposta</h5>
         <p class="text-xs text-gray-200">
-          - Selecione um jogador alvo (que tenha pelo menos 1 🪙 Ouro).<br>
+          - Selecione um jogador alvo (que tenha pelo menos 1 ${ic('ouro', 14)} Ouro).<br>
           - Defina sua <strong>oferta</strong>: Recursos que você dá (madeira, pedra, ouro, água) e regiões que você controla.<br>
           - Defina sua <strong>solicitação</strong>: Recursos e regiões que você quer receber do alvo.<br>
           - A proposta deve ser válida: Você deve possuir os recursos/regiões oferecidos, e o alvo os solicitados.
@@ -533,7 +536,7 @@ const MANUAL_CONTENT = {
       <div class="bg-gradient-to-r from-green-900/30 to-emerald-900/30 border border-green-500/40 rounded-lg p-3">
         <h5 class="text-sm font-bold text-green-300 mb-2">2. Envio da Proposta</h5>
         <p class="text-xs text-gray-200">
-          - Confirme e envie (consome 1 🪙 Ouro e sua ação).<br>
+          - Confirme e envie (consome 1 ${ic('ouro', 14)} Ouro e sua ação).<br>
           - A proposta fica pendente para o alvo responder no turno dele.<br>
           - Se inválida (ex.: recursos insuficientes), recebe erro e não envia.
         </p>
@@ -569,7 +572,7 @@ const MANUAL_CONTENT = {
     </ul>
 
     <div class="bg-teal-900/20 border border-teal-500/40 rounded-lg p-3">
-      <h5 class="text-sm font-bold text-teal-300 mb-2">💡 Dicas Estratégicas</h5>
+      <h5 class="text-sm font-bold text-teal-300 mb-2">${ic('info', 15)} Dicas Estratégicas</h5>
       <ul class="text-xs text-gray-200 space-y-1">
         <li>• Use para equilibrar recursos fracos ou ganhar regiões chave sem custo de PV.</li>
         <li>• Ofereça o que o alvo precisa (ex.: ouro por água) para maior chance de aceitação.</li>
@@ -581,7 +584,7 @@ const MANUAL_CONTENT = {
   
   // ==================== ABA 8: ESTRUTURAS ====================
   'estrutura': `
-    <h3 class="text-xl font-bold text-yellow-300 mb-3">🏗️ Estruturas</h3>
+    <h3 class="text-xl font-bold text-yellow-300 mb-3">${ic('construir', 16)} Estruturas</h3>
     
     <p class="text-sm text-gray-200 mb-4">
       Construa estruturas em regiões controladas para ganhar bônus permanentes. 
@@ -597,10 +600,10 @@ const MANUAL_CONTENT = {
           Estrutura básica que aumenta a produção de recursos essenciais.
         </p>
         <div class="flex gap-2 flex-wrap text-xs mb-1">
-          <span class="bg-orange-800/50 px-2 py-1 rounded">Custo: 3 🪵 2 🪨 1 🪙</span>
+          <span class="bg-orange-800/50 px-2 py-1 rounded">Custo: 3 ${ic('madeira', 14)} 2 ${ic('pedra', 14)} 1 ${ic('ouro', 14)}</span>
         </div>
         <p class="text-xs text-orange-200">
-          <strong>Efeito:</strong> +1 🪵 Madeira, +1 💧 Água por turno na fase de renda.
+          <strong>Efeito:</strong> +1 ${ic('madeira', 14)} Madeira, +1 ${ic('agua', 14)} Água por turno na fase de renda.
         </p>
       </div>
 
@@ -610,7 +613,7 @@ const MANUAL_CONTENT = {
           Aumenta a defesa e concede PV contínuos.
         </p>
         <div class="flex gap-2 flex-wrap text-xs mb-1">
-          <span class="bg-blue-800/50 px-2 py-1 rounded">Custo: 2 🪵 3 🪨</span>
+          <span class="bg-blue-800/50 px-2 py-1 rounded">Custo: 2 ${ic('madeira', 14)} 3 ${ic('pedra', 14)}</span>
         </div>
         <p class="text-xs text-blue-200">
           <strong>Efeito:</strong> +1 PV por turno. Protege a região (+2 PV custo do atacante, anula perda de PV do defensor).
@@ -623,10 +626,10 @@ const MANUAL_CONTENT = {
           Facilita negociações com produção de ouro.
         </p>
         <div class="flex gap-2 flex-wrap text-xs mb-1">
-          <span class="bg-yellow-800/50 px-2 py-1 rounded">Custo: 4 🪵 1 🪨 2 💧</span>
+          <span class="bg-yellow-800/50 px-2 py-1 rounded">Custo: 4 ${ic('madeira', 14)} 1 ${ic('pedra', 14)} 2 ${ic('agua', 14)}</span>
         </div>
         <p class="text-xs text-yellow-200">
-          <strong>Efeito:</strong> +1 🪙 Ouro por turno. Reduz custo de negociação.
+          <strong>Efeito:</strong> +1 ${ic('ouro', 14)} Ouro por turno. Reduz custo de negociação.
         </p>
       </div>
 
@@ -636,10 +639,10 @@ const MANUAL_CONTENT = {
           Avança tecnologia com ouro extra.
         </p>
         <div class="flex gap-2 flex-wrap text-xs mb-1">
-          <span class="bg-purple-800/50 px-2 py-1 rounded">Custo: 3 🪨 2 🪙 1 💧</span>
+          <span class="bg-purple-800/50 px-2 py-1 rounded">Custo: 3 ${ic('pedra', 14)} 2 ${ic('ouro', 14)} 1 ${ic('agua', 14)}</span>
         </div>
         <p class="text-xs text-purple-200">
-          <strong>Efeito:</strong> +1 🪙 Ouro por turno. +15% de chance de descoberta rara ao explorar.
+          <strong>Efeito:</strong> +1 ${ic('ouro', 14)} Ouro por turno. +15% de chance de descoberta rara ao explorar.
         </p>
       </div>
 
@@ -649,7 +652,7 @@ const MANUAL_CONTENT = {
           Gera PV contínuos e abençoa territórios vizinhos.
         </p>
         <div class="flex gap-2 flex-wrap text-xs mb-1">
-          <span class="bg-green-800/50 px-2 py-1 rounded">Custo: 3 🪵 2 🪙 2 💧</span>
+          <span class="bg-green-800/50 px-2 py-1 rounded">Custo: 3 ${ic('madeira', 14)} 2 ${ic('ouro', 14)} 2 ${ic('agua', 14)}</span>
         </div>
         <p class="text-xs text-green-200">
           <strong>Efeito:</strong> +1 PV por turno. Abençoa regiões adjacentes controladas com +1 Madeira, Pedra e Água.
@@ -667,7 +670,7 @@ const MANUAL_CONTENT = {
     </ul>
 
     <div class="bg-teal-900/20 border border-teal-500/40 rounded-lg p-3">
-      <h5 class="text-sm font-bold text-teal-300 mb-2">💡 Dicas para Construções</h5>
+      <h5 class="text-sm font-bold text-teal-300 mb-2">${ic('info', 15)} Dicas para Construções</h5>
       <ul class="text-xs text-gray-200 space-y-1">
         <li>• Priorize Abrigo em florestas para renda básica.</li>
         <li>• Use Mercado/Laboratório em savanas para ouro diplomático.</li>
@@ -679,10 +682,10 @@ const MANUAL_CONTENT = {
 
   // ==================== ABA 9: EVENTOS ====================
 'eventos': `
-    <h3 class="text-xl font-bold text-yellow-300 mb-3">🎴 Eventos de Gaia</h3>
+    <h3 class="text-xl font-bold text-yellow-300 mb-3">${ic('evento', 18)} Eventos de Gaia</h3>
     
     <div class="bg-gradient-to-r from-purple-900/30 to-indigo-900/30 border border-purple-500/40 rounded-lg p-4 mb-4">
-      <h4 class="text-base font-bold text-purple-300 mb-2">⚡ O Sistema de Eventos</h4>
+      <h4 class="text-base font-bold text-purple-300 mb-2">${ic('lightning', 16)} O Sistema de Eventos</h4>
       <p class="text-sm text-gray-200 leading-relaxed text-justify">
         Gaia é um mundo dinâmico e imprevisível. A cada 4 turnos, um evento global aleatório é ativado, 
         modificando temporariamente as regras do jogo. Eventos podem ser <strong class="text-green-400">positivos</strong>, 
@@ -694,53 +697,53 @@ const MANUAL_CONTENT = {
       </div>
     </div>
 
-    <h4 class="text-base font-semibold text-green-300 mb-3">📊 Categorias de Eventos</h4>
+    <h4 class="text-base font-semibold text-green-300 mb-3">${ic('scroll', 15)} Categorias de Eventos</h4>
     
     <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
       <div class="bg-gradient-to-r from-green-900/30 to-emerald-900/30 border border-green-500/40 rounded-lg p-3">
-        <h5 class="text-sm font-bold text-green-300 mb-2">🌟 Positivos (5)</h5>
+        <h5 class="text-sm font-bold text-green-300 mb-2">${ic('star', 15)} Positivos (5)</h5>
         <p class="text-xs text-gray-300 mb-2">
           Eventos que beneficiam todos os jogadores, geralmente aumentando produção ou reduzindo custos.
         </p>
         <div class="text-xs text-green-200 space-y-1">
-          <div class="flex items-center gap-1">🌱 <span>Primavera Abundante</span></div>
-          <div class="flex items-center gap-1">💰 <span>Mercado Aquecido</span></div>
-          <div class="flex items-center gap-1">🎉 <span>Festival da Colheita</span></div>
-          <div class="flex items-center gap-1">🗺️ <span>Era da Exploração</span></div>
-          <div class="flex items-center gap-1">🌊 <span>Enchente</span></div>
+          <div class="flex items-center gap-1">${ic('tropical', 15)} <span>Primavera Abundante</span></div>
+          <div class="flex items-center gap-1">${ic('moedas', 16)} <span>Mercado Aquecido</span></div>
+          <div class="flex items-center gap-1">${ic('star', 15)} <span>Festival da Colheita</span></div>
+          <div class="flex items-center gap-1">${ic('explorar', 16)} <span>Era da Exploração</span></div>
+          <div class="flex items-center gap-1">${ic('pantano', 15)} <span>Enchente</span></div>
         </div>
       </div>
 
       <div class="bg-gradient-to-r from-red-900/30 to-orange-900/30 border border-red-500/40 rounded-lg p-3">
-        <h5 class="text-sm font-bold text-red-300 mb-2">🌪️ Negativos (7)</h5>
+        <h5 class="text-sm font-bold text-red-300 mb-2">${ic('alerta', 15)} Negativos (7)</h5>
         <p class="text-xs text-gray-300 mb-2">
           Eventos que dificultam o jogo, reduzindo produção ou aumentando custos para todos.
         </p>
         <div class="text-xs text-red-200 space-y-1">
-          <div class="flex items-center gap-1">🌵 <span>Seca</span></div>
-          <div class="flex items-center gap-1">🌪️ <span>Tempestade</span></div>
-          <div class="flex items-center gap-1">📈 <span>Inflação</span></div>
-          <div class="flex items-center gap-1">🪨 <span>Escassez de Pedra</span></div>
-          <div class="flex items-center gap-1">🏜️ <span>Tempestade de Areia</span></div>
-          <div class="flex items-center gap-1">📉 <span>Depressão Econômica</span></div>
+          <div class="flex items-center gap-1">${ic('savana', 15)} <span>Seca</span></div>
+          <div class="flex items-center gap-1">${ic('alerta', 15)} <span>Tempestade</span></div>
+          <div class="flex items-center gap-1">${ic('moedas', 15)} <span>Inflação</span></div>
+          <div class="flex items-center gap-1">${ic('pedra', 14)} <span>Escassez de Pedra</span></div>
+          <div class="flex items-center gap-1">${ic('savana', 15)} <span>Tempestade de Areia</span></div>
+          <div class="flex items-center gap-1">${ic('alerta', 15)} <span>Depressão Econômica</span></div>
         </div>
       </div>
 
       <div class="bg-gradient-to-r from-yellow-900/30 to-amber-900/30 border border-yellow-500/40 rounded-lg p-3">
-        <h5 class="text-sm font-bold text-yellow-300 mb-2">🔄 Mistos (3)</h5>
+        <h5 class="text-sm font-bold text-yellow-300 mb-2">${ic('endTurn', 16)} Mistos (3)</h5>
         <p class="text-xs text-gray-300 mb-2">
           Eventos com efeitos variados, beneficiando alguns jogadores enquanto prejudicam outros.
         </p>
         <div class="text-xs text-yellow-200 space-y-1">
-          <div class="flex items-center gap-1">⛏️ <span>Descoberta de Jazida</span></div>
-          <div class="flex items-center gap-1">❄️ <span>Inverno Rigoroso</span></div>
-          <div class="flex items-center gap-1">🔬 <span>Boom Tecnológico</span></div>
-          <div class="flex items-center gap-1">🏺 <span>Descoberta Arqueológica</span></div>
+          <div class="flex items-center gap-1">${ic('explorar', 16)} <span>Descoberta de Jazida</span></div>
+          <div class="flex items-center gap-1">${ic('agua', 15)} <span>Inverno Rigoroso</span></div>
+          <div class="flex items-center gap-1">${ic('laboratorio', 15)} <span>Boom Tecnológico</span></div>
+          <div class="flex items-center gap-1">${ic('scroll', 15)} <span>Descoberta Arqueológica</span></div>
         </div>
       </div>
     </div>
 
-    <h4 class="text-base font-semibold text-blue-300 mb-3">📜 Catálogo Completo de Eventos (15)</h4>
+    <h4 class="text-base font-semibold text-blue-300 mb-3">${ic('scroll', 16)} Catálogo Completo de Eventos (15)</h4>
 
     <div class="mb-6">
       <div class="flex flex-wrap gap-2 mb-3">
@@ -755,15 +758,15 @@ const MANUAL_CONTENT = {
       <!-- Evento 1: Seca -->
       <div class="event-card category-negative bg-gradient-to-br from-gray-800 to-gray-900 border border-red-500/30 rounded-lg p-4">
         <div class="flex items-start gap-3 mb-3">
-          <span class="text-3xl">🌵</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-gray-800/60 text-yellow-300">${ic('savana', 22)}</span>
           <div class="flex-1">
             <h5 class="text-sm font-bold text-red-300">Seca</h5>
-            <div class="text-xs text-gray-400 mb-1">🌪️ Negativo • 2 turnos</div>
+            <div class="text-xs text-gray-400 mb-1">${ic('alerta', 15)} Negativo • 2 turnos</div>
           </div>
         </div>
         <p class="text-xs text-gray-300 mb-3">Uma seca severa assola Gaia.</p>
         <div class="bg-red-900/20 border border-red-500/20 rounded p-2 mb-3">
-          <div class="text-xs font-semibold text-red-300 mb-1">📊 Efeito Principal</div>
+          <div class="text-xs font-semibold text-red-300 mb-1">${ic('scroll', 15)} Efeito Principal</div>
           <div class="text-xs text-red-200">Produção de Água reduzida em 50%</div>
         </div>
         <div class="text-xs text-gray-400">
@@ -774,15 +777,15 @@ const MANUAL_CONTENT = {
       <!-- Evento 2: Descoberta de Jazida -->
       <div class="event-card category-mixed bg-gradient-to-br from-gray-800 to-gray-900 border border-yellow-500/30 rounded-lg p-4">
         <div class="flex items-start gap-3 mb-3">
-          <span class="text-3xl">⛏️</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-gray-800/60 text-yellow-300">${ic('ouro', 22)}</span>
           <div class="flex-1">
             <h5 class="text-sm font-bold text-yellow-300">Descoberta de Jazida</h5>
-            <div class="text-xs text-gray-400 mb-1">🔄 Misto • 2 turnos</div>
+            <div class="text-xs text-gray-400 mb-1">${ic('endTurn', 16)} Misto • 2 turnos</div>
           </div>
         </div>
         <p class="text-xs text-gray-300 mb-3">Ricas jazidas de ouro foram encontradas nas savanas!</p>
         <div class="bg-yellow-900/20 border border-yellow-500/20 rounded p-2 mb-3">
-          <div class="text-xs font-semibold text-yellow-300 mb-1">📊 Efeito Principal</div>
+          <div class="text-xs font-semibold text-yellow-300 mb-1">${ic('scroll', 15)} Efeito Principal</div>
           <div class="text-xs text-yellow-200">+2 Ouro por turno para quem controla Savana</div>
         </div>
         <div class="text-xs text-gray-400">
@@ -793,15 +796,15 @@ const MANUAL_CONTENT = {
       <!-- Evento 3: Tempestade -->
       <div class="event-card category-negative bg-gradient-to-br from-gray-800 to-gray-900 border border-red-500/30 rounded-lg p-4">
         <div class="flex items-start gap-3 mb-3">
-          <span class="text-3xl">🌪️</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-gray-800/60 text-yellow-300">${ic('alerta', 22)}</span>
           <div class="flex-1">
             <h5 class="text-sm font-bold text-red-300">Tempestade</h5>
-            <div class="text-xs text-gray-400 mb-1">🌪️ Negativo • 2 turnos</div>
+            <div class="text-xs text-gray-400 mb-1">${ic('alerta', 15)} Negativo • 2 turnos</div>
           </div>
         </div>
         <p class="text-xs text-gray-300 mb-3">Uma tempestade violenta paralisa as construções.</p>
         <div class="bg-red-900/20 border border-red-500/20 rounded p-2 mb-3">
-          <div class="text-xs font-semibold text-red-300 mb-1">📊 Efeito Principal</div>
+          <div class="text-xs font-semibold text-red-300 mb-1">${ic('scroll', 15)} Efeito Principal</div>
           <div class="text-xs text-red-200">Estruturas não produzem recursos</div>
         </div>
         <div class="text-xs text-gray-400">
@@ -812,15 +815,15 @@ const MANUAL_CONTENT = {
       <!-- Evento 4: Primavera Abundante -->
       <div class="event-card category-positive bg-gradient-to-br from-gray-800 to-gray-900 border border-green-500/30 rounded-lg p-4">
         <div class="flex items-start gap-3 mb-3">
-          <span class="text-3xl">🌱</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-gray-800/60 text-yellow-300">${ic('tropical', 22)}</span>
           <div class="flex-1">
             <h5 class="text-sm font-bold text-green-300">Primavera Abundante</h5>
-            <div class="text-xs text-gray-400 mb-1">🌟 Positivo • 2 turnos</div>
+            <div class="text-xs text-gray-400 mb-1">${ic('star', 15)} Positivo • 2 turnos</div>
           </div>
         </div>
         <p class="text-xs text-gray-300 mb-3">A natureza floresce com vigor renovado!</p>
         <div class="bg-green-900/20 border border-green-500/20 rounded p-2 mb-3">
-          <div class="text-xs font-semibold text-green-300 mb-1">📊 Efeito Principal</div>
+          <div class="text-xs font-semibold text-green-300 mb-1">${ic('scroll', 15)} Efeito Principal</div>
           <div class="text-xs text-green-200">+100% produção de Madeira</div>
         </div>
         <div class="text-xs text-gray-400">
@@ -831,15 +834,15 @@ const MANUAL_CONTENT = {
       <!-- Evento 5: Mercado Aquecido -->
       <div class="event-card category-positive bg-gradient-to-br from-gray-800 to-gray-900 border border-green-500/30 rounded-lg p-4">
         <div class="flex items-start gap-3 mb-3">
-          <span class="text-3xl">💰</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-gray-800/60 text-yellow-300">${ic('moedas', 22)}</span>
           <div class="flex-1">
             <h5 class="text-sm font-bold text-green-300">Mercado Aquecido</h5>
-            <div class="text-xs text-gray-400 mb-1">🌟 Positivo • 2 turnos</div>
+            <div class="text-xs text-gray-400 mb-1">${ic('star', 15)} Positivo • 2 turnos</div>
           </div>
         </div>
         <p class="text-xs text-gray-300 mb-3">A economia está em alta, facilitando negociações.</p>
         <div class="bg-green-900/20 border border-green-500/20 rounded p-2 mb-3">
-          <div class="text-xs font-semibold text-green-300 mb-1">📊 Efeito Principal</div>
+          <div class="text-xs font-semibold text-green-300 mb-1">${ic('scroll', 15)} Efeito Principal</div>
           <div class="text-xs text-green-200">Negociações custam 0 Ouro</div>
         </div>
         <div class="text-xs text-gray-400">
@@ -850,15 +853,15 @@ const MANUAL_CONTENT = {
       <!-- Evento 6: Inverno Rigoroso -->
       <div class="event-card category-mixed bg-gradient-to-br from-gray-800 to-gray-900 border border-yellow-500/30 rounded-lg p-4">
         <div class="flex items-start gap-3 mb-3">
-          <span class="text-3xl">❄️</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-gray-800/60 text-yellow-300">${ic('agua', 22)}</span>
           <div class="flex-1">
             <h5 class="text-sm font-bold text-yellow-300">Inverno Rigoroso</h5>
-            <div class="text-xs text-gray-400 mb-1">🔄 Misto • 2 turnos</div>
+            <div class="text-xs text-gray-400 mb-1">${ic('endTurn', 16)} Misto • 2 turnos</div>
           </div>
         </div>
         <p class="text-xs text-gray-300 mb-3">O frio intenso torna a coleta mais valiosa.</p>
         <div class="bg-yellow-900/20 border border-yellow-500/20 rounded p-2 mb-3">
-          <div class="text-xs font-semibold text-yellow-300 mb-1">📊 Efeito Principal</div>
+          <div class="text-xs font-semibold text-yellow-300 mb-1">${ic('scroll', 15)} Efeito Principal</div>
           <div class="text-xs text-yellow-200">+1 Madeira adicional ao Recolher</div>
         </div>
         <div class="text-xs text-gray-400">
@@ -869,15 +872,15 @@ const MANUAL_CONTENT = {
       <!-- Evento 7: Descoberta Arqueológica -->
       <div class="event-card category-mixed bg-gradient-to-br from-gray-800 to-gray-900 border border-yellow-500/30 rounded-lg p-4">
         <div class="flex items-start gap-3 mb-3">
-          <span class="text-3xl">🏺</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-gray-800/60 text-yellow-300">${ic('scroll', 22)}</span>
           <div class="flex-1">
             <h5 class="text-sm font-bold text-yellow-300">Descoberta Arqueológica</h5>
-            <div class="text-xs text-gray-400 mb-1">🔄 Misto • 1 turno</div>
+            <div class="text-xs text-gray-400 mb-1">${ic('endTurn', 16)} Misto • 1 turno</div>
           </div>
         </div>
         <p class="text-xs text-gray-300 mb-3">Artefatos antigos são encontrados!</p>
         <div class="bg-yellow-900/20 border border-yellow-500/20 rounded p-2 mb-3">
-          <div class="text-xs font-semibold text-yellow-300 mb-1">📊 Efeito Principal</div>
+          <div class="text-xs font-semibold text-yellow-300 mb-1">${ic('scroll', 15)} Efeito Principal</div>
           <div class="text-xs text-yellow-200">+3 PV para quem tem mais regiões</div>
         </div>
         <div class="text-xs text-gray-400">
@@ -888,15 +891,15 @@ const MANUAL_CONTENT = {
       <!-- Evento 8: Inflação -->
       <div class="event-card category-negative bg-gradient-to-br from-gray-800 to-gray-900 border border-red-500/30 rounded-lg p-4">
         <div class="flex items-start gap-3 mb-3">
-          <span class="text-3xl">📈</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-gray-800/60 text-yellow-300">${ic('alerta', 22)}</span>
           <div class="flex-1">
             <h5 class="text-sm font-bold text-red-300">Inflação</h5>
-            <div class="text-xs text-gray-400 mb-1">🌪️ Negativo • 2 turnos</div>
+            <div class="text-xs text-gray-400 mb-1">${ic('alerta', 15)} Negativo • 2 turnos</div>
           </div>
         </div>
         <p class="text-xs text-gray-300 mb-3">Os preços sobem drasticamente.</p>
         <div class="bg-red-900/20 border border-red-500/20 rounded p-2 mb-3">
-          <div class="text-xs font-semibold text-red-300 mb-1">📊 Efeito Principal</div>
+          <div class="text-xs font-semibold text-red-300 mb-1">${ic('scroll', 15)} Efeito Principal</div>
           <div class="text-xs text-red-200">Explorar +20%, Construir/Disputar +50%, Negociar +1 Ouro (Coletar isento)</div>
         </div>
         <div class="text-xs text-gray-400">
@@ -907,15 +910,15 @@ const MANUAL_CONTENT = {
       <!-- Evento 9: Boom Tecnológico -->
       <div class="event-card category-mixed bg-gradient-to-br from-gray-800 to-gray-900 border border-yellow-500/30 rounded-lg p-4">
         <div class="flex items-start gap-3 mb-3">
-          <span class="text-3xl">🔬</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-gray-800/60 text-yellow-300">${ic('laboratorio', 22)}</span>
           <div class="flex-1">
             <h5 class="text-sm font-bold text-yellow-300">Boom Tecnológico</h5>
-            <div class="text-xs text-gray-400 mb-1">🔄 Misto • 2 turnos</div>
+            <div class="text-xs text-gray-400 mb-1">${ic('endTurn', 16)} Misto • 2 turnos</div>
           </div>
         </div>
         <p class="text-xs text-gray-300 mb-3">Avanços tecnológicos facilitam construções.</p>
         <div class="bg-yellow-900/20 border border-yellow-500/20 rounded p-2 mb-3">
-          <div class="text-xs font-semibold text-yellow-300 mb-1">📊 Efeito Principal</div>
+          <div class="text-xs font-semibold text-yellow-300 mb-1">${ic('scroll', 15)} Efeito Principal</div>
           <div class="text-xs text-yellow-200">Construir dá +1 PV extra</div>
         </div>
         <div class="text-xs text-gray-400">
@@ -926,15 +929,15 @@ const MANUAL_CONTENT = {
       <!-- Evento 10: Escassez de Pedra -->
       <div class="event-card category-negative bg-gradient-to-br from-gray-800 to-gray-900 border border-red-500/30 rounded-lg p-4">
         <div class="flex items-start gap-3 mb-3">
-          <span class="text-3xl">🪨</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-gray-800/60 text-yellow-300">${ic('pedra', 22)}</span>
           <div class="flex-1">
             <h5 class="text-sm font-bold text-red-300">Escassez de Pedra</h5>
-            <div class="text-xs text-gray-400 mb-1">🌪️ Negativo • 2 turnos</div>
+            <div class="text-xs text-gray-400 mb-1">${ic('alerta', 15)} Negativo • 2 turnos</div>
           </div>
         </div>
         <p class="text-xs text-gray-300 mb-3">Pedreiras estão exaustas.</p>
         <div class="bg-red-900/20 border border-red-500/20 rounded p-2 mb-3">
-          <div class="text-xs font-semibold text-red-300 mb-1">📊 Efeito Principal</div>
+          <div class="text-xs font-semibold text-red-300 mb-1">${ic('scroll', 15)} Efeito Principal</div>
           <div class="text-xs text-red-200">-50% produção de Pedra</div>
         </div>
         <div class="text-xs text-gray-400">
@@ -945,15 +948,15 @@ const MANUAL_CONTENT = {
       <!-- Evento 11: Festival da Colheita -->
       <div class="event-card category-positive bg-gradient-to-br from-gray-800 to-gray-900 border border-green-500/30 rounded-lg p-4">
         <div class="flex items-start gap-3 mb-3">
-          <span class="text-3xl">🎉</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-gray-800/60 text-yellow-300">${ic('star', 22)}</span>
           <div class="flex-1">
             <h5 class="text-sm font-bold text-green-300">Festival da Colheita</h5>
-            <div class="text-xs text-gray-400 mb-1">🌟 Positivo • 2 turnos</div>
+            <div class="text-xs text-gray-400 mb-1">${ic('star', 15)} Positivo • 2 turnos</div>
           </div>
         </div>
         <p class="text-xs text-gray-300 mb-3">Celebrações trazem abundância!</p>
         <div class="bg-green-900/20 border border-green-500/20 rounded p-2 mb-3">
-          <div class="text-xs font-semibold text-green-300 mb-1">📊 Efeito Principal</div>
+          <div class="text-xs font-semibold text-green-300 mb-1">${ic('scroll', 15)} Efeito Principal</div>
           <div class="text-xs text-green-200">Recolher dá +2 recursos aleatórios bônus</div>
         </div>
         <div class="text-xs text-gray-400">
@@ -964,15 +967,15 @@ const MANUAL_CONTENT = {
       <!-- Evento 12: Tempestade de Areia -->
       <div class="event-card category-negative bg-gradient-to-br from-gray-800 to-gray-900 border border-red-500/30 rounded-lg p-4">
         <div class="flex items-start gap-3 mb-3">
-          <span class="text-3xl">🏜️</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-gray-800/60 text-yellow-300">${ic('savana', 22)}</span>
           <div class="flex-1">
             <h5 class="text-sm font-bold text-red-300">Tempestade de Areia</h5>
-            <div class="text-xs text-gray-400 mb-1">🌪️ Negativo • 2 turnos</div>
+            <div class="text-xs text-gray-400 mb-1">${ic('alerta', 15)} Negativo • 2 turnos</div>
           </div>
         </div>
         <p class="text-xs text-gray-300 mb-3">Areia cobre as savanas.</p>
         <div class="bg-red-900/20 border border-red-500/20 rounded p-2 mb-3">
-          <div class="text-xs font-semibold text-red-300 mb-1">📊 Efeito Principal</div>
+          <div class="text-xs font-semibold text-red-300 mb-1">${ic('scroll', 15)} Efeito Principal</div>
           <div class="text-xs text-red-200">Savanas não produzem recursos</div>
         </div>
         <div class="text-xs text-gray-400">
@@ -983,15 +986,15 @@ const MANUAL_CONTENT = {
       <!-- Evento 13: Enchente -->
       <div class="event-card category-positive bg-gradient-to-br from-gray-800 to-gray-900 border border-green-500/30 rounded-lg p-4">
         <div class="flex items-start gap-3 mb-3">
-          <span class="text-3xl">🌊</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-gray-800/60 text-yellow-300">${ic('pantano', 22)}</span>
           <div class="flex-1">
             <h5 class="text-sm font-bold text-green-300">Enchente</h5>
-            <div class="text-xs text-gray-400 mb-1">🌟 Positivo • 2 turnos</div>
+            <div class="text-xs text-gray-400 mb-1">${ic('star', 15)} Positivo • 2 turnos</div>
           </div>
         </div>
         <p class="text-xs text-gray-300 mb-3">Águas sobem nos pântanos.</p>
         <div class="bg-green-900/20 border border-green-500/20 rounded p-2 mb-3">
-          <div class="text-xs font-semibold text-green-300 mb-1">📊 Efeito Principal</div>
+          <div class="text-xs font-semibold text-green-300 mb-1">${ic('scroll', 15)} Efeito Principal</div>
           <div class="text-xs text-green-200">Pântanos produzem o dobro</div>
         </div>
         <div class="text-xs text-gray-400">
@@ -1002,15 +1005,15 @@ const MANUAL_CONTENT = {
       <!-- Evento 14: Era da Exploração -->
       <div class="event-card category-positive bg-gradient-to-br from-gray-800 to-gray-900 border border-green-500/30 rounded-lg p-4">
         <div class="flex items-start gap-3 mb-3">
-          <span class="text-3xl">🗺️</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-gray-800/60 text-yellow-300">${ic('explorar', 22)}</span>
           <div class="flex-1">
             <h5 class="text-sm font-bold text-green-300">Era da Exploração</h5>
-            <div class="text-xs text-gray-400 mb-1">🌟 Positivo • 2 turnos</div>
+            <div class="text-xs text-gray-400 mb-1">${ic('star', 15)} Positivo • 2 turnos</div>
           </div>
         </div>
         <p class="text-xs text-gray-300 mb-3">Espírito aventureiro toma conta!</p>
         <div class="bg-green-900/20 border border-green-500/20 rounded p-2 mb-3">
-          <div class="text-xs font-semibold text-green-300 mb-1">📊 Efeito Principal</div>
+          <div class="text-xs font-semibold text-green-300 mb-1">${ic('scroll', 15)} Efeito Principal</div>
           <div class="text-xs text-green-200">Explorar custa -1 Madeira</div>
         </div>
         <div class="text-xs text-gray-400">
@@ -1021,15 +1024,15 @@ const MANUAL_CONTENT = {
       <!-- Evento 15: Depressão Econômica -->
       <div class="event-card category-negative bg-gradient-to-br from-gray-800 to-gray-900 border border-red-500/30 rounded-lg p-4">
         <div class="flex items-start gap-3 mb-3">
-          <span class="text-3xl">📉</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-gray-800/60 text-yellow-300">${ic('alerta', 22)}</span>
           <div class="flex-1">
             <h5 class="text-sm font-bold text-red-300">Depressão Econômica</h5>
-            <div class="text-xs text-gray-400 mb-1">🌪️ Negativo • 1 turno</div>
+            <div class="text-xs text-gray-400 mb-1">${ic('alerta', 15)} Negativo • 1 turno</div>
           </div>
         </div>
         <p class="text-xs text-gray-300 mb-3">A economia entra em colapso.</p>
         <div class="bg-red-900/20 border border-red-500/20 rounded p-2 mb-3">
-          <div class="text-xs font-semibold text-red-300 mb-1">📊 Efeito Principal</div>
+          <div class="text-xs font-semibold text-red-300 mb-1">${ic('scroll', 15)} Efeito Principal</div>
           <div class="text-xs text-red-200">Todos perdem 2 Ouro imediatamente</div>
         </div>
         <div class="text-xs text-gray-400">
@@ -1039,7 +1042,7 @@ const MANUAL_CONTENT = {
     </div>
 
     <div class="bg-teal-900/20 border border-teal-500/40 rounded-lg p-4 mt-4">
-      <h5 class="text-sm font-bold text-teal-300 mb-2">🎯 Dicas Estratégicas para Eventos</h5>
+      <h5 class="text-sm font-bold text-teal-300 mb-2">${ic('dominar', 16)} Dicas Estratégicas para Eventos</h5>
       <ul class="text-xs text-gray-200 space-y-1">
         <li>• <strong>Planeje com antecedência:</strong> Eventos ocorrem a cada 4 turnos. Prepare-se para possíveis mudanças.</li>
         <li>• <strong>Aproveite eventos positivos:</strong> Em "Mercado Aquecido", negocie mais; em "Primavera Abundante", construa mais.</li>
@@ -1052,7 +1055,7 @@ const MANUAL_CONTENT = {
     </div>
 
     <div class="bg-purple-900/20 border border-purple-500/40 rounded-lg p-4 mt-3">
-      <h5 class="text-sm font-bold text-purple-300 mb-2">📈 Estatísticas dos Eventos</h5>
+      <h5 class="text-sm font-bold text-purple-300 mb-2">${ic('moedas', 15)} Estatísticas dos Eventos</h5>
       <div class="grid grid-cols-3 gap-3 text-xs">
         <div class="text-center p-2 bg-green-900/20 rounded border border-green-500/20">
           <div class="text-green-300 font-bold">5</div>
@@ -1076,7 +1079,7 @@ const MANUAL_CONTENT = {
   
   // ==================== ABA 10: CONQUISTAS ====================
   'conquistas': `
-    <h3 class="text-xl font-bold text-yellow-300 mb-3">🏆 Conquistas</h3>
+    <h3 class="text-xl font-bold text-yellow-300 mb-3">${ic('trofeu', 18)} Conquistas</h3>
     
     <p class="text-sm text-gray-200 mb-4">
       Desbloqueie conquistas para bônus permanentes e PV extras. 
@@ -1087,7 +1090,7 @@ const MANUAL_CONTENT = {
       <!-- Explorador -->
       <div class="bg-gradient-to-r from-blue-900/30 to-indigo-900/30 border border-blue-500/40 rounded-lg p-4">
         <div class="flex items-center gap-3 mb-2">
-          <span class="text-2xl">🗺️</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-black/30 text-yellow-300">${ic('explorar', 22)}</span>
           <div>
             <h5 class="text-sm font-bold text-blue-300">Explorador</h5>
             <p class="text-xs text-gray-300">Explore 5 regiões</p>
@@ -1099,7 +1102,7 @@ const MANUAL_CONTENT = {
       <!-- Construtor -->
       <div class="bg-gradient-to-r from-orange-900/30 to-red-900/30 border border-orange-500/40 rounded-lg p-4">
         <div class="flex items-center gap-3 mb-2">
-          <span class="text-2xl">🏗️</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-black/30 text-yellow-300">${ic('construir', 22)}</span>
           <div>
             <h5 class="text-sm font-bold text-orange-300">Construtor</h5>
             <p class="text-xs text-gray-300">Construa 3 estruturas</p>
@@ -1111,7 +1114,7 @@ const MANUAL_CONTENT = {
       <!-- Diplomata -->
       <div class="bg-gradient-to-r from-green-900/30 to-emerald-900/30 border border-green-500/40 rounded-lg p-4">
         <div class="flex items-center gap-3 mb-2">
-          <span class="text-2xl">🤝</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-black/30 text-yellow-300">${ic('negociar', 22)}</span>
           <div>
             <h5 class="text-sm font-bold text-green-300">Diplomata</h5>
             <p class="text-xs text-gray-300">Realize 5 negociações</p>
@@ -1123,7 +1126,7 @@ const MANUAL_CONTENT = {
       <!-- Colecionador -->
       <div class="bg-gradient-to-r from-teal-900/30 to-cyan-900/30 border border-teal-500/40 rounded-lg p-4">
         <div class="flex items-center gap-3 mb-2">
-          <span class="text-2xl">🌾</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-black/30 text-yellow-300">${ic('coletar', 22)}</span>
           <div>
             <h5 class="text-sm font-bold text-teal-300">Colecionador</h5>
             <p class="text-xs text-gray-300">Colete recursos 4 vezes</p>
@@ -1135,7 +1138,7 @@ const MANUAL_CONTENT = {
       <!-- Diversificador -->
       <div class="bg-gradient-to-r from-purple-900/30 to-pink-900/30 border border-purple-500/40 rounded-lg p-4">
         <div class="flex items-center gap-3 mb-2">
-          <span class="text-2xl">🌍</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-black/30 text-yellow-300">${ic('tropical', 22)}</span>
           <div>
             <h5 class="text-sm font-bold text-purple-300">Diversificador</h5>
             <p class="text-xs text-gray-300">Controle pelo menos 1 região de cada bioma</p>
@@ -1147,7 +1150,7 @@ const MANUAL_CONTENT = {
       <!-- Magnata -->
       <div class="bg-gradient-to-r from-amber-900/30 to-yellow-900/30 border border-amber-500/40 rounded-lg p-4">
         <div class="flex items-center gap-3 mb-2">
-          <span class="text-2xl">💰</span>
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-black/30 text-yellow-300">${ic('moedas', 22)}</span>
           <div>
             <h5 class="text-sm font-bold text-amber-300">Magnata</h5>
             <p class="text-xs text-gray-300">Acumule 20 de cada recurso simultaneamente</p>
@@ -1155,10 +1158,57 @@ const MANUAL_CONTENT = {
         </div>
         <div class="text-xs text-amber-200"><strong>Recompensa:</strong> +10% em todos os recursos</div>
       </div>
+      <!-- Vencedor Rápido -->
+      <div class="bg-gradient-to-r from-yellow-900/30 to-orange-900/30 border border-yellow-500/40 rounded-lg p-4">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-black/30 text-yellow-300">${ic('lightning', 22)}</span>
+          <div>
+            <h5 class="text-sm font-bold text-yellow-300">Vencedor Rápido</h5>
+            <p class="text-xs text-gray-300">Vença o jogo em até 15 turnos</p>
+          </div>
+        </div>
+        <div class="text-xs text-yellow-200"><strong>Recompensa:</strong> +5 PV bônus na vitória</div>
+      </div>
+
+      <!-- Pacifista -->
+      <div class="bg-gradient-to-r from-sky-900/30 to-cyan-900/30 border border-sky-500/40 rounded-lg p-4">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-black/30 text-sky-300">${ic('neutral', 22)}</span>
+          <div>
+            <h5 class="text-sm font-bold text-sky-300">Pacifista</h5>
+            <p class="text-xs text-gray-300">Vença sem nunca ter negociado</p>
+          </div>
+        </div>
+        <div class="text-xs text-sky-200"><strong>Recompensa:</strong> +5 PV instantâneos na vitória</div>
+      </div>
+
+      <!-- Senhor da Guerra -->
+      <div class="bg-gradient-to-r from-red-900/30 to-rose-900/30 border border-red-500/40 rounded-lg p-4">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-black/30 text-red-300">${ic('disputar', 22)}</span>
+          <div>
+            <h5 class="text-sm font-bold text-red-300">Senhor da Guerra</h5>
+            <p class="text-xs text-gray-300">Vença 5 disputas territoriais</p>
+          </div>
+        </div>
+        <div class="text-xs text-red-200"><strong>Recompensa:</strong> -1 recurso no custo de disputas</div>
+      </div>
+
+      <!-- Conquistador -->
+      <div class="bg-gradient-to-r from-emerald-900/30 to-teal-900/30 border border-emerald-500/40 rounded-lg p-4">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="w-10 h-10 flex-shrink-0 inline-flex items-center justify-center rounded-lg bg-black/30 text-emerald-300">${ic('dominar', 22)}</span>
+          <div>
+            <h5 class="text-sm font-bold text-emerald-300">Conquistador</h5>
+            <p class="text-xs text-gray-300">Controle 10 regiões simultaneamente</p>
+          </div>
+        </div>
+        <div class="text-xs text-emerald-200"><strong>Recompensa:</strong> +1 PV no custo do atacante em disputas</div>
+      </div>
     </div>
 
     <div class="bg-gradient-to-r from-teal-900/30 to-cyan-900/30 border border-teal-500/40 rounded-lg p-4 mt-4">
-      <h5 class="text-sm font-bold text-teal-300 mb-2">💡 Dicas para Conquistas</h5>
+      <h5 class="text-sm font-bold text-teal-300 mb-2">${ic('info', 15)} Dicas para Conquistas</h5>
       <ul class="text-xs text-gray-200 space-y-1">
         <li>• <strong>Foque em uma estratégia:</strong> Se você é agressivo, busque "Explorador". Se prefere construção, "Construtor".</li>
         <li>• <strong>Diversifique:</strong> Controlar diferentes biomas dá acesso a mais recursos e desbloqueia "Diversificador".</li>
