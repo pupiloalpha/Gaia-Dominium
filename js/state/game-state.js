@@ -401,7 +401,7 @@ function checkAndUnlockAchievements(playerId, options = { isVictory: false }) {
           turn: gameState.turn
         });
 
-        if (typeof window !== 'undefined' && window.gameLogic && window.gameLogic.showFeedback) {
+        if (!options.suppressFeedback && typeof window !== 'undefined' && window.gameLogic && window.gameLogic.showFeedback) {
           window.gameLogic.showFeedback(`🏆 Conquista (${player.name}): ${achievement.name}!`, 'success');
         }
       }

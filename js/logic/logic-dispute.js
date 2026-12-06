@@ -319,12 +319,13 @@ export class DisputeLogic {
       defender.victoryPoints = Math.max(0, (defender.victoryPoints || 0) - defenderPvLoss);
     }
 
+    const isAttackerAI = attacker.type === 'ai' || attacker.isAI;
+
     recordPlayerAchievementProgress(attacker.id, 'dispute_win');
-    checkAndUnlockAchievements(attacker.id);
-    checkAndUnlockAchievements(defender.id);
+    checkAndUnlockAchievements(attacker.id, { suppressFeedback: !isAttackerAI });
+    checkAndUnlockAchievements(defender.id, { suppressFeedback: true });
 
     // Log e notificação (sem duplicar modal para jogadores humanos, que já veem #disputeResultModal)
-    const isAttackerAI = attacker.type === 'ai' || attacker.isAI;
     const defenseMsg = hasWatchtower
       ? ` (Torre de Vigia protegeu o PV de ${defender.name})`
       : ` (-1 PV para ${defender.name})`;
