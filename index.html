@@ -655,12 +655,12 @@
   </button>
 
   <!-- ==================== TELA DE CADASTRO - FORMATO HORIZONTAL ==================== -->
-<div id="initialScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+<div id="initialScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
   <!-- Overlay sutil -->
   <div class="absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
   
   <!-- Container principal -->
-  <div class="relative w-full max-w-5xl">
+  <div class="relative w-full max-w-5xl my-auto">
     <!-- Faixa principal de cadastro -->
     <div class="player-modal border border-white/15 rounded-2xl p-5 md:p-6 shadow-2xl">
       <!-- Linha Superior: Cabeçalho com Botões de Ajustes e Saves -->
@@ -816,60 +816,72 @@
               </div>
             </div>
 
-            <!-- Grade de Slots dos Jogadores Registrados (Grid 2x2) -->
+            <!-- Lista de Slots dos Jogadores Registrados (4 linhas) -->
             <div 
               id="registeredPlayersList" 
-              class="grid grid-cols-2 gap-3 py-1 min-h-[170px]"
+              class="flex flex-col gap-2.5 py-1"
             >
               <!-- Slot 1 -->
               <div class="player-card empty" data-index="0" data-empty="true">
-                <div class="player-card-inner flex flex-col items-center justify-center h-full p-4 rounded-lg border-2 border-dashed border-gray-600 bg-gray-800/20 transition-all hover:border-gray-500">
-                  <div class="text-3xl text-gray-500 mb-2 flex items-center justify-center">
-                    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="svg-icon svg-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <div class="player-card-inner flex flex-row items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border-2 border-dashed border-gray-600 bg-gray-800/20 transition-all hover:border-gray-500">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-lg bg-gray-800/70 text-gray-500 flex items-center justify-center flex-shrink-0">
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="svg-icon svg-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <div class="min-w-0 text-left">
+                      <div class="text-sm font-bold text-gray-400">Slot 1 • Vazio</div>
+                      <div class="text-xs text-gray-500">Adicione um jogador ou IA</div>
+                    </div>
                   </div>
-                  <div class="text-center">
-                    <div class="text-sm font-bold text-gray-500">Slot Vazio</div>
-                    <div class="text-xs text-gray-500 mt-1">Adicione um jogador</div>
-                  </div>
+                  <span class="text-[11px] font-medium text-gray-500 flex-shrink-0">Disponível</span>
                 </div>
               </div>
               
               <!-- Slot 2 -->
               <div class="player-card empty" data-index="1" data-empty="true">
-                <div class="player-card-inner flex flex-col items-center justify-center h-full p-4 rounded-lg border-2 border-dashed border-gray-600 bg-gray-800/20 transition-all hover:border-gray-500">
-                  <div class="text-3xl text-gray-500 mb-2 flex items-center justify-center">
-                    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="svg-icon svg-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <div class="player-card-inner flex flex-row items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border-2 border-dashed border-gray-600 bg-gray-800/20 transition-all hover:border-gray-500">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-lg bg-gray-800/70 text-gray-500 flex items-center justify-center flex-shrink-0">
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="svg-icon svg-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <div class="min-w-0 text-left">
+                      <div class="text-sm font-bold text-gray-400">Slot 2 • Vazio</div>
+                      <div class="text-xs text-gray-500">Adicione um jogador ou IA</div>
+                    </div>
                   </div>
-                  <div class="text-center">
-                    <div class="text-sm font-bold text-gray-500">Slot Vazio</div>
-                    <div class="text-xs text-gray-500 mt-1">Adicione um jogador</div>
-                  </div>
+                  <span class="text-[11px] font-medium text-gray-500 flex-shrink-0">Disponível</span>
                 </div>
               </div>
               
               <!-- Slot 3 -->
               <div class="player-card empty" data-index="2" data-empty="true">
-                <div class="player-card-inner flex flex-col items-center justify-center h-full p-4 rounded-lg border-2 border-dashed border-gray-600 bg-gray-800/20 transition-all hover:border-gray-500">
-                  <div class="text-3xl text-gray-500 mb-2 flex items-center justify-center">
-                    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="svg-icon svg-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <div class="player-card-inner flex flex-row items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border-2 border-dashed border-gray-600 bg-gray-800/20 transition-all hover:border-gray-500">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-lg bg-gray-800/70 text-gray-500 flex items-center justify-center flex-shrink-0">
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="svg-icon svg-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <div class="min-w-0 text-left">
+                      <div class="text-sm font-bold text-gray-400">Slot 3 • Vazio</div>
+                      <div class="text-xs text-gray-500">Adicione um jogador ou IA</div>
+                    </div>
                   </div>
-                  <div class="text-center">
-                    <div class="text-sm font-bold text-gray-500">Slot Vazio</div>
-                    <div class="text-xs text-gray-500 mt-1">Adicione um jogador</div>
-                  </div>
+                  <span class="text-[11px] font-medium text-gray-500 flex-shrink-0">Disponível</span>
                 </div>
               </div>
               
               <!-- Slot 4 -->
               <div class="player-card empty" data-index="3" data-empty="true">
-                <div class="player-card-inner flex flex-col items-center justify-center h-full p-4 rounded-lg border-2 border-dashed border-gray-600 bg-gray-800/20 transition-all hover:border-gray-500">
-                  <div class="text-3xl text-gray-500 mb-2 flex items-center justify-center">
-                    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="svg-icon svg-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <div class="player-card-inner flex flex-row items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border-2 border-dashed border-gray-600 bg-gray-800/20 transition-all hover:border-gray-500">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-lg bg-gray-800/70 text-gray-500 flex items-center justify-center flex-shrink-0">
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="svg-icon svg-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <div class="min-w-0 text-left">
+                      <div class="text-sm font-bold text-gray-400">Slot 4 • Vazio</div>
+                      <div class="text-xs text-gray-500">Adicione um jogador ou IA</div>
+                    </div>
                   </div>
-                  <div class="text-center">
-                    <div class="text-sm font-bold text-gray-500">Slot Vazio</div>
-                    <div class="text-xs text-gray-500 mt-1">Adicione um jogador</div>
-                  </div>
+                  <span class="text-[11px] font-medium text-gray-500 flex-shrink-0">Disponível</span>
                 </div>
               </div>
             </div>
@@ -942,9 +954,9 @@
   <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[1040] opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
   <!-- CONTAINER PRINCIPAL DO JOGO -->
-  <div id="gameContainer" class="hidden p-4 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-4">
+  <div id="gameContainer" class="hidden w-full p-3 grid grid-cols-1 gap-3">
     
-    <!-- SIDEBAR -->
+    <!-- SIDEBAR (Painel Lateral Esquerdo) -->
     <aside id="sidebar" class="hidden bg-gray-900/80 backdrop-blur-md border border-white/8 rounded-xl p-4 overflow-auto">
       <!-- HEADER DO PAINEL LATERAL (visível no mobile para fechar) -->
       <div id="sidebarMobileHeader" class="lg:hidden flex items-center justify-between pb-2 mb-3 border-b border-white/10">
@@ -962,6 +974,9 @@
           </svg>
         </button>
       </div>
+
+      <!-- CABEÇALHO DO JOGO NO DESKTOP/TABLET (Título, Turno, Fase e Ícones) -->
+      <div id="sidebarGameHeader" class="hidden pb-3 mb-3 border-b border-white/10"></div>
 
       <div id="sidebarPlayerHeader" class="flex items-center gap-3 mb-3"></div>
 
@@ -1072,11 +1087,46 @@
         <div id="tooltipBody" class="text-gray-300 mt-2"></div>
       </div>
     </main>
+
+    <!-- PAINEL LATERAL DIREITO (Desktop/Tablet: Ranking PV Superior + Ações Inferior) -->
+    <aside id="rightPanel" class="hidden bg-gray-900/80 backdrop-blur-md border border-white/8 rounded-xl p-4 overflow-auto">
+      <!-- SEÇÃO SUPERIOR: RANKING DOS JOGADORES -->
+      <section id="rightRankingSection" class="right-panel-section flex flex-col min-w-0">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" class="text-yellow-400"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span>Ranking (PV)</span>
+          </h3>
+          <span class="text-[10px] text-gray-500">Toque p/ detalhes</span>
+        </div>
+        <div id="rightRankingMount" class="w-full min-w-0"></div>
+      </section>
+
+      <!-- SEÇÃO INTERMEDIÁRIA: INFORMAÇÕES DA REGIÃO SELECIONADA -->
+      <section id="rightRegionSection" class="right-panel-section hidden flex-col min-w-0 pt-3 border-t border-white/10">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">Região Selecionada</h3>
+          <button id="rightRegionCloseBtn" type="button" class="text-gray-400 hover:text-white text-xs px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/10 transition cursor-pointer" title="Limpar seleção" aria-label="Limpar seleção da região">✕</button>
+        </div>
+        <div id="rightRegionCard" class="rounded-xl bg-white/5 border border-white/10 p-3 space-y-2.5">
+          <div id="rightRegionTitle" class="text-sm font-bold text-yellow-300 leading-tight"></div>
+          <div id="rightRegionBody" class="text-xs text-gray-300 space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO INFERIOR: AÇÕES, CONTADOR E AVANÇO DE FASE/TURNO -->
+      <section id="rightActionsSection" class="right-panel-section flex flex-col min-w-0 pt-3 border-t border-white/10">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">Ações do Turno</h3>
+        </div>
+        <div id="rightActionsMount" class="w-full min-w-0"></div>
+      </section>
+    </aside>
   </div>
 
   <!-- FOOTER DE AÇÕES -->
   <footer id="gameFooter" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-45 w-full max-w-4xl px-4">
-    <div class="bg-gray-900/85 backdrop-blur-md rounded-lg p-3 flex items-center justify-between gap-3">
+    <div id="gameFooterInner" class="bg-gray-900/85 backdrop-blur-md rounded-lg p-3 flex items-center justify-between gap-3">
       <div id="actionButtonsContainer" class="flex gap-2">
         <button id="actionExplore" class="action-btn px-3 py-2 rounded-md"><span class="action-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon svg-explore"><path d="M14 6l4 4"/><path d="M4 20l9-9"/><path d="M15 4c3-1 6 0 7 2s-1 5-3 6l-2-2 1-3-3 1-2-2c1-2 2-2 2-2z"/></svg></span><span class="action-label">Explorar</span></button>
         <button id="actionCollect" class="action-btn px-3 py-2 rounded-md"><span class="action-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon svg-collect"><path d="M2 22s5-3 9-8"/><path d="M11 14c-1-2 0-4 1-5 2-2 5-2 7-2 0 2 0 5-2 7-1 1-3 2-5 1"/><path d="M14 11c-1-2 0-4 1-5 2-2 5-2 7-2 0 2 0 5-2 7-1 1-3 2-5 1"/><path d="M17 8c-1-2 0-4 1-5 2-2 5-2 7-2 0 2 0 5-2 7-1 1-3 2-5 1"/></svg></span><span class="action-label">Coletar</span></button>

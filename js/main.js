@@ -4,6 +4,7 @@
 import { UIManager } from './ui/ui-manager.js';
 import { GameLogic } from './logic/game-logic.js';
 import { Utils } from './utils/utils.js';
+import { initPWA } from './utils/pwa-manager.js';
 import { AIFactory } from './ai/ai-system.js';
 import { aiFeedbackModal } from './ui/ui-ai-feedback.js';
 import { 
@@ -135,7 +136,10 @@ if (introVideo) {
   setupAuxiliarySystems();
   
   // 9. Configurar modal de vitória
-    setupVictoryModal();
+  setupVictoryModal();
+
+  // 10. Inicializar PWA (Service Worker + botão de instalação)
+  initPWA();
   
   console.log('✅ Gaia Dominium - Inicialização completa!');
 });
@@ -534,6 +538,7 @@ function hideInitialScreenAndShowGameUI() {
   const gameContainer = document.getElementById('gameContainer');
   const sidebar = document.getElementById('sidebar');
   const gameMap = document.getElementById('gameMap');
+  const rightPanel = document.getElementById('rightPanel');
   const gameFooter = document.getElementById('gameFooter');
   const manualIcon = document.getElementById('manualIcon');
   
@@ -542,13 +547,16 @@ function hideInitialScreenAndShowGameUI() {
     initialScreen.style.display = 'none';
   }
   
+  document.body.classList.add('game-active');
   // Mostrar interface do jogo
   if (gameNavbar) gameNavbar.classList.remove('hidden');
   if (gameContainer) gameContainer.classList.remove('hidden');
   if (sidebar) sidebar.classList.remove('hidden');
   if (gameMap) gameMap.classList.remove('hidden');
+  if (rightPanel) rightPanel.classList.remove('hidden');
   if (gameFooter) gameFooter.classList.remove('hidden');
   if (manualIcon) manualIcon.classList.add('hidden');
+  window.uiManager?.gameManager?.syncResponsiveLayoutSlots?.();
   
   console.log('✅ Interface do jogo carregada após save');
 }

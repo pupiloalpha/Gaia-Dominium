@@ -435,8 +435,9 @@ select:focus {
   border: none !important;
 }
 
-/* =================== SIDEBAR =================== */
-#sidebar {
+/* =================== SIDEBAR & PAINEL DIREITO =================== */
+#sidebar,
+#rightPanel {
   background: rgba(10, 12, 15, 0.96) !important;
   border: 1px solid var(--gd-frame) !important;
   border-radius: var(--gd-radius-lg) !important;
@@ -444,17 +445,84 @@ select:focus {
 }
 
 #sidebar .border-b,
-#sidebar .border-t {
+#sidebar .border-t,
+#rightPanel .border-b,
+#rightPanel .border-t {
   border-color: var(--gd-divider) !important;
 }
 
 #sidebar h3,
-#sidebar h4 {
+#sidebar h4,
+#rightPanel h3,
+#rightPanel h4 {
   font-size: var(--gd-font-xs) !important;
   font-weight: 700 !important;
   letter-spacing: 0.05em !important;
   color: var(--gd-muted) !important;
   text-transform: uppercase !important;
+}
+
+#sidebarGameHeader .navbar-title {
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  color: var(--gd-gold) !important;
+  letter-spacing: -0.03em !important;
+}
+
+#sidebarGameHeader #turnInfo {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: none !important;
+  border-radius: var(--gd-radius-sm) !important;
+  font-size: var(--gd-font-xs) !important;
+  font-weight: 600 !important;
+  color: var(--gd-muted-mid) !important;
+}
+
+#sidebarGameHeader #phaseIndicator {
+  background: rgba(240, 200, 66, 0.12) !important;
+  border: none !important;
+  border-radius: var(--gd-radius-sm) !important;
+  font-size: var(--gd-font-xs) !important;
+  font-weight: 700 !important;
+  color: var(--gd-gold) !important;
+}
+
+#sidebarGameHeader #navbarActionsBlock button {
+  border-radius: var(--gd-radius-sm) !important;
+  border: none !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  font-size: var(--gd-font-xs) !important;
+  font-weight: 600 !important;
+}
+
+#sidebarGameHeader #navbarActionsBlock button:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+#rightPanel #actionsLeft {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid var(--gd-divider) !important;
+  border-radius: var(--gd-radius-sm) !important;
+}
+
+#rightRegionCard {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid var(--gd-divider) !important;
+  border-radius: var(--gd-radius) !important;
+}
+
+#rightRegionTitle {
+  color: var(--gd-gold) !important;
+  font-size: var(--gd-font-md) !important;
+}
+
+#rightRegionCard .tooltip-section-title {
+  font-size: var(--gd-font-2xs) !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  color: var(--gd-muted) !important;
+  margin-bottom: 4px !important;
 }
 
 #sidebar #closeSidebarBtn,

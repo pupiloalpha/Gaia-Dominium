@@ -517,15 +517,7 @@ export class UIPlayersManager {
             if (slot) {
                 slot.dataset.empty = "true";
                 slot.className = "player-card empty";
-                slot.innerHTML = `
-                    <div class="player-card-inner flex flex-col items-center justify-center h-full p-4 rounded-lg border-2 border-dashed border-gray-600 bg-gray-800/20 transition-all hover:border-gray-500">
-                        <div class="text-gray-500 mb-2 flex items-center justify-center">${getIcon('user', { size: 32 })}</div>
-                        <div class="text-center">
-                            <div class="text-sm font-bold text-gray-500">Slot Vazio</div>
-                            <div class="text-xs text-gray-500 mt-1">Adicione um jogador</div>
-                        </div>
-                    </div>
-                `;
+                slot.innerHTML = this._getEmptySlotInnerHTML(i);
             }
         }
         return;
@@ -540,21 +532,22 @@ export class UIPlayersManager {
             
             const borderColor = player.color || '#9ca3af';
             const bgColor = this.hexToRgba(player.color || '#9ca3af', 0.08);
+            const isAI = player.type === 'ai' || player.isAI;
             
             let actionsHTML = '';
             if (canEdit) {
-                const editBtn = player.type !== 'ai' && !player.isAI ? 
+                const editBtn = !isAI ? 
                     `<button class="player-card-edit" data-index="${index}" title="Editar">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                         </svg>
                     </button>` : '';
                 
                 actionsHTML = `
-                    <div class="player-card-actions flex gap-1 justify-center mt-2">
+                    <div class="player-card-actions flex items-center gap-1.5 flex-shrink-0">
                         ${editBtn}
                         <button class="player-card-delete" data-index="${index}" title="Remover">
-                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                             </svg>
                         </button>
@@ -563,33 +556,37 @@ export class UIPlayersManager {
             }
             
             slot.innerHTML = `
-                <div class="player-card-inner flex flex-col items-center justify-between h-full p-3 rounded-lg border-2 transition-all"
+                <div class="player-card-inner flex flex-row items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border-2 transition-all"
                      style="border-color: ${borderColor}; background: ${bgColor};">
                     
-                    <!-- Ícone da facção -->
-                    <div class="player-card-icon mb-2 relative flex items-center justify-center">
-                        ${renderPlayerIcon(player.icon, 40)}
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                        <!-- Ícone da facção -->
+                        <div class="player-card-icon relative flex items-center justify-center flex-shrink-0">
+                            ${renderPlayerIcon(player.icon, 36)}
+                        </div>
+                        
+                        <!-- Nome e Facção -->
+                        <div class="min-w-0 flex-1 text-left">
+                            <div class="player-card-name text-sm font-bold text-white truncate">
+                                ${isAI 
+                                    ? `<span class="inline-flex items-center gap-1.5 max-w-full">${getIcon('bot', { size: 14 })} <span class="truncate">${player.name}</span></span>` 
+                                    : player.name}
+                            </div>
+                            <div class="player-card-faction text-xs text-gray-300 flex items-center gap-1 min-w-0 mt-0.5" title="${player.faction ? player.faction.name : ''}">
+                                ${player.faction ? `<span class="inline-flex items-center gap-1 min-w-0 max-w-full"><span class="flex-shrink-0">${player.faction.icon || ''}</span><span class="truncate">${player.faction.name}</span></span>` : 'Sem facção'}
+                            </div>
+                        </div>
                     </div>
                     
-                    <!-- Pontos de Vitória -->
-                    <div class="player-card-pv text-xs font-bold text-yellow-300 mb-1 bg-black/30 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
-                        ${player.victoryPoints} ${getIcon('star', { size: 11 })}
+                    <div class="flex items-center gap-2.5 flex-shrink-0">
+                        <!-- Pontos de Vitória -->
+                        <div class="player-card-pv text-xs font-bold text-yellow-300 bg-black/30 px-2.5 py-1 rounded-full inline-flex items-center gap-1">
+                            ${player.victoryPoints} ${getIcon('star', { size: 11 })}
+                        </div>
+                        
+                        <!-- Ações (se editável) -->
+                        ${actionsHTML}
                     </div>
-                    
-                    <!-- Nome do jogador -->
-                    <div class="player-card-name text-sm font-bold text-white text-center truncate w-full mb-1">
-                        ${player.type === 'ai' || player.isAI 
-                            ? `<span class="inline-flex items-center gap-1">${getIcon('bot', { size: 14 })} ${player.name}</span>` 
-                            : player.name}
-                    </div>
-                    
-                    <!-- Facção -->
-                    <div class="player-card-faction text-xs text-gray-300 text-center w-full flex items-center justify-center gap-1 min-w-0" title="${player.faction ? player.faction.name : ''}">
-                        ${player.faction ? `<span class="inline-flex items-center gap-1 min-w-0 max-w-full"><span class="flex-shrink-0">${player.faction.icon || ''}</span><span class="truncate">${player.faction.name}</span></span>` : 'Sem facção'}
-                    </div>
-                    
-                    <!-- Ações (se editável) -->
-                    ${actionsHTML}
                 </div>
             `;
         }
@@ -601,15 +598,7 @@ export class UIPlayersManager {
         if (slot) {
             slot.dataset.empty = "true";
             slot.className = "player-card empty";
-            slot.innerHTML = `
-                <div class="player-card-inner flex flex-col items-center justify-center h-full p-4 rounded-lg border-2 border-dashed border-gray-600 bg-gray-800/20 transition-all hover:border-gray-500">
-                    <div class="text-gray-500 mb-2 flex items-center justify-center">${getIcon('user', { size: 32 })}</div>
-                    <div class="text-center">
-                        <div class="text-sm font-bold text-gray-500">Slot Vazio</div>
-                        <div class="text-xs text-gray-500 mt-1">Adicione um jogador</div>
-                    </div>
-                </div>
-            `;
+            slot.innerHTML = this._getEmptySlotInnerHTML(i);
         }
     }
     
@@ -618,20 +607,29 @@ export class UIPlayersManager {
     }
 }
 
+_getEmptySlotInnerHTML(index) {
+    return `
+        <div class="player-card-inner flex flex-row items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border-2 border-dashed border-gray-600 bg-gray-800/20 transition-all hover:border-gray-500">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-gray-800/70 text-gray-500 flex items-center justify-center flex-shrink-0">
+                    ${getIcon('user', { size: 20 })}
+                </div>
+                <div class="min-w-0 text-left">
+                    <div class="text-sm font-bold text-gray-400">Slot ${index + 1} • Vazio</div>
+                    <div class="text-xs text-gray-500">Adicione um jogador ou IA</div>
+                </div>
+            </div>
+            <span class="text-[11px] font-medium text-gray-500 flex-shrink-0">Disponível</span>
+        </div>
+    `;
+}
+
 createEmptyPlayerCard(index) {
     const card = document.createElement('div');
     card.className = 'player-card empty';
     card.dataset.index = index;
     card.dataset.empty = "true";
-    card.innerHTML = `
-        <div class="player-card-inner flex flex-col items-center justify-center h-full p-4 rounded-lg border-2 border-dashed border-gray-600 bg-gray-800/20 transition-all hover:border-gray-500">
-            <div class="text-gray-500 mb-2 flex items-center justify-center">${getIcon('user', { size: 32 })}</div>
-            <div class="text-center">
-                <div class="text-sm font-bold text-gray-500">Slot Vazio</div>
-                <div class="text-xs text-gray-500 mt-1">Adicione um jogador</div>
-            </div>
-        </div>
-    `;
+    card.innerHTML = this._getEmptySlotInnerHTML(index);
     return card;
 }
 
@@ -708,7 +706,7 @@ createEmptyPlayerCard(index) {
     this.registeredPlayersList.querySelectorAll('.player-card').forEach((card, i) => {
         if (i === index) {
             card.classList.add('editing');
-            card.style.transform = 'scale(1.05)';
+            card.style.transform = 'scale(1.015)';
             card.style.zIndex = '10';
         } else {
             card.classList.remove('editing');

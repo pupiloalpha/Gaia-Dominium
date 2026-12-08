@@ -40,13 +40,26 @@ export class UIGameManager {
         // Elementos principais
         this.initialScreen = document.getElementById('initialScreen');
         this.gameNavbar = document.getElementById('gameNavbar');
+        this.gameNavbarContainer = document.getElementById('gameNavbarContainer');
+        this.navbarBrandBlock = document.getElementById('navbarBrandBlock');
+        this.navbarPlayersBlock = document.getElementById('navbarPlayersBlock');
+        this.navbarActionsBlock = document.getElementById('navbarActionsBlock');
         this.gameContainer = document.getElementById('gameContainer');
         this.sidebar = document.getElementById('sidebar');
+        this.sidebarGameHeader = document.getElementById('sidebarGameHeader');
         this.sidebarBackdrop = document.getElementById('sidebarBackdrop');
         this.sidebarToggleNavBtn = document.getElementById('sidebarToggleNavBtn');
         this.closeSidebarBtn = document.getElementById('closeSidebarBtn');
         this.gameMap = document.getElementById('gameMap');
+        this.rightPanel = document.getElementById('rightPanel');
+        this.rightRankingMount = document.getElementById('rightRankingMount');
+        this.rightRegionSection = document.getElementById('rightRegionSection');
+        this.rightRegionTitle = document.getElementById('rightRegionTitle');
+        this.rightRegionBody = document.getElementById('rightRegionBody');
+        this.rightRegionCloseBtn = document.getElementById('rightRegionCloseBtn');
+        this.rightActionsMount = document.getElementById('rightActionsMount');
         this.gameFooter = document.getElementById('gameFooter');
+        this.gameFooterInner = document.getElementById('gameFooterInner');
         
         // Container do tabuleiro - ESSENCIAL
         this.boardContainer = document.getElementById('boardContainer');
@@ -75,8 +88,63 @@ export class UIGameManager {
     }
 
     init() {
+        this.setupResponsiveLayoutSync();
         this.setupEventListeners();
         this.setupTransparencyControls();
+    }
+
+    setupResponsiveLayoutSync() {
+        this._wideMediaQuery = window.matchMedia('(min-width: 769px)');
+        this.syncResponsiveLayoutSlots();
+        const handleChange = () => this.syncResponsiveLayoutSlots();
+        if (typeof this._wideMediaQuery.addEventListener === 'function') {
+            this._wideMediaQuery.addEventListener('change', handleChange);
+        } else if (typeof this._wideMediaQuery.addListener === 'function') {
+            this._wideMediaQuery.addListener(handleChange);
+        }
+    }
+
+    syncResponsiveLayoutSlots() {
+        const isWide = this._wideMediaQuery
+            ? this._wideMediaQuery.matches
+            : window.innerWidth >= 769;
+
+        if (isWide) {
+            if (this.sidebarGameHeader) {
+                this.sidebarGameHeader.classList.remove('hidden');
+                if (this.navbarBrandBlock && this.navbarBrandBlock.parentElement !== this.sidebarGameHeader) {
+                    this.sidebarGameHeader.appendChild(this.navbarBrandBlock);
+                }
+                if (this.navbarActionsBlock && this.navbarActionsBlock.parentElement !== this.sidebarGameHeader) {
+                    this.sidebarGameHeader.appendChild(this.navbarActionsBlock);
+                }
+            }
+            if (this.rightRankingMount && this.navbarPlayersBlock && this.navbarPlayersBlock.parentElement !== this.rightRankingMount) {
+                this.rightRankingMount.appendChild(this.navbarPlayersBlock);
+            }
+            if (this.rightActionsMount && this.gameFooterInner && this.gameFooterInner.parentElement !== this.rightActionsMount) {
+                this.rightActionsMount.appendChild(this.gameFooterInner);
+            }
+            this.closeSidebar();
+        } else {
+            if (this.sidebarGameHeader) {
+                this.sidebarGameHeader.classList.add('hidden');
+            }
+            if (this.gameNavbarContainer) {
+                if (this.navbarBrandBlock && this.navbarBrandBlock.parentElement !== this.gameNavbarContainer) {
+                    this.gameNavbarContainer.appendChild(this.navbarBrandBlock);
+                }
+                if (this.navbarPlayersBlock && this.navbarPlayersBlock.parentElement !== this.gameNavbarContainer) {
+                    this.gameNavbarContainer.appendChild(this.navbarPlayersBlock);
+                }
+                if (this.navbarActionsBlock && this.navbarActionsBlock.parentElement !== this.gameNavbarContainer) {
+                    this.gameNavbarContainer.appendChild(this.navbarActionsBlock);
+                }
+            }
+            if (this.gameFooter && this.gameFooterInner && this.gameFooterInner.parentElement !== this.gameFooter) {
+                this.gameFooter.appendChild(this.gameFooterInner);
+            }
+        }
     }
 
     // ==================== NOVO MÉTODO: Atualizar célula de região ====================
@@ -112,6 +180,9 @@ export class UIGameManager {
                 }, 1000);
                 
                 console.log('✅ Célula da região atualizada:', regionId);
+                if (gameState.selectedRegionId === regionId) {
+                    this.renderSelectedRegionPanel();
+                }
                 return true;
             }
         } catch (error) {
@@ -134,6 +205,7 @@ export class UIGameManager {
             this.renderBoard();
         }
         this.sidebarManager.renderSidebar(gameState.selectedPlayerForSidebar);
+        this.renderSelectedRegionPanel();
         this.footerManager.updateFooter();
         this.updateTurnInfo();
         this.renderActivityLog();
@@ -174,12 +246,35 @@ export class UIGameManager {
         };
 
         const totalPlayers = gameState.players.length || 4;
-        this.playerHeaderList.style.gridTemplateColumns = `repeat(${Math.max(totalPlayers, 1)}, minmax(0, 1fr))`;
+        this.playerHeaderList.style.setProperty('--player-count', Math.max(totalPlayers, 1));
 
-        this.playerHeaderList.innerHTML = gameState.players.map((p, i) => {
+        const rankedPlayers = gameState.players
+            .map((player, index) => ({ player, index }))
+            .sort((a, b) => {
+                const aElim = Boolean(a.player.eliminated);
+                const bElim = Boolean(b.player.eliminated);
+                if (aElim !== bElim) return aElim ? 1 : -1;
+                const pvDiff = (b.player.victoryPoints || 0) - (a.player.victoryPoints || 0);
+                if (pvDiff !== 0) return pvDiff;
+                const regionDiff = (b.player.regions?.length || 0) - (a.player.regions?.length || 0);
+                if (regionDiff !== 0) return regionDiff;
+                return a.index - b.index;
+            });
+
+        this.playerHeaderList.innerHTML = rankedPlayers.map(({ player: p, index: i }, rankIndex) => {
             const isCurrent = i === gameState.currentPlayerIndex;
             const isEliminated = p.eliminated;
             const isSelected = i === gameState.selectedPlayerForSidebar;
+            const rankPos = rankIndex + 1;
+            const rankBadgeClass = isEliminated
+                ? 'bg-gray-800 text-gray-500'
+                : rankPos === 1
+                    ? 'bg-yellow-500/20 text-yellow-300'
+                    : rankPos === 2
+                        ? 'bg-gray-300/15 text-gray-200'
+                        : rankPos === 3
+                            ? 'bg-amber-600/20 text-amber-300'
+                            : 'bg-white/5 text-gray-400';
             
             // Ícone da facção (prioriza imagem da facção, depois SVG da facção, depois ícone do jogador)
             let factionImg = '';
@@ -202,12 +297,12 @@ export class UIGameManager {
                 iconHtml = `<span class="flex items-center justify-center">${renderPlayerIcon(p.icon, 20)}</span>`;
             }
 
-            let cardClasses = 'player-header-card relative flex items-center justify-center lg:justify-start gap-1 sm:gap-1.5 lg:gap-2 px-1 sm:px-2 py-1 rounded-lg transition-all cursor-pointer select-none text-left min-w-0 ';
+            let cardClasses = 'player-header-card relative flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg transition-all cursor-pointer select-none text-left min-w-0 ';
             
             if (isEliminated) {
                 cardClasses += 'bg-gray-900/50 opacity-45 cursor-not-allowed ';
             } else if (isCurrent) {
-                cardClasses += 'bg-yellow-400/20 ring-2 ring-yellow-400/80 shadow-sm shadow-yellow-500/25 ';
+                cardClasses += 'is-current-turn bg-yellow-400/20 ring-2 ring-yellow-400/80 shadow-sm shadow-yellow-500/25 ';
             } else if (isSelected) {
                 cardClasses += 'player-header-selected bg-white/10 ';
             } else {
@@ -216,26 +311,36 @@ export class UIGameManager {
 
             const playerColor = p.color || '#eab308';
             const borderBottomStyle = isEliminated ? '' : `border-bottom: 2.5px solid ${playerColor};`;
+            const isAI = p.type === 'ai' || p.isAI;
+            const statusText = isEliminated
+                ? 'Eliminado'
+                : isCurrent
+                    ? 'Jogando agora'
+                    : (p.faction?.name || (isAI ? 'IA' : 'Jogador'));
 
             return `
                 <button 
                     data-index="${i}" 
                     class="${cardClasses}" 
                     style="${borderBottomStyle}"
-                    title="${p.name} • ${p.faction?.name || 'Facção'} • ${p.victoryPoints} PV ${isCurrent ? '(Turno atual)' : ''}"
+                    title="${rankPos}º • ${p.name} • ${p.faction?.name || 'Facção'} • ${p.victoryPoints} PV ${isCurrent ? '(Turno atual)' : ''}"
                     ${isEliminated ? 'disabled' : ''}
                 >
-                    <div class="flex-shrink-0 flex items-center justify-center">
+                    <span class="player-rank-badge ${rankBadgeClass} text-[10px] font-bold px-1.5 py-0.5 rounded flex-shrink-0">${rankPos}º</span>
+                    <div class="player-header-avatar flex-shrink-0 flex items-center justify-center">
                         ${iconHtml}
                     </div>
                     <div class="player-header-info flex flex-col justify-center min-w-0 flex-1 leading-tight">
-                        <span class="player-header-name hidden lg:block text-xs font-semibold text-gray-200 truncate min-w-0 leading-tight">
+                        <span class="player-header-name text-xs font-semibold text-gray-200 truncate min-w-0 leading-tight">
                             ${p.name}
                         </span>
-                        <div class="player-header-pv flex items-center gap-0.5 min-w-0">
-                            <span class="text-xs sm:text-sm font-bold ${isCurrent ? 'text-yellow-300' : 'text-white'} leading-none">${p.victoryPoints}</span>
-                            <span class="text-[9px] sm:text-[10px] ${isCurrent ? 'text-yellow-400' : 'text-gray-400'} font-semibold leading-none">PV</span>
-                        </div>
+                        <span class="player-header-meta text-[10px] truncate min-w-0 ${isCurrent ? 'text-yellow-300 font-semibold' : 'text-gray-400'}">
+                            ${statusText}
+                        </span>
+                    </div>
+                    <div class="player-header-pv flex items-center gap-0.5 flex-shrink-0">
+                        <span class="text-xs sm:text-sm font-bold ${isCurrent ? 'text-yellow-300' : 'text-white'} leading-none">${p.victoryPoints}</span>
+                        <span class="text-[9px] sm:text-[10px] ${isCurrent ? 'text-yellow-400' : 'text-gray-400'} font-semibold leading-none">PV</span>
                     </div>
                     ${isCurrent ? '<span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-yellow-400 animate-ping"></span><span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-yellow-400"></span>' : ''}
                 </button>
@@ -416,50 +521,80 @@ export class UIGameManager {
         });
     }
 
-    // ==================== TOOLTIP ====================
+    // ==================== TOOLTIP & PAINEL DE REGIÃO SELECIONADA ====================
+
+    _buildRegionInfoHTML(region) {
+        const controllerPlayer = region.controller !== null ? gameState.players[region.controller] : null;
+        const owner = controllerPlayer
+            ? `<span class="inline-flex items-center gap-1">${renderPlayerIcon(controllerPlayer.icon, 14)} <span>${controllerPlayer.name}</span></span>`
+            : 'Neutro';
+        const structures = region.structures?.length ? region.structures.join(', ') : 'Nenhuma';
+
+        const resourcesItems = Object.entries(region.resources || {})
+            .filter(([_, value]) => value > 0)
+            .map(([key, value]) => `
+                <div class="flex items-center gap-1">
+                    <span class="text-base">${RESOURCE_ICONS[key]}</span>
+                    <span class="text-xs font-bold text-white">${value}</span>
+                </div>
+            `).join('');
+
+        return {
+            title: `${region.name} — ${region.biome}`,
+            bodyHTML: `
+                <div class="tooltip-section">
+                    <div class="tooltip-section-title">Informações</div>
+                    <div class="text-xs text-gray-300">
+                        <div class="flex justify-between items-center gap-2">
+                            <span>Exploração:</span>
+                            <span class="font-bold flex items-center gap-0.5 text-yellow-300">${region.explorationLevel} ${getIcon('star', { size: 11 })}</span>
+                        </div>
+                        <div class="flex justify-between items-center gap-2 mt-1">
+                            <span>Controlado por:</span>
+                            <span class="font-bold text-right">${owner}</span>
+                        </div>
+                        <div class="flex justify-between items-start gap-2 mt-1">
+                            <span>Estruturas:</span>
+                            <span class="font-bold text-right">${structures}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tooltip-section mt-3">
+                    <div class="tooltip-section-title">Recursos</div>
+                    <div class="flex flex-wrap items-center justify-between gap-2.5 mt-1">
+                        ${resourcesItems || '<span class="text-xs text-gray-400">Sem recursos</span>'}
+                    </div>
+                </div>
+            `
+        };
+    }
+
+    renderSelectedRegionPanel() {
+        if (!this.rightRegionSection || !this.rightRegionTitle || !this.rightRegionBody) return;
+
+        const regionId = gameState.selectedRegionId;
+        const region = (regionId !== null && regionId !== undefined) ? gameState.regions?.[regionId] : null;
+
+        if (!region) {
+            this.rightRegionSection.classList.add('hidden');
+            this.rightRegionSection.classList.remove('flex');
+            this.rightRegionTitle.textContent = '';
+            this.rightRegionBody.innerHTML = '';
+            return;
+        }
+
+        const { title, bodyHTML } = this._buildRegionInfoHTML(region);
+        this.rightRegionTitle.textContent = title;
+        this.rightRegionBody.innerHTML = bodyHTML;
+        this.rightRegionSection.classList.remove('hidden');
+        this.rightRegionSection.classList.add('flex');
+    }
 
     showRegionTooltip(region, targetEl) {
-        const owner = region.controller !== null 
-            ? `<span class="inline-flex items-center gap-1">${renderPlayerIcon(gameState.players[region.controller].icon, 14)} <span>${gameState.players[region.controller].name}</span></span>`
-            : 'Neutro';
-        const structures = region.structures.length ? region.structures.join(', ') : 'Nenhuma';
-        
-        this.tooltipTitle.textContent = `${region.name} — ${region.biome}`;
-        this.tooltipBody.innerHTML = `
-            <div class="tooltip-section">
-                <div class="tooltip-section-title">Informações</div>
-                <div class="text-xs text-gray-300">
-                    <div class="flex justify-between items-center">
-                        <span>Exploração:</span>
-                        <span class="font-bold flex items-center gap-0.5 text-yellow-300">${region.explorationLevel} ${getIcon('star', { size: 11 })}</span>
-                    </div>
-                    <div class="flex justify-between items-center mt-1">
-                        <span>Controlado por:</span>
-                        <span class="font-bold">${owner}</span>
-                    </div>
-                    <div class="flex justify-between mt-1">
-                        <span>Estruturas:</span>
-                        <span class="font-bold">${structures}</span>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="tooltip-section mt-3">
-                <div class="tooltip-section-title">Recursos</div>
-                <div class="flex items-center justify-between gap-3 mt-1">
-                    ${Object.entries(region.resources)
-                        .filter(([key, value]) => value > 0)
-                        .map(([key, value]) => `
-                            <div class="flex items-center gap-1">
-                                <span class="text-base">${RESOURCE_ICONS[key]}</span>
-                                <span class="text-xs font-bold text-white">${value}</span>
-                            </div>
-                        `).join('')}
-                    ${Object.values(region.resources).filter(v => v > 0).length === 0 ? 
-                        '<span class="text-xs text-gray-400">Sem recursos</span>' : ''}
-                </div>
-            </div>
-        `;
+        const { title, bodyHTML } = this._buildRegionInfoHTML(region);
+        this.tooltipTitle.textContent = title;
+        this.tooltipBody.innerHTML = bodyHTML;
         
         this.regionTooltip.classList.remove('hidden');
         this.regionTooltip.classList.add('visible');
@@ -593,6 +728,7 @@ export class UIGameManager {
         document.querySelectorAll('.board-cell').forEach(c => {
             c.classList.remove('region-selected');
         });
+        this.renderSelectedRegionPanel();
     }
 
     // ==================== EVENT LISTENERS ====================
@@ -685,6 +821,13 @@ export class UIGameManager {
             this.closeSidebar();
         });
 
+        this.rightRegionCloseBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.clearRegionSelection();
+            this.footerManager.updateFooter();
+            this.sidebarManager.renderSidebar(gameState.selectedPlayerForSidebar);
+        });
+
         // Activity Log filters
         this.logFilterAllSidebar?.addEventListener('click', () => this.renderActivityLog('all'));
         this.logFilterMineSidebar?.addEventListener('click', () => this.renderActivityLog('mine'));
@@ -699,7 +842,7 @@ export class UIGameManager {
                     gameState.selectedPlayerForSidebar = idx;
                     this.sidebarManager.renderSidebar(idx);
                     this.renderHeaderPlayers();
-                    if (window.innerWidth <= 1024) {
+                    if (window.innerWidth <= 768) {
                         this.openSidebar(idx);
                     }
                 }
@@ -710,7 +853,7 @@ export class UIGameManager {
         document.addEventListener('click', (e) => {
             const isRegionCell = e.target.closest('.board-cell');
             const isActionButton = e.target.closest('.action-btn, #endTurnBtn');
-            const isGameFooter = e.target.closest('#gameFooter');
+            const isGameFooter = e.target.closest('#gameFooter, #rightPanel');
             const isModal = e.target.closest('[id$="Modal"]');
             const isStructureOption = e.target.closest('.structure-option');
             const isMapControlUI = e.target.closest('#mapZoomControls');

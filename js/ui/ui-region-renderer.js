@@ -250,6 +250,7 @@ export class RegionRenderer {
         if (clickedInModal) return;
         
         this._toggleRegionSelection(regionId, cell, region);
+        this.uiGameManager?.renderSelectedRegionPanel?.();
         if (this.uiGameManager && this.uiGameManager.footerManager) {
             this.uiGameManager.footerManager.updateFooter();
         }

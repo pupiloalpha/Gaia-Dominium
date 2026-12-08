@@ -61,6 +61,7 @@ class UIManager {
         this.gameContainer = document.getElementById('gameContainer');
         this.sidebar = document.getElementById('sidebar');
         this.gameMap = document.getElementById('gameMap');
+        this.rightPanel = document.getElementById('rightPanel');
         this.gameFooter = document.getElementById('gameFooter');
         
         console.log("✅ Elementos principais cacheados");
@@ -113,11 +114,13 @@ class UIManager {
         }
         
         // 2. Garantir que elementos do jogo fiquem visíveis
+        document.body.classList.add('game-active');
         const gameElements = [
             this.gameNavbar,
             this.gameContainer,
             this.sidebar,
             this.gameMap,
+            this.rightPanel,
             this.gameFooter
         ];
         
@@ -130,6 +133,7 @@ class UIManager {
                 el.style.pointerEvents = 'auto';
             }
         });
+        this.gameManager?.syncResponsiveLayoutSlots?.();
         
         // 3. Ocultar ícone manual da barra de navegação
         document.getElementById('manualIcon')?.classList.add('hidden');
@@ -177,7 +181,7 @@ class UIManager {
         // Garantir que elementos do jogo permaneçam visíveis
         const requiredElements = [
             'gameNavbar', 'gameContainer', 'sidebar', 
-            'gameMap', 'gameFooter', 'boardContainer'
+            'gameMap', 'rightPanel', 'gameFooter', 'boardContainer'
         ];
         
         requiredElements.forEach(id => {
