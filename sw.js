@@ -1,5 +1,5 @@
 // sw.js - Service Worker para PWA (PC, Mobile e Tablet) com suporte offline e atualização segura
-const CACHE_VERSION = 'gaia-dominium-v1';
+const CACHE_VERSION = 'gaia-dominium-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -53,13 +53,21 @@ const CORE_ASSETS = [
   './js/utils/pwa-manager.js',
   './js/utils/utils.js'
 ];
+const CDN_ASSETS = [
+  'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap',
+  'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css',
+  'https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css',
+  'https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css'
+];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_VERSION)
-      .then((cache) => Promise.allSettled(CORE_ASSETS.map((url) => cache.add(url))))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_VERSION);
+
+    // Install only when the local shell and its required CDN styles are cached.
+    await cache.addAll([...CORE_ASSETS, ...CDN_ASSETS]);
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
