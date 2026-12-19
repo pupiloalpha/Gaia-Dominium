@@ -77,6 +77,13 @@ if (introVideo) {
     }, 100);
   });
 
+  const skipIntro = () => introVideo.dispatchEvent(new Event('ended'));
+  introVideo.addEventListener('error', skipIntro, { once: true });
+
+  if (!navigator.onLine) {
+    skipIntro();
+  }
+
   // Fallback: Se vídeo não carregar ou não terminar em 6s (5s + buffer)
   setTimeout(() => {
     if (!introVideo.ended && !introVideo.classList.contains('hidden')) {
